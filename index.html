@@ -23,6 +23,7 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 #app[data-m=shot]{--bg:#1746c9}
 #app[data-m=done]{--bg:#f3f5f4;--ink:#12201f;--line:rgba(0,0,0,.2);--flow:#a63c00}
 #app .in{margin:0 auto;display:flex;flex-direction:column;padding-block:12px;gap:12px}
+#tag{margin:-4px 0 2px;font-size:19px;font-weight:600;opacity:.8}
 #brand{display:flex;align-items:center;gap:10px;font-size:32px;font-weight:700;line-height:1}
 #bean{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;text-align:left}
 #bean small{flex:none;font-size:15px;font-weight:500;white-space:nowrap}
@@ -60,6 +61,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 </style>
 <main id="app" data-m="wait"><div class="in">
 <div id="brand"><svg viewBox="0 0 34 34" width="38" height="38" aria-hidden="true"><path d="M5 12H29L26 31H8Z" fill="#32160a"/><path d="M4.500 8H29.500L29 13.500Q23 10.500 17 13.500T5 13.500Z" fill="#eebb7c"/><path d="M3.500 3L8 31H26L30.500 3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>CremaTrace</div>
+<p id="tag">Lever Lovers, Trace that Crema</p>
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
@@ -310,7 +312,7 @@ const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'gla
 function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   $('title').textContent=T[s][0];$('hint').textContent=T[s][1];
-  picture(s);$('brand').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
+  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
