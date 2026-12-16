@@ -72,6 +72,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
 <button id="go" hidden>Start</button>
 <ol id="steps"></ol>
+<button id="fin" hidden>Finish and save</button>
 <button id="back">Back one step</button>
 </div></main>
 
@@ -117,7 +118,7 @@ section+section h2{margin-top:0}
 </style>
 <section id="more"><div class="in">
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>End shot after still for, s<input id="s-stop" type="number" inputmode="numeric" min="1" max="15"></label></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Beeps on</button><button id="eas" aria-pressed="false">Ease-off alert off</button></div></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -235,11 +236,11 @@ function sample(raw){
     const a=M.trace.find(p=>p.t>t-1.1),rw=a&&t>a.t?Math.max(0,(g-a.w)/(t-a.t)):0,prev=M.trace.at(-1)?.f??0,f=g<.4?0:Math.min(12,prev+(rw-prev)*.35);
     M.trace.push({t,w:Math.max(0,g),f});
     if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
-    if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);go('shot')}
+    if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);M.quiet=t;go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*cfg.ratio){M.eased=true;if(cfg.ease){beep(440,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
     if(g>M.top+.3){M.top=g;M.quiet=t}
-    if(M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
+    if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;if(M.clear&&settled(8)&&Math.abs(raw-M.cup)<3)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
@@ -314,7 +315,7 @@ function paint(){
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
-  $('back').hidden=['cup','pre','shot'].includes(s);
+  $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';
   const i=order.indexOf(s),st=[['Ground',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Glass',i>4?'zeroed':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=cfg.name||'Tap to enter your beans';
@@ -334,7 +335,7 @@ function live_(){
   if(s==='count'){v=Math.max(1,Math.ceil(cfg.count-(now()-M.since)));u='s'}
   else if(s==='pre'||s==='shot'||s==='done'){const x=s==='done'?{w:M.rec.out,f:0,t:M.rec.time}:M.trace.at(-1)||{w:0,f:0,t:0};v='1:'+(x.w/(M.ground||1)).toFixed(1);u='';
     if(s==='pre'){$('ph-l').textContent='Easy pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
-    else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent='Full pressure';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
+    else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent=cfg.stop?'Full pressure':'Lift the glass to finish';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
     $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);chart()}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('br').hidden=v==='–'||s==='ready';glass();
@@ -445,10 +446,11 @@ $('play').onclick=()=>{wake();if(demo)setDemo(false);else if(SC.on){M.arm=false;
 const nudge=d=>{cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
 $('pi-').onclick=()=>nudge(-1);$('pi+').onclick=()=>nudge(1);
 $('go').onclick=()=>{wake();start()};
+$('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
-const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',1,15]];
+const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Beeps on':'Beeps off';$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease)};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
