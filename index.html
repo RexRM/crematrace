@@ -112,7 +112,7 @@ section+section h2{margin-top:0}
 </style>
 <section id="more"><div class="in">
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>End shot after still for, s<input id="s-stop" type="number" inputmode="numeric" min="1" max="15"></label></div>
 <div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Beeps on</button></div></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -142,7 +142,7 @@ const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,snd:true},load('shot-cfg',{}));
+const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true},load('shot-cfg',{}));
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
@@ -202,6 +202,9 @@ let ac;const beep=(f,d=.12,n=1)=>{try{navigator.vibrate?.(n>1?[80,60,80]:60)}cat
 let tick0=0;
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
+  /* time with no readings, as when the scale drops out, must not look like a still shot */
+  const gap=M.prev?now()-M.prev:0;M.prev=now();
+  if(gap>.5){M.quiet+=gap;if(M.lift)M.lift+=gap}
   const el=now()-M.since,s=M.s;
   /* an empty platform reads nought, so a steady negative means it was zeroed with something on it */
   if(settled(8)&&raw<-5){if(!demo){SC.off-=raw;note('rebased '+raw.toFixed(1))}M.raw=0;M.buf=[];raw=0}
@@ -219,17 +222,19 @@ function sample(raw){
   else if(s==='ready'){if(w<-15){if(++M.low>2)go('glass')}else M.low=0}
   else if(s==='count'){if(w<-15){if(++M.low>2)go('glass');return}M.low=0;
     const n=Math.ceil(cfg.count-el);if(n!==tick0&&n>0){tick0=n;beep(520,.07)}
-    if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.drip=null;M.eased=false;M.m3=[];M.wet=M.still=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
+    if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.drip=null;M.eased=false;M.m3=[];M.wet=0;M.top=0;M.lift=0;M.quiet=0;M.prev=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
   else if(s==='pre'||s==='shot'){
     const t=now()-M.t0;
-    if(w<-15){if(++M.low>2)finish(true);return}M.low=0;
+    if(w<-15){M.lift||=t;if(t-M.lift>.4)finish(true);return}M.lift=0;
     M.m3.push(w);if(M.m3.length>3)M.m3.shift();const g=[...M.m3].sort((a,b)=>a-b)[M.m3.length>>1];
     const a=M.trace.find(p=>p.t>t-1.1),rw=a&&t>a.t?Math.max(0,(g-a.w)/(t-a.t)):0,prev=M.trace.at(-1)?.f??0,f=g<.4?0:Math.min(12,prev+(rw-prev)*.35);
     M.trace.push({t,w:Math.max(0,g),f});
     if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
     if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*cfg.ratio){M.eased=true;beep(440,.2,3);$('title').textContent='Ease off now'}
-    M.still=M.s==='shot'&&g>5&&f<.15&&t>Math.max(M.drip??0,cfg.pre)+4?M.still+1:0;if(M.still>12)finish()}
+    /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
+    if(g>M.top+.3){M.top=g;M.quiet=t}
+    if(M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;if(M.clear&&settled(8)&&Math.abs(raw-M.cup)<3)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
@@ -436,7 +441,7 @@ $('go').onclick=()=>{wake();start()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
-const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20]];
+const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',1,15]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Beeps on':'Beeps off';$('snd').setAttribute('aria-pressed',cfg.snd)};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
