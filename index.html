@@ -24,6 +24,8 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 #app[data-m=done]{--bg:#f3f5f4;--ink:#12201f;--line:rgba(0,0,0,.2);--flow:#a63c00}
 #app .in{margin:0 auto;display:flex;flex-direction:column;padding-block:12px;gap:12px}
 #tag{margin:-4px 0 2px;font-size:19px;font-weight:600;opacity:.8}
+#how{margin:0;padding-left:1.25em;font-size:16px;opacity:.85}
+#how li{margin:1px 0}
 #brand{display:flex;align-items:center;gap:10px;font-size:32px;font-weight:700;line-height:1}
 #bean{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;text-align:left}
 #bean small{flex:none;font-size:15px;font-weight:500;white-space:nowrap}
@@ -41,9 +43,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #art{flex:1 1 0;min-height:190px;max-height:400px;width:100%;display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #app[data-art] #big{margin:0 auto;font-size:clamp(76px,25vw,140px)}
+#art .pr{animation:pour .9s linear infinite}
 #art .hb{animation:drain 1.6s ease-in both}
 #art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear infinite}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 13.5s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
-@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
+@keyframes pour{0%{transform:translateY(-14px);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateY(64px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
 #phase{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:8px 18px;background:#ffc93c;color:#1c1503}
 #app[data-m=shot] #phase{background:rgba(255,255,255,.17);color:var(--ink)}
 #phase b{font-size:clamp(40px,13vw,66px);line-height:1;font-variant-numeric:tabular-nums}
@@ -67,12 +70,13 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <main id="app" data-m="wait"><div class="in">
 <div id="brand"><svg viewBox="0 0 34 34" width="38" height="38" aria-hidden="true"><path d="M5 12H29L26 31H8Z" fill="#32160a"/><path d="M4.500 8H29.500L29 13.500Q23 10.500 17 13.500T5 13.500Z" fill="#eebb7c"/><path d="M3.500 3L8 31H26L30.500 3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>CremaTrace</div>
 <p id="tag">Lever Lovers, Trace that Crema</p>
+<ol id="how" hidden><li>Bean cup on the scale</li><li>Add the beans</li><li>Grind</li><li>Grounds back on to weigh</li></ol>
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
 <svg id="pf" viewBox="0 0 120 120" role="img" aria-label="The underside of a bottomless basket, wetting" hidden><circle cx="60" cy="60" r="57" fill="#243331"/><circle cx="60" cy="60" r="57" fill="none" stroke="#e6efed" stroke-width="5"/><circle cx="60" cy="60" r="50" fill="none" stroke="#9fb0ae" stroke-width="3"/><g id="pf-h" fill="#070d0c"></g><g id="pf-b"></g></svg>
-<svg id="sg" viewBox="0 0 90 108" role="img" aria-label="Shot glass filling" hidden><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><rect id="sgs" x="42.5" y="0" width="5" height="92" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
+<svg id="sg" viewBox="0 0 90 108" role="img" aria-label="Shot glass filling" hidden><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><path id="sgs" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
 <div id="live" hidden><div><b id="lf">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
@@ -302,12 +306,13 @@ const plate=`<rect x="66" y="197" width="188" height="27" rx="9" fill="#0a1514"/
 const CP='M108 98L116 183Q117 189 123 189H197Q203 189 204 183L212 98',cupS=(d='')=>`<path d="${CP}" fill="currentColor" fill-opacity="${d?0:.14}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${d}/>`+(d?'':'<path d="M122 112L127 160" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>');
 const shotS=(d='')=>`<path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100" fill="currentColor" fill-opacity="${d?0:.14}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${d}/>`+(d?'':'<path d="M136 172H184L182 187H138Z" fill="currentColor" opacity=".4"/><path d="M139 113L143 155" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>');
 const bean=(x,y,r)=>`<g class="bn" transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="11.5" ry="8" fill="#9a5a30" stroke="#3b1d0e" stroke-width="1.5"/><path d="M-10 0Q-4 -4 0 0T10 0" fill="none" stroke="#3b1d0e" stroke-width="2"/></g>`;
-const pile=[[4,180],[4,168],[5,156],[4,144],[5,132],[3,121]].map(([n,y],r)=>Array.from({length:n},(_,i)=>bean(160+(i-(n-1)/2)*17.5,y,(i*67+r*41)%180-90)).join('')).join('');
+const pile='<g id="pile">'+[[4,180],[4,168],[5,156],[4,144],[5,132],[3,121]].map(([n,y],r)=>Array.from({length:n},(_,i)=>bean(160+(i-(n-1)/2)*17.5,y,(i*67+r*41)%180-90)).join('')).join('')+'</g>';
 const grounds=`<path d="M120 152Q138 140 160 126Q182 140 200 152L197 186H123Z" fill="#80492a"/>`+Array.from({length:46},(_,i)=>{const y=142+(i*29)%42,w=Math.min(34,(y-126)*1.35);return`<circle cx="${(160+(((i*53)%100)/50-1)*w).toFixed(1)}" cy="${y}" r="${1.3+i%3*.6}" fill="${i%2?'#3b1d0e':'#b9794d'}"/>`}).join('');
 const dash='stroke-dasharray="3 11"',down='<path d="M160 22V66M143 50L160 68L177 50" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
 const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+[[148,42,-15,0],[171,42,30,2.8],[138,26,20,5.6],[160,24,-40,8.4],[182,27,70,11.2]].map(([x,y,r,d])=>`<g class="hb" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
-const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS(dash)}</g></g>`],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
+const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
+const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS(dash)}</g></g>`],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 ART.ready=ART.count;
 let drawn=null;
 const picture=s=>{const a=ART[s];$('art').toggleAttribute('hidden',!a);$('app').toggleAttribute('data-art',!!a);if(a&&drawn!==s){$('art').innerHTML=a[1];$('art').setAttribute('aria-label',a[0])}drawn=s;
@@ -318,7 +323,7 @@ const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'gla
 function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   $('title').textContent=T[s][0];$('hint').textContent=T[s][1];
-  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
+  picture(s);$('brand').hidden=$('tag').hidden=$('how').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
@@ -326,7 +331,7 @@ function paint(){
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';
   const i=order.indexOf(s),st=[['Ground',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Glass',i>4?'zeroed':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
-  $('bname').textContent=cfg.name||'Tap to enter your beans';
+  $('bname').textContent=cfg.name||'Tap to name your coffee';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
@@ -346,7 +351,10 @@ function basket(){const s=M.s;$('pf').toggleAttribute('hidden',s!=='pre');if(s!=
 function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*cfg.ratio,y=92-Math.min(1.12,p.w/full)*66;
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);
-  $('sgs').setAttribute('height',Math.max(0,y+1));$('sgs').setAttribute('opacity',p.f>.12?1:0);$('sgs').setAttribute('width',Math.min(7,2+p.f*2));
+  const run=p.f>.12,b=y+1,w1=Math.min(11,3.4+p.f*3),w2=w1*.22,t=now(),
+    top=45+Math.sin(t*5.3)*.5,toe=45+Math.sin(t*7)*1.4,bend=Math.sin(t*3.7)*2.2,my=b*.5,q=(a,c)=>`Q${(45+bend+a).toFixed(1)} ${my.toFixed(1)} ${c}`;
+  $('sgs').setAttribute('opacity',run?1:0);
+  if(run)$('sgs').setAttribute('d',`M${(top-w1/2).toFixed(1)} 0L${(top+w1/2).toFixed(1)} 0${q(w2,(toe+w2/2).toFixed(1)+' '+b.toFixed(1))}L${(toe-w2/2).toFixed(1)} ${b.toFixed(1)}${q(-w2,(top-w1/2).toFixed(1)+' 0')}Z`);
   $('sgk').classList.toggle('on',end)}
 function live_(){
   const s=M.s,w=net();let v,u='g';
@@ -357,7 +365,7 @@ function live_(){
     $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);chart()}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('br').hidden=v==='–'||s==='ready';glass();
-  if(s==='beans'){const b=$('art').querySelectorAll('.bn'),n=w<.3?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
+  if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.3?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
