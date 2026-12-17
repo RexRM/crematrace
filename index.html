@@ -120,8 +120,8 @@ section+section h2{margin-top:0}
 </style>
 <section id="more"><div class="in">
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Beeps on</button><button id="eas" aria-pressed="false">Ease-off alert off</button></div></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
+<div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Beeps on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
@@ -150,7 +150,7 @@ const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false},load('shot-cfg',{}));
+const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false,gflow:1,guide:true},load('shot-cfg',{}));
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
@@ -250,7 +250,7 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){M.tare=0;M.arm=true;go('cup');status()}
@@ -259,7 +259,7 @@ function restart(){M.tare=0;M.arm=true;go('cup');status()}
 let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),pre:n(x.pre),drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
 const cache=()=>{if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
 function put(x){if(x.sample)return;cache();list()}
@@ -345,8 +345,8 @@ function live_(){
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
-  plot($('chart'),done?r.tr:M.trace.map(p=>[p.t,p.w,p.f]),{live:!done,tgt:(M.ground||18)*cfg.ratio,pre:done?r.pre:cfg.pre,dr:done?r.drip:M.drip,g:file().find(x=>x.id===ghost&&!(done&&x===r))})}
-function plot(el,cur,{tgt,pre,dr,g,live}){
+  plot($('chart'),done?r.tr:M.trace.map(p=>[p.t,p.w,p.f]),{live:!done,g1:done?r.gflow:cfg.gflow,tgt:(M.ground||18)*cfg.ratio,pre:done?r.pre:cfg.pre,dr:done?r.drip:M.drip,g:file().find(x=>x.id===ghost&&!(done&&x===r))})}
+function plot(el,cur,{tgt,pre,dr,g,g1,live}){
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const xm=Math.max(35,(g?.tr.at(-1)?.[0]||0)+2,live?(cur.at(-1)?.[0]||0)*1.36:(cur.at(-1)?.[0]||0)+8),top=Math.max(tgt,cur.at(-1)?.[1]||0,g?.out||0)*1.04,st=top>60?20:10,n=Math.max(3,Math.ceil(top/st)),ym=n*st,fm=n;
   const L=28,R=W-24,TP=24,B=H-24,X=t=>L+t/xm*(R-L),Y=v=>B-v/ym*(B-TP),F=v=>B-Math.min(v,fm)/fm*(B-TP);
@@ -355,6 +355,9 @@ function plot(el,cur,{tgt,pre,dr,g,live}){
   for(let i=0;i<=n;i++){const y=Y(i*st);h+=`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="currentColor" opacity="${i?.22:1}" stroke-width="${i?1:2}"/><text x="${L-6}" y="${y+5}" text-anchor="end">${i*st}</text><text class="fl" x="${R+6}" y="${y+5}">${i}</text>`}
   for(let t=0;t<=xm;t+=10)h+=`<line x1="${X(t)}" x2="${X(t)}" y1="${B}" y2="${B+5}" stroke="currentColor" stroke-width="2"/><text x="${X(t)}" y="${H-4}" text-anchor="middle">${t} s</text>`;
   h+=`<line x1="${L}" x2="${R}" y1="${Y(tgt)}" y2="${Y(tgt)}" stroke="currentColor" stroke-dasharray="2 5" stroke-width="2"/><text x="${L+6}" y="${Y(tgt)+17}">target ${tgt.toFixed(0)} g</text>`;
+  /* the dotted guide: hold this flow from the end of pre-infusion and you land on target */
+  if(cfg.guide&&g1>0){let t2=Math.min(pre+tgt/g1,xm),w2=(t2-pre)*g1;if(w2>ym){w2=ym;t2=pre+ym/g1}
+    h+=`<path d="M${X(pre)} ${Y(0)}L${X(t2)} ${Y(w2)}" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity="${live?.42:.7}"/><line x1="${X(pre)}" x2="${R}" y1="${F(g1)}" y2="${F(g1)}" stroke="var(--flow)" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity="${live?.5:.8}"/>${live?'':`<text class="fl" x="${R-4}" y="${F(g1)-8}" text-anchor="end">guide ${g1} g/s</text>`}`}
   if(g)h+=`<path d="${path(g.tr,1,Y)}" fill="none" stroke="currentColor" opacity=".45" stroke-width="3" stroke-dasharray="7 6"/>`;
   h+=`<path d="${path(cur,2,F)}" fill="none" stroke="var(--flow)" stroke-width="3" stroke-linejoin="round"/><path d="${path(cur,1,Y)}" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`;
   const e=cur.at(-1);
@@ -397,7 +400,7 @@ $('q').oninput=$('sort').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
 function show(x){D=x;detail();thumbs($('d-pics'),x);$('d-pmsg').textContent='';$('d-note').value=x.note||'';$('dlg').showModal();$('dlg').scrollTop=0;dplot()}
-function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
+function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before.`:'');
@@ -452,10 +455,12 @@ $('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
-const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15]];
+const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Beeps on':'Beeps off';$('snd').setAttribute('aria-pressed',cfg.snd);
-  $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease)};
+  $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
+  $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide)};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
+$('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 let lastT=now(),hzT=now();
