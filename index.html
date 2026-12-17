@@ -106,6 +106,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #file{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px}
 #file input{grid-column:1/-1}
 #file input,#file select,#d-note{width:100%;min-height:48px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;color:#12201f;font-size:18px}
+#cred{margin-top:26px;padding-top:14px;border-top:2px solid #c5cfce;font-size:15px;opacity:.75}
 #log details{border-top:3px solid #12201f}
 #log summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:8px 0;cursor:pointer;font-size:21px;font-weight:700;line-height:1.15;list-style:none}
 #log summary::-webkit-details-marker{display:none}
@@ -142,6 +143,7 @@ section+section h2{margin-top:0}
 <h2 style="margin-top:32px">Scale check</h2><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="logb" style="width:100%">Save the scale log</button>
+<p id="cred">CremaTrace 1.0 &middot; &copy; 2026 Rex R Marks</p>
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
 <div class="row"><button id="d-close">Back to file</button><button id="d-star">Favourite</button></div>
