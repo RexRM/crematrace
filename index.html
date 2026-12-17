@@ -83,6 +83,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
 <button id="go" hidden>Start</button>
 <ol id="steps"></ol>
+<button id="man" hidden>Type the weight</button>
 <button id="fin" hidden>Finish and save</button>
 <button id="back">Back one step</button>
 </div></main>
@@ -123,6 +124,9 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #d-rate{display:flex;gap:8px}#d-rate button{flex:1;padding:4px}#d-rate button[aria-pressed=true],#d-ghost[aria-pressed=true],#d-star[aria-pressed=true],#fav[aria-pressed=true]{background:#12201f;color:#fff}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pics:empty{display:none}#a-pics{margin-top:10px;grid-template-columns:repeat(5,1fr)}
 .pics button{border:0;padding:0;border-radius:8px;text-align:left;font-size:15px;font-weight:500;line-height:1.2}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#c5cfce}.pics span{display:block;padding-top:3px}
+#md{height:fit-content;max-height:92vh;margin:auto;max-width:340px;border-radius:14px;padding:18px}
+#md label{display:block;font-size:18px;margin-bottom:8px}
+#md input{width:100%;height:54px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;font-size:21px;background:#fff;color:#12201f;margin-bottom:14px}
 #pv{background:#12201f;color:#fff;padding:12px;max-width:none}#pv[open]{display:flex;flex-direction:column;gap:10px}#pv img{flex:1;min-height:0;width:100%;object-fit:contain}#pv p{margin:0;text-align:center}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
@@ -151,6 +155,7 @@ section+section h2{margin-top:0}
 <button id="d-del">Delete this shot</button>
 </div></dialog>
 <input id="pin" type="file" accept="image/*" multiple hidden>
+<dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
@@ -177,7 +182,7 @@ function decode(d){if(d.byteLength<14||d.getUint8(0)!==3||d.getUint8(1)!==11)ret
   const g=(d.getUint8(7)<<16|d.getUint8(8)<<8|d.getUint8(9))/100;return{g:d.getUint8(6)===45?-g:g,bat:d.getUint8(13)}}
 /* SC.v is what the scale shows; adding SC.off gives the true load on the platform, whatever has been zeroed */
 function reading(e){const p=decode(e.target.value);if(!p)return;const t=now();SC.seen=t;SC.n++;SC.bat=p.bat;
-  if(SC.pend){if(t-SC.pend.t>1.2)SC.pend=null;else if(Math.abs(p.g)<.6){SC.off+=SC.pend.v;SC.pend=null;note('zeroed by app')}}
+  if(SC.pend){if(t-SC.pend.t>2)SC.pend=null;else if(Math.abs(p.g)<.8){SC.off+=SC.pend.v;SC.pend=null;note('zeroed by app')}}
   SC.v=p.g;SC.log.push([t.toFixed(2),p.g]);if(SC.log.length>9000)SC.log.splice(0,1500)}
 const note=x=>SC.log.push([now().toFixed(2),'# '+x]);
 async function zero(){if(demo||!SC.cmd||Math.abs(SC.v)<8)return;SC.pend={t:now(),v:SC.v};
@@ -230,8 +235,8 @@ function sample(raw){
   if(raw<5)M.arm=true;
   const w=net(),on=M.arm&&settled(8);
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
-  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>3&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go('beans');M.last=raw;return}
-  if(s==='cup'){if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();go('beans')}}
+  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>3&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
+  if(s==='cup'){if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();go(M.skip?'grind':'beans')}}
   else if(s==='beans'){if(settled(8)&&w>3)M.last=w;else if(w<-M.cup*.6&&M.last){M.dose=M.last;beep(880);go('grind')}}
   else if(s==='grind'){if(on&&w>3){beep(660);go('grounds');M.last=w}}
   else if(s==='grounds'){if(settled(8)&&w>3)M.last=w;else if(w<-M.cup*.6&&M.last){M.ground=M.last;beep(880);go('glass')}}
@@ -259,16 +264,16 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
-function restart(){M.tare=0;M.arm=true;go('cup');status()}
+function restart(){M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
 const cache=()=>{if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
 function put(x){if(x.sample)return;cache();list()}
@@ -330,7 +335,7 @@ function paint(){
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
-  $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';
+  $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
   const i=order.indexOf(s),st=[['Ground',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Glass',i>4?'zeroed':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=cfg.name||'Tap to name your coffee';
@@ -429,7 +434,7 @@ function show(x){D=x;detail();thumbs($('d-pics'),x);$('d-pmsg').textContent='';$
 function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
-  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before.`:'');
+  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
   $('d-facts').innerHTML=[['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="dr${n}" data-r="${n}" aria-pressed="${x.rate===n}">${n}</button>`).join('');
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
@@ -456,7 +461,7 @@ $('pv-d').onclick=async()=>{const b=$('pv-d');if(b.textContent==='Delete photo')
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 const say=t=>$('csvmsg').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Time','Coffee','Roasted','Grind','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.note])];
+  const rows=[['Date','Time','Coffee','Roasted','Grind','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
 $('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"photos":['];let n=0;
   for(const x of shots)for(const p of pics(x.id)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(p.blob)});part.push((n++?',':'')+JSON.stringify({id:p.id,shot:p.shot,at:p.at,data}))}
@@ -477,6 +482,11 @@ $('play').onclick=()=>{wake();if(demo)setDemo(false);else if(SC.on){M.arm=false;
 const nudge=d=>{cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
 $('pi-').onclick=()=>nudge(-1);$('pi+').onclick=()=>nudge(1);
 $('go').onclick=()=>{wake();start()};
+$('man').onclick=()=>{wake();const beans=M.s==='cup'||M.s==='beans';
+  $('md-l').textContent=beans?'Beans in, g':'Ground coffee, g';$('md-v').value=(beans?M.dose:M.ground)||'';$('md').showModal();$('md-v').focus();$('md-v').select()};
+$('md').addEventListener('close',()=>{if($('md').returnValue!=='ok')return;const v=+$('md-v').value;if(!(v>0))return;
+  if(M.s==='cup'||M.s==='beans'){M.dose=v;M.typedD=true;beep(880);if(M.raw>10){M.cup=M.tare=M.raw;zero();go('grind')}else{M.skip=true;go('cup')}}
+  else{M.ground=v;M.typedG=true;if(!M.dose)M.dose=v;beep(880);go('glass')}});
 $('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
