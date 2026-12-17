@@ -24,8 +24,6 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 #app[data-m=done]{--bg:#f3f5f4;--ink:#12201f;--line:rgba(0,0,0,.2);--flow:#a63c00}
 #app .in{margin:0 auto;display:flex;flex-direction:column;padding-block:12px;gap:12px}
 #tag{margin:-4px 0 2px;font-size:19px;font-weight:600;opacity:.8}
-#how{margin:0;padding-left:1.25em;font-size:16px;opacity:.85}
-#how li{margin:1px 0}
 #brand{display:flex;align-items:center;gap:10px;font-size:32px;font-weight:700;line-height:1}
 #bean{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:6px 0;text-align:left}
 #bean small{flex:none;font-size:15px;font-weight:500;white-space:nowrap}
@@ -40,12 +38,13 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 @keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(26px);opacity:0}}
 #sg{height:clamp(84px,25vw,136px);width:auto;flex:none;margin-right:10px;overflow:visible}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
-#art{flex:1 1 0;min-height:190px;max-height:400px;width:100%;display:block}
+#art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#app[data-art] #big{margin:0 auto;font-size:clamp(76px,25vw,140px)}
+#app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
+#app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
-#art .hb{animation:drain 1.6s ease-in both}
-#art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear infinite}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 13.5s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
+#art .hb{animation:drain 1.4s ease-in both}
+#art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear infinite}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 9s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
 @keyframes pour{0%{transform:translateY(-14px);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateY(64px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
 #phase{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:8px 18px;background:#ffc93c;color:#1c1503}
 #app[data-m=shot] #phase{background:rgba(255,255,255,.17);color:var(--ink)}
@@ -70,7 +69,6 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <main id="app" data-m="wait"><div class="in">
 <div id="brand"><svg viewBox="0 0 34 34" width="38" height="38" aria-hidden="true"><path d="M5 12H29L26 31H8Z" fill="#32160a"/><path d="M4.500 8H29.500L29 13.500Q23 10.500 17 13.500T5 13.500Z" fill="#eebb7c"/><path d="M3.500 3L8 31H26L30.500 3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>CremaTrace</div>
 <p id="tag">Lever Lovers, Trace that Crema</p>
-<ol id="how" hidden><li>Bean cup on the scale</li><li>Add the beans</li><li>Grind</li><li>Grounds back on to weigh</li></ol>
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
@@ -300,7 +298,7 @@ async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await o
   redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
 let ghost=null;const pickGhost=()=>{const same=file().filter(x=>x.name===cfg.name&&x.rate);ghost=same.sort((a,b)=>b.rate-a.rate)[0]?.id??null};pickGhost();
 
-const T={cup:['Put your cup on','It zeroes itself when the weight settles.'],beans:['Pour in your beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Weighing the grounds','Lift the cup off to save it.'],glass:['Load the Robot','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
+const T={cup:['Bean cup on the scale','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Grounds back on to weigh','Lift the cup off to save it.'],glass:['Load the Robot, glass on last','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
 /* pictures in place of words while weighing */
 const plate=`<rect x="66" y="197" width="188" height="27" rx="9" fill="#0a1514"/><rect x="58" y="189" width="204" height="11" rx="5.5" fill="#e6efed"/><rect x="136" y="206" width="48" height="11" rx="3" fill="#ffd84a"/>`;
 const CP='M108 98L116 183Q117 189 123 189H197Q203 189 204 183L212 98',cupS=(d='')=>`<path d="${CP}" fill="currentColor" fill-opacity="${d?0:.14}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${d}/>`+(d?'':'<path d="M122 112L127 160" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>');
@@ -309,21 +307,21 @@ const bean=(x,y,r)=>`<g class="bn" transform="translate(${x} ${y}) rotate(${r})"
 const pile='<g id="pile">'+[[4,180],[4,168],[5,156],[4,144],[5,132],[3,121]].map(([n,y],r)=>Array.from({length:n},(_,i)=>bean(160+(i-(n-1)/2)*17.5,y,(i*67+r*41)%180-90)).join('')).join('')+'</g>';
 const grounds=`<path d="M120 152Q138 140 160 126Q182 140 200 152L197 186H123Z" fill="#80492a"/>`+Array.from({length:46},(_,i)=>{const y=142+(i*29)%42,w=Math.min(34,(y-126)*1.35);return`<circle cx="${(160+(((i*53)%100)/50-1)*w).toFixed(1)}" cy="${y}" r="${1.3+i%3*.6}" fill="${i%2?'#3b1d0e':'#b9794d'}"/>`}).join('');
 const dash='stroke-dasharray="3 11"',down='<path d="M160 22V66M143 50L160 68L177 50" fill="none" stroke="#ffd84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
-const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+[[148,42,-15,0],[171,42,30,2.8],[138,26,20,5.6],[160,24,-40,8.4],[182,27,70,11.2]].map(([x,y,r,d])=>`<g class="hb" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
+const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+[[148,42,-15,0],[171,42,30,1.6],[138,26,20,3.2],[160,24,-40,4.8],[182,27,70,6.4]].map(([x,y,r,d])=>`<g class="hb" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS(dash)}</g></g>`],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 ART.ready=ART.count;
 let drawn=null;
 const picture=s=>{const a=ART[s];$('art').toggleAttribute('hidden',!a);$('app').toggleAttribute('data-art',!!a);if(a&&drawn!==s){$('art').innerHTML=a[1];$('art').setAttribute('aria-label',a[0])}drawn=s;
-  const q=(!!a&&s!=='count'&&s!=='ready')||s==='pre'||s==='shot';$('title').classList.toggle('vh',q);$('hint').classList.toggle('vh',q)};
+  const busy=s==='pre'||s==='shot';$('title').classList.toggle('vh',busy);$('hint').classList.toggle('vh',(!!a&&s!=='count'&&s!=='ready')||busy)};
 const mode=s=>({count:'count',pre:'pre',shot:'shot',done:'done'}[s]||'wait');
 const order=['cup','beans','grind','grounds','glass','ready','count','pre','shot','done'];
 const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'glass',count:'ready',pre:'glass',shot:'glass',done:'glass'};
 function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   $('title').textContent=T[s][0];$('hint').textContent=T[s][1];
-  picture(s);$('brand').hidden=$('tag').hidden=$('how').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
+  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
