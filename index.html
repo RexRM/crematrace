@@ -32,6 +32,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #big{font-size:clamp(88px,29vw,170px);line-height:.95;font-weight:700;margin:0;letter-spacing:-.02em;white-space:nowrap}
 #big small{font-size:.3em;font-weight:600;letter-spacing:0;margin-left:.15em}
 #br{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:auto 0}#app[data-art] #br{margin:0}
+#pf{height:clamp(132px,42vw,210px);width:auto;flex:none;margin:0 auto;overflow:visible}
+#pf .bd{transition:r .25s linear}
+#pf .drop{animation:drop .7s linear infinite;transform-box:view-box}
+@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(26px);opacity:0}}
 #sg{height:clamp(84px,25vw,136px);width:auto;flex:none;margin-right:10px;overflow:visible}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:190px;max-height:400px;width:100%;display:block}
@@ -66,6 +70,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
+<svg id="pf" viewBox="0 0 120 120" role="img" aria-label="The underside of a bottomless basket, wetting" hidden><circle cx="60" cy="60" r="57" fill="#243331"/><circle cx="60" cy="60" r="57" fill="none" stroke="#e6efed" stroke-width="5"/><circle cx="60" cy="60" r="50" fill="none" stroke="#9fb0ae" stroke-width="3"/><g id="pf-h" fill="#070d0c"></g><g id="pf-b"></g></svg>
 <svg id="sg" viewBox="0 0 90 108" role="img" aria-label="Shot glass filling" hidden><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><rect id="sgs" x="42.5" y="0" width="5" height="92" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
 <div id="live" hidden><div><b id="lf">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
@@ -326,8 +331,18 @@ function paint(){
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
   live_();status();
 }
+/* looking up at the basket: beads gather on the underside, then the first drop falls */
+const HOLES=[];for(const[r,n]of[[0,1],[10,6],[19,11],[28,15],[37,20],[45,24]])for(let i=0;i<n;i++){const a=i/n*6.2832+r*.7;HOLES.push([+(60+r*Math.cos(a)).toFixed(1),+(60+r*Math.sin(a)).toFixed(1)])}
+$('pf-h').innerHTML=HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('');
+const BEADS=HOLES.filter((_,i)=>i%3===1).map(([x,y],i)=>({x,y,at:(i*.618033%1)*.78,s:.8+(i*.382%1)*.7}));
+function basket(){const s=M.s;$('pf').toggleAttribute('hidden',s!=='pre');if(s!=='pre')return;
+  const t=now()-M.t0,p=Math.min(1,cfg.pre?t/cfg.pre:1),wet=M.drip!==null;
+  $('pf-b').innerHTML=BEADS.map(b=>{const k=Math.min(1,(p-b.at)/.4);if(k<=0)return'';
+    const r=(1.6+3.4*k*b.s)*(wet?1.15:1);
+    return`<circle class="bd" cx="${b.x}" cy="${b.y}" r="${r.toFixed(1)}" fill="#6b3414"/><circle cx="${(b.x-r*.3).toFixed(1)}" cy="${(b.y-r*.3).toFixed(1)}" r="${(r*.3).toFixed(1)}" fill="#c98544" opacity=".8"/>`}).join('')
+    +(wet?`<circle class="drop" cx="60" cy="104" r="4.6" fill="#6b3414"/>`:'')}
 /* the little shot glass: level follows the weight, crema settles on top when the flow stops */
-function glass(){const s=M.s,end=s==='done',on=end||s==='pre'||s==='shot';$('sg').toggleAttribute('hidden',!on);if(!on)return;
+function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*cfg.ratio,y=92-Math.min(1.12,p.w/full)*66;
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);
   $('sgs').setAttribute('height',Math.max(0,y+1));$('sgs').setAttribute('opacity',p.f>.12?1:0);$('sgs').setAttribute('width',Math.min(7,2+p.f*2));
