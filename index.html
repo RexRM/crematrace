@@ -93,6 +93,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <style>
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
+body[data-demo=run] #sim{min-height:0;padding-block:5px 7px}
+body[data-demo=run] #sim p{display:none}
+body[data-demo=run] #ctl{gap:0}
+body[data-demo=run] #ctl button{width:auto;margin:0 auto;padding:7px 16px;font-size:14px;border-radius:9px}
 #sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
@@ -166,7 +170,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='1.8';
+const VER='1.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -412,7 +416,7 @@ function paint(){
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>4&&M.ground?'aim '+(M.ground*cfg.ratio).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
-  document.body.dataset.demo=demo&&s==='done'?'on':'off';
+  document.body.dataset.demo=!demo?'off':s==='done'?'on':['count','pre','shot'].includes(s)?'run':'off';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
