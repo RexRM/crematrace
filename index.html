@@ -92,6 +92,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 
 <style>
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
+body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
 #sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
@@ -165,7 +166,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='1.6';
+const VER='1.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -174,9 +175,14 @@ const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,s
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
-const flowAt=(t,pre,peak)=>{const drip=Math.max(3,pre*.75);return t<drip?0:t<pre?.3:.3+(peak-.3)*(1-Math.exp(-(t-pre)/2.2))*(1+.12*Math.sin(t/2.3))*(1-Math.max(0,t-pre-10)*.012)};
-const sim={raw:0,to:0,ease:0,peak:1.75,step(dt){
-  if(M.s==='pre'||M.s==='shot'){if(M.eased)sim.ease+=dt;sim.raw=sim.to+=flowAt(now()-M.t0,cfg.pre,sim.peak)*(sim.ease?Math.exp(-sim.ease/.55):1)*dt}
+/* every demo shot is rolled fresh, so the curve, the dose and the timing all differ a little */
+const flowAt=(t,pre)=>{const drip=Math.max(3,pre*.75*sim.dr);
+  return t<drip?0:t<pre?.3:.3+(sim.peak-.3)*(1-Math.exp(-(t-pre)/sim.tau))*(1+sim.wob*Math.sin(t/sim.wper))*(1-Math.max(0,t-pre-10)*sim.fade)};
+const sim={raw:0,to:0,ease:0,peak:1.75,tau:2.2,wob:.12,wper:2.3,fade:.012,dr:1,
+  roll(){sim.peak=1.35+Math.random()*.8;sim.tau=1.7+Math.random()*1.2;sim.wob=.05+Math.random()*.13;
+    sim.wper=1.8+Math.random()*1.2;sim.fade=.009+Math.random()*.008;sim.dr=.85+Math.random()*.4},
+  step(dt){
+  if(M.s==='pre'||M.s==='shot'){if(M.eased)sim.ease+=dt;sim.raw=sim.to+=flowAt(now()-M.t0,cfg.pre)*(sim.ease?Math.exp(-sim.ease/.55):1)*dt}
   else sim.raw+=(sim.to-sim.raw)*Math.min(1,dt*7);
   return Math.max(0,sim.raw+(Math.random()-.5)*.05)}};
 
@@ -406,6 +412,7 @@ function paint(){
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>4&&M.ground?'aim '+(M.ground*cfg.ratio).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
+  document.body.dataset.demo=demo?'on':'off';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
@@ -483,12 +490,12 @@ function plot(el,cur,{tgt,pre,dr,g,g1,live}){
   el.innerHTML=h}
 function action(){const s=M.s,w=net();
   if(s==='cup')return['Put the empty cup on',sim.to<5,()=>sim.to=CUP];
-  if(s==='beans')return sim.to<CUP+5?['Pour in the beans',1,()=>{sim.to=CUP+17.8+Math.random()*.4}]:['Lift the cup off',!!M.last,()=>sim.to=0];
-  if(s==='grind')return['Put the cup of grounds on',sim.to<5,()=>sim.to=CUP+M.dose-.1-Math.random()*.3];
+  if(s==='beans')return sim.to<CUP+5?['Pour in the beans',1,()=>{sim.to=CUP+17.4+Math.random()*1.2}]:['Lift the cup off',!!M.last,()=>sim.to=0];
+  if(s==='grind')return['Put the cup of grounds on',sim.to<5,()=>sim.to=CUP+M.dose-.05-Math.random()*.45];
   if(s==='grounds')return['Tip into the basket',!!M.last&&sim.to>5,()=>sim.to=0];
   if(s==='glass')return['Put the glass on',sim.to<5,()=>sim.to=GLASS];
   if(s==='ready')return['Start',1,start];
-  if(s==='done')return['Make another',1,()=>{sim.to=0;sim.raw=0;sim.peak=1.4+Math.random()*.7;M.tare=0;go('cup')}];
+  if(s==='done')return['Make another',1,()=>{sim.to=0;sim.raw=0;sim.roll();M.tare=0;go('cup')}];
   return['Nothing to press: hands on the levers',0]}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const when=(x,o={day:'numeric',month:'short'})=>new Date(+x.id).toLocaleDateString('en-GB',o);
@@ -561,7 +568,7 @@ $('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.
 
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
-function setDemo(v){demo=v;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;restart();if(v)awake()}
+function setDemo(v){demo=v;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)setDemo(false);choose()};
 $('play').onclick=()=>{wake();if(demo)setDemo(M.s==='done');else if(SC.on){M.arm=false;M.tare=0;go('cup')}else setDemo(true)};
 const nudge=d=>{cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
