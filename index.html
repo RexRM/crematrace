@@ -93,7 +93,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
-<section id="sim"><div class="in"><p id="msg" role="status">Turn the Bookoo on in plain weighing mode, then connect. No need to press tare.</p>
+<section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Watch the demo</button></div></div></section>
 
 <style>
@@ -176,24 +176,65 @@ const sim={raw:0,to:0,ease:0,peak:1.75,step(dt){
   else sim.raw+=(sim.to-sim.raw)*Math.min(1,dt*7);
   return Math.max(0,sim.raw+(Math.random()-.5)*.05)}};
 
-/* the real scale. Protocol: github.com/BooKooCode/OpenSource, bookoo_mini_scale/protocols.md */
+/* the real scales.
+   Bookoo: github.com/BooKooCode/OpenSource, bookoo_mini_scale/protocols.md
+   Timemore Black Mirror Dot: github.com/TIMEMORE-COFFEE/open-scale-protocol (official, v1.0.3) */
 let demo=false;
-const SC={dev:null,cmd:null,on:false,v:0,off:0,pend:null,bat:null,n:0,hz:0,seen:0,lost:0,log:[]};
+const SC={dev:null,cmd:null,on:false,v:0,off:0,pend:null,bat:null,n:0,hz:0,seen:0,lost:0,log:[],drv:null,hold:false};
 const packet=(...b)=>{const a=[3,10,...b];a.push(a.reduce((x,y)=>x^y,0));return new Uint8Array(a)};
-function decode(d){if(d.byteLength<14||d.getUint8(0)!==3||d.getUint8(1)!==11)return null;
-  const g=(d.getUint8(7)<<16|d.getUint8(8)<<8|d.getUint8(9))/100;return{g:d.getUint8(6)===45?-g:g,bat:d.getUint8(13)}}
+/* CRC-16/MODBUS, high byte first: reproduces Timemore's four published command frames exactly */
+const crc16=b=>{let c=0xffff;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c&1?(c>>>1)^0xa001:c>>>1}return c};
+const tmf=(op,cmd,data=[])=>{const a=[0xa5,0x5a,op,cmd,(data.length>>8)&255,data.length&255,...data],c=crc16(a);
+  return new Uint8Array([...a,(c>>8)&255,c&255])};
+/* the Dot's protocol gives the weight as an Int32 but never says the scaling, so work it out from the
+   stream: at 0.1 g resolution the raw values are multiples of the scaling factor and nothing smaller */
+const DOT={div:0,seen:[],bat:null};
+const DRV={
+ bookoo:{n:'Bookoo',svc:0x0ffe,rx:0xff11,tx:0xff12,pre:['BOOKOO','Bookoo','bookoo'],
+  dec(d){if(d.byteLength<14||d.getUint8(0)!==3||d.getUint8(1)!==11)return null;
+    const g=(d.getUint8(7)<<16|d.getUint8(8)<<8|d.getUint8(9))/100;return{g:d.getUint8(6)===45?-g:g,bat:d.getUint8(13)}},
+  tare:()=>packet(1,0,0)},
+ dot:{n:'Timemore Dot',svc:0xfff0,rx:0xfff1,tx:0xfff2,pre:['TIMEMORE','Timemore','timemore','TES017','Dot','DOT'],
+  /* the Dot streams nothing until it has been told the unit and the mode */
+  init:[[tmf(3,6,[0]),500],[tmf(3,8,[1,0]),200],[tmf(2,5),200]],poll:()=>tmf(2,5),
+  tare:()=>tmf(3,0x0d),
+  dec(d){const b=new Uint8Array(d.buffer,d.byteOffset,d.byteLength);let i=0;
+    for(;i+17<=b.length;i++)if(b[i]===0xa5&&b[i+1]===0x5a)break;
+    if(i+17>b.length)return null;
+    if(b[i+2]===1&&b[i+3]===5){DOT.bat=b[i+6];return null}
+    if(b[i+2]!==1||b[i+3]!==1)return null;
+    if(b[i+14]===1)return null;                                    /* overloaded: no usable number */
+    const w=(b[i+6]<<24|b[i+7]<<16|b[i+8]<<8|b[i+9])|0,a=Math.abs(w);
+    if(a>50){DOT.seen.push(a);if(DOT.seen.length>40)DOT.seen.shift()}
+    if(!DOT.div){const q=DOT.seen;
+      if(q.length>=8&&new Set(q).size>=2){DOT.div=q.every(v=>v%100===0)?1000:q.every(v=>v%10===0)?100:10;
+        note('dot scaling '+(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g')+' from '+q.length+' readings');SC.hold=false;status()}
+      else{SC.hold=true;return{g:w/100,bat:DOT.bat}}}
+    if(Math.abs(w)/DOT.div>1300){DOT.div*=10;note('dot scaling raised to '+DOT.div)}
+    return{g:w/DOT.div,bat:DOT.bat}},
+  flow(d){const b=new Uint8Array(d.buffer,d.byteOffset,d.byteLength);let i=0;
+    for(;i+17<=b.length;i++)if(b[i]===0xa5&&b[i+1]===0x5a&&b[i+2]===1&&b[i+3]===1)break;
+    return i+17>b.length?null:((b[i+10]<<8|b[i+11])<<16>>16)/10}}};
+const pick=n=>/timemore|tes017|^dot\b|_dot/i.test(n||'')?DRV.dot:DRV.bookoo;
+function decode(d){return (SC.drv||DRV.bookoo).dec(d)}
 /* SC.v is what the scale shows; adding SC.off gives the true load on the platform, whatever has been zeroed */
 function reading(e){const p=decode(e.target.value);if(!p)return;const t=now();SC.seen=t;SC.n++;SC.bat=p.bat;
   if(SC.pend){if(t-SC.pend.t>2)SC.pend=null;else if(Math.abs(p.g)<.8){SC.off+=SC.pend.v;SC.pend=null;note('zeroed by app')}}
   SC.v=p.g;SC.log.push([t.toFixed(2),p.g]);if(SC.log.length>9000)SC.log.splice(0,1500)}
 const note=x=>SC.log.push([now().toFixed(2),'# '+x]);
+async function send(p){const c=SC.cmd;if(!c)return;
+  if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValueWithResponse(p)}
 async function zero(){if(demo||!SC.cmd||Math.abs(SC.v)<8)return;SC.pend={t:now(),v:SC.v};
-  try{const c=SC.cmd,p=packet(1,0,0);if(c.properties.write)await c.writeValueWithResponse(p);else await c.writeValueWithoutResponse(p)}catch(e){SC.pend=null;note('zero failed '+e.message)}}
-async function attach(){const g=await SC.dev.gatt.connect(),sv=await g.getPrimaryService(0x0ffe),w=await sv.getCharacteristic(0xff11);
-  SC.cmd=await sv.getCharacteristic(0xff12);w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
-  SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake()}
+  try{await send(SC.drv.tare())}catch(e){SC.pend=null;note('zero failed '+e.message)}}
+async function attach(){const D=SC.drv=pick(SC.dev.name);note('driver '+D.n);
+  const g=await SC.dev.gatt.connect(),sv=await g.getPrimaryService(D.svc),w=await sv.getCharacteristic(D.rx);
+  SC.cmd=await sv.getCharacteristic(D.tx);w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
+  SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
+  if(D.init)for(const[p,ms]of D.init){await wait(ms);try{await send(p)}catch(e){note('init failed '+e.message)}}
+  /* the Dot sleeps on its own; a battery query now and then keeps it awake through a long shot */
+  if(D.poll){clearInterval(SC.ka);SC.ka=setInterval(()=>{if(SC.on)send(D.poll()).catch(()=>{})},20000)}}
 const wait=n=>new Promise(r=>setTimeout(r,n));
-async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
+async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
   for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
   SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.')}
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
@@ -201,18 +242,19 @@ async function choose(){
   if(!navigator.bluetooth)return status(window.isSecureContext?'This browser has no Bluetooth for web pages. Use Chrome on Android or on a computer.':'Bluetooth only works from a secure web address (https).');
   $('con').disabled=true;status('Looking for the scale.');
   try{if(!SC.dev){const all=SC.any;SC.any=false;
-      use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[0x0ffe]}:{filters:[{namePrefix:'BOOKOO'},{namePrefix:'Bookoo'},{namePrefix:'bookoo'},{services:[0x0ffe]}],optionalServices:[0x0ffe]}))}
+      const SV=[0x0ffe,0xfff0],F=[...DRV.bookoo.pre,...DRV.dot.pre].map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
+      use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
     status('Connecting.');await attach()}
   catch(e){note('connect failed '+e.name+' '+e.message);
     if(e.name==='NotFoundError'&&!SC.dev){SC.any=true;status('No scale chosen. Check that Bluetooth is on and no other app is using the scale. The next try lists every device nearby.')}
-    else{SC.dev=null;status('Could not connect. Close the Bookoo app or Beanconqueror if either is open, wake the scale and try again.')}}
+    else{SC.dev=null;status('Could not connect. Close the scale\u2019s own app or Beanconqueror if either is open, wake the scale and try again.')}}
   $('con').disabled=false}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
 let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
-  $('msg').textContent=demo?'Demo. Nothing here is saved.':SC.on&&!msg?`Scale connected${SC.bat?`, battery ${SC.bat}%`:''}.`:msg||'Turn the Bookoo on in plain weighing mode, then connect. No need to press tare.';
+  $('msg').textContent=demo?'Demo. Nothing here is saved.':SC.on&&!msg?(SC.hold?'Connected. Put the dosing cup on so I can read the scale\u2019s units.':`${SC.drv?.n||'Scale'} connected${SC.bat?`, battery ${SC.bat}%`:''}.`):msg||'Turn the scale on in plain weighing mode, then connect. No need to press tare.';
   $('con').hidden=(demo&&M.s!=='done')||SC.on;$('con').textContent=demo?'Leave the demo':SC.dev?'Reconnect':'Connect scale';
   $('play').textContent=demo?(M.s==='done'?'Play the demo again':'Stop the demo'):SC.on?'Start again':'Watch the demo';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
 
@@ -508,7 +550,7 @@ $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(8
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();if(a[1]&&t-M.since>1.8&&t-autoT>1.8){autoT=t;a[2]()}}}
-  else if(SC.on&&SC.n)sample(SC.v+SC.off);
+  else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();
   live_();
   if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';if(SC.on)status(t-SC.seen>6?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'')}},100);
@@ -516,7 +558,7 @@ const ro=new ResizeObserver(()=>{if(!$('chart').hasAttribute('hidden'))chart()})
 fill();list();paint();
 navigator.storage?.persist?.().catch(()=>{});
 /* if this browser remembers the scale, pick it up without asking */
-(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())?.find(d=>/bookoo/i.test(d.name||''));if(d&&!SC.dev&&!demo){use(d);status('Looking for your scale.');await attach()}}catch{if(!SC.on)status('Turn the scale on, then reconnect.')}})();
+(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())?.find(d=>/bookoo|timemore|tes017|dot/i.test(d.name||''));if(d&&!SC.dev&&!demo){use(d);status('Looking for your scale.');await attach()}}catch{if(!SC.on)status('Turn the scale on, then reconnect.')}})();
 }
 </script>
 </body></html>
