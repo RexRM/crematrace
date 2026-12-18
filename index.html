@@ -142,8 +142,9 @@ section+section h2{margin-top:0}
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
 <h2 style="margin-top:32px">Scale check</h2><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
-<button id="logb" style="width:100%">Save the scale log</button>
-<p id="cred">CremaTrace 1.0 &middot; &copy; 2026 Rex R Marks</p>
+<button id="logb" style="width:100%">Send the scale report</button>
+<p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
+<p id="cred"></p>
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
 <div class="row"><button id="d-close">Back to file</button><button id="d-star">Favourite</button></div>
@@ -162,6 +163,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
+const VER='1.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -215,6 +217,7 @@ const DRV={
   flow(d){const b=new Uint8Array(d.buffer,d.byteOffset,d.byteLength);let i=0;
     for(;i+17<=b.length;i++)if(b[i]===0xa5&&b[i+1]===0x5a&&b[i+2]===1&&b[i+3]===1)break;
     return i+17>b.length?null:((b[i+10]<<8|b[i+11])<<16>>16)/10}}};
+const DRVPRE=[...DRV.bookoo.pre,...DRV.dot.pre];
 const pick=n=>/timemore|tes017|^dot\b|_dot/i.test(n||'')?DRV.dot:DRV.bookoo;
 function decode(d){return (SC.drv||DRV.bookoo).dec(d)}
 /* SC.v is what the scale shows; adding SC.off gives the true load on the platform, whatever has been zeroed */
@@ -230,11 +233,18 @@ async function attach(){const D=SC.drv=pick(SC.dev.name);note('driver '+D.n);
   const g=await SC.dev.gatt.connect(),sv=await g.getPrimaryService(D.svc),w=await sv.getCharacteristic(D.rx);
   SC.cmd=await sv.getCharacteristic(D.tx);w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
   SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
-  if(D.init)for(const[p,ms]of D.init){await wait(ms);try{await send(p)}catch(e){note('init failed '+e.message)}}
+  try{const di=await g.getPrimaryService(0x180a);
+    for(const[c,n]of[[0x2a24,'model'],[0x2a26,'firmware'],[0x2a29,'maker']])
+      try{note(n+' '+new TextDecoder().decode(await(await di.getCharacteristic(c)).readValue()).trim())}catch{}}catch{}
+  if(D.init)for(const[p,ms]of D.init){await wait(ms);try{await send(p);note('sent '+p[2]+'/'+p[3])}catch(e){note('init failed '+e.message)}}
+  /* no stream a few seconds after a clean connect almost always means the pairing step did not finish */
+  clearTimeout(SC.watch);SC.watch=setTimeout(()=>{if(SC.on&&!SC.n){note('nothing received 6s after connecting');
+    status('Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},6000);
   /* the Dot sleeps on its own; a battery query now and then keeps it awake through a long shot */
   if(D.poll){clearInterval(SC.ka);SC.ka=setInterval(()=>{if(SC.on)send(D.poll()).catch(()=>{})},20000)}}
+$('cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9 2026 Rex R Marks';
 const wait=n=>new Promise(r=>setTimeout(r,n));
-async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
+async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);clearTimeout(SC.watch);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
   for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
   SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.')}
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
@@ -242,7 +252,7 @@ async function choose(){
   if(!navigator.bluetooth)return status(window.isSecureContext?'This browser has no Bluetooth for web pages. Use Chrome on Android or on a computer.':'Bluetooth only works from a secure web address (https).');
   $('con').disabled=true;status('Looking for the scale.');
   try{if(!SC.dev){const all=SC.any;SC.any=false;
-      const SV=[0x0ffe,0xfff0],F=[...DRV.bookoo.pre,...DRV.dot.pre].map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
+      const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
       use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
     status('Connecting.');await attach()}
   catch(e){note('connect failed '+e.name+' '+e.message);
@@ -520,7 +530,15 @@ $('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   for(const p of Array.isArray(j.photos)?j.photos:[]){const id=String(p?.id||''),shot=String(p?.shot||'');if(!id||!shots.some(x=>x.id===shot)||pics(shot).some(q=>q.id===id))continue;
     try{if(!/^data:image\/jpeg;base64,/.test(p.data))throw 0;const q={id,shot,at:+p.at||+shot,blob:await(await fetch(p.data)).blob()};await keep(q);hold(q);n++}catch{bad++}}
   list();say(`Restored ${add.length} shot${add.length===1?'':'s'} and ${n} photo${n===1?'':'s'}. Any you already had were left alone.${bad?` ${bad} photos could not be restored.`:''}`)};
-$('logb').onclick=()=>dl('crematrace-scale-log.txt',`CremaTrace log ${new Date().toISOString()}\n${navigator.userAgent}\n`+JSON.stringify(cfg)+'\n'+SC.log.map(r=>r.join(' ')).join('\n'),'text/plain');
+function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith('# dot scaling'));
+  return['CremaTrace '+VER+' scale report',new Date().toISOString(),navigator.userAgent,
+   'scale: '+(SC.dev?.name||'none chosen'),'driver: '+(SC.drv?.n||'none'),
+   'connected: '+(SC.on?'yes':'no')+'   readings: '+SC.n+'   rate: '+SC.hz+'/s'+(SC.bat?'   battery: '+SC.bat+'%':''),
+   'resolution: '+(SC.drv===DRV.dot?(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'not worked out yet'):'fixed'),
+   'settings: '+JSON.stringify(cfg),'','--- log ---',...SC.log.map(r=>r.join(' '))].join('\n')}
+$('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.txt',{type:'text/plain'})];
+  try{if(navigator.canShare?.({files:f}))return await navigator.share({files:f,title:'CremaTrace scale report'})}catch(e){if(e.name==='AbortError')return}
+  dl('crematrace-report.txt',t,'text/plain')};
 
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
@@ -553,7 +571,8 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();
   live_();
-  if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';if(SC.on)status(t-SC.seen>6?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'')}},100);
+  if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';
+    $('k-s').textContent=SC.on?`${SC.drv?.n||''}${SC.drv===DRV.dot?', reading in '+(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'units not yet worked out'):''}.`:'Not connected.';if(SC.on)status(t-SC.seen<=6?'':SC.n?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},100);
 const ro=new ResizeObserver(()=>{if(!$('chart').hasAttribute('hidden'))chart()});ro.observe($('chart'));const rd=new ResizeObserver(dplot);rd.observe($('dchart'));
 fill();list();paint();
 navigator.storage?.persist?.().catch(()=>{});
