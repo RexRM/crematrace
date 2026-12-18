@@ -47,6 +47,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 36}
 #art .fade{animation:gone .5s linear 4s both}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 4.2s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
 @keyframes gone{to{opacity:0}}@keyframes pour{0%{transform:translateY(-14px);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateY(64px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
+#upd{width:100%;margin:0 0 10px;background:#ffc93c;color:#1c1503;border:0;font-weight:700}
 #phase{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:8px 18px;background:#ffc93c;color:#1c1503}
 #app[data-m=shot] #phase{background:rgba(255,255,255,.17);color:var(--ink)}
 #phase b{font-size:clamp(40px,13vw,66px);line-height:1;font-variant-numeric:tabular-nums}
@@ -80,6 +81,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
 <div id="after" hidden><div style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
+<button id="upd" hidden></button>
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
 <button id="go" hidden>Start</button>
 <ol id="steps"></ol>
@@ -163,7 +165,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='1.5';
+const VER='1.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -243,6 +245,17 @@ async function attach(){const D=SC.drv=pick(SC.dev.name);note('driver '+D.n);
   /* the Dot sleeps on its own; a battery query now and then keeps it awake through a long shot */
   if(D.poll){clearInterval(SC.ka);SC.ka=setInterval(()=>{if(SC.on)send(D.poll()).catch(()=>{})},20000)}}
 $('cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9 2026 Rex R Marks';
+/* GitHub Pages and the browser both cache the page, so a tester can sit on an old build without knowing */
+let fresh=null;
+async function checkUpdate(){try{const u=location.href.split(/[?#]/)[0];
+  const r=await fetch(u+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+  const m=(await r.text()).match(/const VER='([^']+)'/);
+  if(m&&m[1]!==VER){fresh=m[1];note('newer build '+fresh+' available');offerUpdate()}}catch{}}
+function offerUpdate(){if(!fresh)return;
+  const safe=!demo&&['cup','done'].includes(M.s);
+  $('upd').hidden=!safe;$('upd').textContent='Update to '+fresh+' \u2014 tap to load it';}
+$('upd').onclick=()=>{const u=location.href.split(/[?#]/)[0];location.replace(u+'?v='+fresh)};
+setTimeout(checkUpdate,2500);setInterval(checkUpdate,15*60*1000);
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);clearTimeout(SC.watch);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
   for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
@@ -392,7 +405,7 @@ function paint(){
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>4&&M.ground?'aim '+(M.ground*cfg.ratio).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
-  $('bname').textContent=cfg.name||'Tap to name your coffee';
+  $('bname').textContent=cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
