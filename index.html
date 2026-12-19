@@ -57,9 +57,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #chart,#dchart{width:100%;height:clamp(190px,32svh,280px);display:block}
 #chart text,#dchart text{fill:currentColor;font-size:14px;font-weight:600}
 #chart .fl,#dchart .fl{fill:var(--flow)}
-#pi{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center}
-#pi button{width:76px;min-height:64px;font-size:36px;line-height:1;padding:0}
-#pi b{display:block;font-size:44px;line-height:1}#pi span{font-size:17px}
+#pi,#ri{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center}
+#pi button,#ri button{width:76px;min-height:64px;font-size:36px;line-height:1;padding:0}
+#pi b,#ri b{display:block;font-size:44px;line-height:1}#pi span,#ri span{font-size:17px}
+#ri b{font-size:38px}
 #go{min-height:92px;font-size:38px;font-weight:700;background:#ffc93c;color:#1c1503;border-color:#ffc93c;border-radius:16px}
 #steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
 #steps li{border-top:5px solid var(--line);padding-top:4px;font-size:15px;line-height:1.2}
@@ -83,6 +84,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="after" hidden><div style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
 <button id="upd" hidden></button>
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
+<div id="ri" hidden><button id="ri-" aria-label="Shorter ratio">−</button><div role="status"><b id="riv">1:2.5</b><span>target ratio</span></div><button id="ri+" aria-label="Longer ratio">+</button></div>
 <button id="go" hidden>Start</button>
 <ol id="steps"></ol>
 <button id="man" hidden>Type the weight</button>
@@ -173,7 +175,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='2.3';
+const VER='2.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -423,7 +425,7 @@ const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'gla
 function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   $('title').textContent=T[s][0];$('hint').textContent=T[s][1];
-  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=$('pi').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';
+  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=$('pi').hidden=$('ri').hidden=s!=='ready';$('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+cfg.ratio.toFixed(1);
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
@@ -599,6 +601,10 @@ $('con').onclick=()=>{wake();if(demo)setDemo(false);choose()};
 $('play').onclick=()=>{wake();if(demo)setDemo(M.s==='done');else if(SC.on){M.arm=false;M.tare=0;go('cup')}else setDemo(true)};
 const nudge=d=>{cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
 $('pi-').onclick=()=>nudge(-1);$('pi+').onclick=()=>nudge(1);
+/* the ratio set here sticks, exactly like the pre-infusion above it */
+const nudgeR=d=>{cfg.ratio=+Math.min(5,Math.max(1,cfg.ratio+d)).toFixed(1);save('shot-cfg',cfg);fill();
+  $('riv').textContent='1:'+cfg.ratio.toFixed(1);paint()};
+$('ri-').onclick=()=>nudgeR(-.1);$('ri+').onclick=()=>nudgeR(.1);
 $('go').onclick=()=>{wake();start()};
 $('man').onclick=()=>{wake();const beans=M.s==='cup'||M.s==='beans';
   $('md-l').textContent=beans?'Beans in, g':'Ground coffee, g';$('md-v').value=(beans?M.dose:M.ground)||'';$('md').showModal();$('md-v').focus();$('md-v').select()};
