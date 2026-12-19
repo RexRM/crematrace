@@ -180,7 +180,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='3.1';
+const VER='3.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -307,7 +307,7 @@ async function choose(){
     else{SC.dev=null;status('Could not connect. Close the scale\u2019s own app or Beanconqueror if either is open, wake the scale and try again.')}}
   $('con').disabled=false}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkUpdate();if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
 let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
