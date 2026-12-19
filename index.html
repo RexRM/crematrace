@@ -93,11 +93,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <style>
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
-body[data-demo=run] #sim{min-height:0;padding-block:5px 7px}
-body[data-demo=run] #sim p{display:none}
-body[data-demo=run] #ctl{gap:0}
-body[data-demo=run] #ctl button{width:auto;margin:0 auto;padding:7px 16px;font-size:14px;border-radius:9px}
-#sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}
+body[data-demo=run] #sim{display:none}
+#sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}#sim p:empty{display:none}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
@@ -124,6 +121,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #log .s.g{background:#ffe9a8;box-shadow:0 0 0 8px #ffe9a8;position:relative}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
+#dq{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
+#dq::backdrop{background:rgba(0,0,0,.45)}
 dialog::backdrop{background:#12201f}
 dialog .in{padding-block:14px 32px;display:grid;gap:14px}
 dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
@@ -166,11 +165,14 @@ section+section h2{margin-top:0}
 </div></dialog>
 <input id="pin" type="file" accept="image/*" multiple hidden>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
+<dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Demo</h2>
+<p>Nothing here is saved.</p><div class="row"><button value="go">Carry on watching</button><button value="again">Start it again</button></div>
+<button value="out" id="dq-out">Leave the demo</button></form></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='1.9';
+const VER='2.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -183,7 +185,10 @@ const CUP=62.4,GLASS=118.2;
 const flowAt=(t,pre)=>{const drip=Math.max(3,pre*.75*sim.dr);
   return t<drip?0:t<pre?.3:.3+(sim.peak-.3)*(1-Math.exp(-(t-pre)/sim.tau))*(1+sim.wob*Math.sin(t/sim.wper))*(1-Math.max(0,t-pre-10)*sim.fade)};
 const sim={raw:0,to:0,ease:0,peak:1.75,tau:2.2,wob:.12,wper:2.3,fade:.012,dr:1,
-  roll(){sim.peak=1.35+Math.random()*.8;sim.tau=1.7+Math.random()*1.2;sim.wob=.05+Math.random()*.13;
+  roll(){dRatio=+(2+Math.random()*1.5).toFixed(1);
+    /* a longer shot is pulled a little faster, or the demo would crawl */
+    sim.peak=Math.min(2.3,1.3+(dRatio-2)*.25+Math.random()*.7);
+    sim.tau=1.7+Math.random()*1.2;sim.wob=.05+Math.random()*.13;
     sim.wper=1.8+Math.random()*1.2;sim.fade=.009+Math.random()*.008;sim.dr=.85+Math.random()*.4},
   step(dt){
   if(M.s==='pre'||M.s==='shot'){if(M.eased)sim.ease+=dt;sim.raw=sim.to+=flowAt(now()-M.t0,cfg.pre)*(sim.ease?Math.exp(-sim.ease/.55):1)*dt}
@@ -193,7 +198,8 @@ const sim={raw:0,to:0,ease:0,peak:1.75,tau:2.2,wob:.12,wper:2.3,fade:.012,dr:1,
 /* the real scales.
    Bookoo: github.com/BooKooCode/OpenSource, bookoo_mini_scale/protocols.md
    Timemore Black Mirror Dot: github.com/TIMEMORE-COFFEE/open-scale-protocol (official, v1.0.3) */
-let demo=false;
+let demo=false,dRatio=0;
+const RT=()=>demo&&dRatio?dRatio:cfg.ratio;
 const SC={dev:null,cmd:null,on:false,v:0,off:0,pend:null,bat:null,n:0,hz:0,seen:0,lost:0,log:[],drv:null,hold:false};
 const packet=(...b)=>{const a=[3,10,...b];a.push(a.reduce((x,y)=>x^y,0));return new Uint8Array(a)};
 /* CRC-16/MODBUS, high byte first: reproduces Timemore's four published command frames exactly */
@@ -287,7 +293,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(S
 let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
-  $('msg').textContent=demo?'Demo. Nothing here is saved.':SC.on&&!msg?(SC.hold?'Connected. Put the dosing cup on so I can read the scale\u2019s units.':`${SC.drv?.n||'Scale'} connected${SC.bat?`, battery ${SC.bat}%`:''}.`):msg||'Turn the scale on in plain weighing mode, then connect. No need to press tare.';
+  $('msg').textContent=demo?'':SC.on&&!msg?(SC.hold?'Connected. Put the dosing cup on so I can read the scale\u2019s units.':`${SC.drv?.n||'Scale'} connected${SC.bat?`, battery ${SC.bat}%`:''}.`):msg||'Turn the scale on in plain weighing mode, then connect. No need to press tare.';
   $('con').hidden=(demo&&M.s!=='done')||SC.on;$('con').textContent=demo?'Leave the demo':SC.dev?'Reconnect':'Connect scale';
   $('play').textContent=demo?(M.s==='done'?'Play the demo again':'Stop the demo'):SC.on?'Start again':'Watch the demo';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
 
@@ -330,7 +336,7 @@ function sample(raw){
     M.trace.push({t,w:Math.max(0,g),f});
     if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
     if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);M.quiet=t;go('shot')}
-    if(!M.eased&&g>5&&g+f*.6>=M.ground*cfg.ratio){M.eased=true;if(cfg.ease){beep(440,.2,3);$('ph-l').textContent='Ease off now'}}
+    if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(440,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
     if(g>M.top+.3){M.top=g;M.quiet=t}
     if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
@@ -341,7 +347,7 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:RT(),grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
@@ -413,10 +419,10 @@ function paint(){
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
-  const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>4&&M.ground?'aim '+(M.ground*cfg.ratio).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
+  const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>4&&M.ground?'aim '+(M.ground*RT()).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
-  document.body.dataset.demo=!demo?'off':s==='done'?'on':['count','pre','shot'].includes(s)?'run':'off';
+  document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
@@ -434,7 +440,7 @@ function basket(){const s=M.s;$('pf').toggleAttribute('hidden',s!=='pre');if(s!=
     +(wet?`<circle class="drop" cx="60" cy="104" r="4.6" fill="#6b3414"/>`:'')}
 /* the little shot glass: level follows the weight, crema settles on top when the flow stops */
 function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
-  const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*cfg.ratio,y=92-Math.min(1.12,p.w/full)*66;
+  const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT(),y=92-Math.min(1.12,p.w/full)*66;
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);
   const run=p.f>.12,b=y+1,w1=Math.min(11,3.4+p.f*3),w2=w1*.22,t=now(),
     top=45+Math.sin(t*5.3)*.5,toe=45+Math.sin(t*7)*1.4,bend=Math.sin(t*3.7)*2.2,my=b*.5,q=(a,c)=>`Q${(45+bend+a).toFixed(1)} ${my.toFixed(1)} ${c}`;
@@ -454,7 +460,7 @@ function live_(){
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
-  plot($('chart'),done?r.tr:M.trace.map(p=>[p.t,p.w,p.f]),{live:!done,g1:done?r.gflow:cfg.gflow,tgt:(M.ground||18)*cfg.ratio,pre:done?r.pre:cfg.pre,dr:done?r.drip:M.drip,g:file().find(x=>x.id===ghost&&!(done&&x===r))})}
+  plot($('chart'),done?r.tr:M.trace.map(p=>[p.t,p.w,p.f]),{live:!done,g1:done?r.gflow:cfg.gflow,tgt:(M.ground||18)*RT(),pre:done?r.pre:cfg.pre,dr:done?r.drip:M.drip,g:file().find(x=>x.id===ghost&&!(done&&x===r))})}
 function plot(el,cur,{tgt,pre,dr,g,g1,live}){
   const W=el.clientWidth,H=el.clientHeight;if(!W)return;
   const xm=Math.max(35,(g?.tr.at(-1)?.[0]||0)+2,live?(cur.at(-1)?.[0]||0)*1.45:(cur.at(-1)?.[0]||0)+8),top=Math.max(tgt,cur.at(-1)?.[1]||0,g?.out||0)*1.04,st=top>60?20:10,n=Math.max(3,Math.ceil(top/st)),ym=n*st,fm=n;
@@ -471,7 +477,7 @@ function plot(el,cur,{tgt,pre,dr,g,g1,live}){
   h+=`<path d="${path(cur,2,F)}" fill="none" stroke="var(--flow)" stroke-width="3" stroke-linejoin="round"/><path d="${path(cur,1,Y)}" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>`;
   const e=cur.at(-1);
   if(e&&live&&e[1]>.5){
-    const x=X(e[0])+12,bw=68,rh=34,fh=32,gap=(rh+fh)/2+5,py=Y(e[1]),pf=F(e[2]),dose=tgt/cfg.ratio;
+    const x=X(e[0])+12,bw=68,rh=34,fh=32,gap=(rh+fh)/2+5,py=Y(e[1]),pf=F(e[2]),dose=tgt/RT();
     /* below 1:1 the ratio tells you nothing you can act on, so the flow line has the screen to itself */
     const r=e[1]/dose,show=r>=1;if(show&&!M.r1)M.r1=e[0];
     const fade=show?Math.min(1,((e[0]-M.r1)/.45)||0):0,op=(.93*fade).toFixed(2);
@@ -572,7 +578,13 @@ $('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.
 
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
-function setDemo(v){demo=v;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();if(v)awake()}
+/* while the demo runs there is no box on screen, so a tap anywhere brings up the choices */
+$('app').addEventListener('click',e=>{if(!demo||M.s==='done')return;
+  if(e.target.closest('button,input,select,textarea,a,label,dialog'))return;
+  if($('dq').open)return;$('dq').showModal()});
+$('dq').addEventListener('close',()=>{const v=$('dq').returnValue;
+  if(v==='again'){setDemo(false);setDemo(true)}else if(v==='out')setDemo(false)});
+function setDemo(v){demo=v;if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)setDemo(false);choose()};
 $('play').onclick=()=>{wake();if(demo)setDemo(M.s==='done');else if(SC.on){M.arm=false;M.tare=0;go('cup')}else setDemo(true)};
 const nudge=d=>{cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
