@@ -173,13 +173,13 @@ section+section h2{margin-top:0}
 <input id="pin" type="file" accept="image/*" multiple hidden>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Demo</h2>
-<p>Nothing here is saved.</p><div class="row"><button value="go">Carry on watching</button><button value="again">Start it again</button></div>
+<p>Paused. Nothing here is saved.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
 <button value="out" id="dq-out">Leave the demo</button></form></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='2.7';
+const VER='2.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -595,12 +595,13 @@ $('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
 /* while the demo runs there is no box on screen, so a tap anywhere brings up the choices */
+let paused=false;
 $('app').addEventListener('click',e=>{if(!demo||M.s==='done')return;
   if(e.target.closest('button,input,select,textarea,a,label,dialog'))return;
-  if($('dq').open)return;$('dq').showModal()});
-$('dq').addEventListener('close',()=>{const v=$('dq').returnValue;
+  if($('dq').open)return;paused=true;$('dq').showModal()});
+$('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;
   if(v==='again'){setDemo(false);setDemo(true)}else if(v==='out')setDemo(false)});
-function setDemo(v){demo=v;if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
+function setDemo(v){demo=v;paused=false;if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}
   if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)return setDemo(false);choose()};
@@ -631,6 +632,8 @@ $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
+  /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
+  if(demo&&paused){M.t0+=dt;M.since+=dt;autoT+=dt;if(M.quiet)M.quiet+=dt;if(M.lift)M.lift+=dt;if(M.prev)M.prev+=dt*1000;return}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();if(a[1]&&t-M.since>1.8&&t-autoT>1.8){autoT=t;a[2]()}}}
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();
