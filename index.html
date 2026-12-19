@@ -172,7 +172,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='2.1';
+const VER='2.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -387,7 +387,7 @@ async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await o
   redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
 let ghost=null;const pickGhost=()=>{const same=file().filter(x=>x.name===cfg.name&&x.rate);ghost=same.sort((a,b)=>b.rate-a.rate)[0]?.id??null};pickGhost();
 
-const T={cup:['Bean cup on the scale','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Grounds back on to weigh','Lift the cup off to save it.'],glass:['Load the Robot, glass on last','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
+const T={cup:['Bean cup on the scale','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Grounds back on to weigh','Lift the cup off to save it.'],glass:['Load the machine, shot glass last','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
 /* pictures in place of words while weighing */
 const plate=`<rect x="66" y="197" width="188" height="27" rx="9" fill="#0a1514"/><rect x="58" y="189" width="204" height="11" rx="5.5" fill="#e6efed"/><rect x="136" y="206" width="48" height="11" rx="3" fill="#ffd84a"/>`;
 const CP='M108 98L116 183Q117 189 123 189H197Q203 189 204 183L212 98',cupS=(d='')=>`<path d="${CP}" fill="currentColor" fill-opacity="${d?0:.14}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${d}/>`+(d?'':'<path d="M122 112L127 160" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>');
