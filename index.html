@@ -98,7 +98,8 @@ body[data-demo=run] #sim{display:none}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
-<div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Watch the demo</button></div></div></section>
+<div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Watch the demo</button></div>
+<button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button></div></section>
 
 <style>
 #more{background:#fff;color:#12201f;padding-block:26px 48px}
@@ -172,7 +173,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='2.2';
+const VER='2.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -247,8 +248,13 @@ async function send(p){const c=SC.cmd;if(!c)return;
   if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValueWithResponse(p)}
 async function zero(){if(demo||!SC.cmd||Math.abs(SC.v)<8)return;SC.pend={t:now(),v:SC.v};
   try{await send(SC.drv.tare())}catch(e){SC.pend=null;note('zero failed '+e.message)}}
-async function attach(){const D=SC.drv=pick(SC.dev.name);note('driver '+D.n);
-  const g=await SC.dev.gatt.connect(),sv=await g.getPrimaryService(D.svc),w=await sv.getCharacteristic(D.rx);
+async function attach(){const g=await SC.dev.gatt.connect();
+  let D=pick(SC.dev.name),sv=null;
+  for(const d of[D,...Object.values(DRV).filter(x=>x!==D)]){try{sv=await g.getPrimaryService(d.svc);D=d;break}catch{}}
+  if(!sv){try{g.disconnect()}catch{};note('no scale service on '+(SC.dev.name||'device'));
+    const err=new Error('no scale service');err.name='NoScale';throw err}
+  SC.drv=D;note('driver '+D.n);
+  const w=await sv.getCharacteristic(D.rx);
   SC.cmd=await sv.getCharacteristic(D.tx);w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
   SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
   try{const di=await g.getPrimaryService(0x180a);
@@ -270,6 +276,7 @@ async function checkUpdate(){try{const u=location.href.split(/[?#]/)[0];
 function offerUpdate(){if(!fresh)return;
   const safe=!demo&&['cup','done'].includes(M.s);
   $('upd').hidden=!safe;$('upd').textContent='Update to '+fresh+' \u2014 tap to load it';}
+$('anyb').onclick=()=>{SC.any=true;$('anyb').hidden=true;choose()};
 $('upd').onclick=()=>{const u=location.href.split(/[?#]/)[0];location.replace(u+'?v='+fresh)};
 setTimeout(checkUpdate,2500);setInterval(checkUpdate,15*60*1000);
 const wait=n=>new Promise(r=>setTimeout(r,n));
@@ -283,9 +290,12 @@ async function choose(){
   try{if(!SC.dev){const all=SC.any;SC.any=false;
       const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
       use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
-    status('Connecting.');await attach()}
+    status('Connecting.');await attach();$('anyb').hidden=true}
   catch(e){note('connect failed '+e.name+' '+e.message);
-    if(e.name==='NotFoundError'&&!SC.dev){SC.any=true;status('No scale chosen. Check that Bluetooth is on and no other app is using the scale. The next try lists every device nearby.')}
+    if(e.name==='NoScale'){SC.dev=null;SC.any=false;$('anyb').hidden=false;
+      status('That is not a scale CremaTrace knows. It works with Bookoo scales and the Timemore Black Mirror Dot.')}
+    else if(e.name==='NotFoundError'&&!SC.dev){$('anyb').hidden=false;
+      status('No scale picked. Check Bluetooth is on, the scale is awake, and no other app is holding it.')}
     else{SC.dev=null;status('Could not connect. Close the scale\u2019s own app or Beanconqueror if either is open, wake the scale and try again.')}}
   $('con').disabled=false}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}};
