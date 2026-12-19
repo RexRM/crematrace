@@ -96,6 +96,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
 body[data-demo=run] #sim{display:none}
+body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
 body[data-demo=run] #hint,body[data-demo=run] #back,body[data-demo=run] #man{display:none}
 body[data-demo=on] #back,body[data-demo=on] #man{display:none}
@@ -179,7 +180,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='2.8';
+const VER='2.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
