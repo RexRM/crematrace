@@ -178,6 +178,7 @@ section+section h2{margin-top:0}
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
 <h2 style="margin-top:32px">Scale check</h2><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
+<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
 <button id="logb" style="width:100%">Send the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="cred"></p>
@@ -205,7 +206,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='6.0';
+const VER='6.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -375,8 +376,13 @@ let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
     a.hidden=true;document.body.appendChild(a);AU[k]=a}}
+let auOK=null;
+/* played at zero volume inside the tap: that is what grants permission for everything after */
+function unlockSnd(){loadSounds();for(const k in AU){const a=AU[k],v=a.volume;a.volume=0;
+  const done=ok=>{try{a.pause();a.currentTime=0}catch{}a.volume=v;if(auOK===null){auOK=ok;note('sound '+(ok?'allowed':'blocked'))}};
+  try{const p=a.play();p&&p.then?p.then(()=>done(true),e=>done(false)):done(true)}catch{done(false)}}}
 function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];a.loop=!!loop;
-  try{a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch{}}
+  try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(auOK!==false){auOK=false;note('sound blocked: '+e.name)}})}catch{}}
 function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
 let tampT=0;
 function stopAllSnd(){curLoop=null;clearTimeout(tampT);tampT=0;for(const k in AU)stopSnd(k)}
@@ -755,6 +761,7 @@ function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith
   return['CremaTrace '+VER+' scale report',new Date().toISOString(),navigator.userAgent,
    'scale: '+(SC.dev?.name||'none chosen'),'driver: '+(SC.drv?.n||'none'),
    'connected: '+(SC.on?'yes':'no')+'   readings: '+SC.n+'   rate: '+SC.hz+'/s'+(SC.bat?'   battery: '+SC.bat+'%':''),
+   'sound: '+(auOK===null?'not tried':auOK?'allowed':'blocked')+'   setting: '+(cfg.snd?'on':'off'),
    'resolution: '+(SC.drv===DRV.dot?(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'not worked out yet'):'fixed'),
    'settings: '+JSON.stringify(cfg),'','--- log ---',...SC.log.map(r=>r.join(' '))].join('\n')}
 $('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.txt',{type:'text/plain'})];
@@ -772,10 +779,14 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
   else if(v==='out')setDemo(false)
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
+$('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return say('No sound files loaded.');
+  a.loop=false;a.volume=SNDV.grinder;const p=a.play();
+  if(p&&p.catch)p.catch(e=>say('The phone refused to play it: '+e.name));
+  say(cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing.':'Sound is off \u2014 turn it on above.')};
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
   else clearTimeout(loopT);paint()};
-function setDemo(v){stopAllSnd();if(v){loadSounds();setTimeout(()=>playSnd('on'),120)}
+function setDemo(v){stopAllSnd();if(v){unlockSnd();setTimeout(()=>playSnd('on'),260)}
   demo=v;paused=false;clearTimeout(loopT);clearInterval(dialT);dAnim=0;sim.fill=null;if(!v&&cfg.loop){cfg.loop=false;save('shot-cfg',cfg)}if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}
   if(v)awake()}
