@@ -46,6 +46,17 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
+@keyframes hsweep{0%,8%{transform:rotate(0)}72%,100%{transform:rotate(var(--d))}}
+@keyframes hfil{0%,8%{transform:scaleY(0)}72%,100%{transform:scaleY(1)}}
+@keyframes hstr{0%,9%{opacity:0}15%,66%{opacity:.55}71%,100%{opacity:0}}
+@keyframes hfade{0%{opacity:0}6%,84%{opacity:1}94%,100%{opacity:0}}
+#art .hero{animation:hfade 9s linear infinite}
+#art .hal,#art .har{transform-box:view-box;transform-origin:160px 58px;
+  animation:hsweep 9s cubic-bezier(.42,0,.3,1) infinite}
+#art .hal{--d:-120deg}#art .har{--d:120deg}
+#art .hfil{transform-box:fill-box;transform-origin:50% 100%;
+  animation:hfil 9s cubic-bezier(.42,0,.3,1) infinite}
+#art .hstr{animation:hstr 9s linear infinite}
 @keyframes tamp{0%,6%{transform:translateY(-40px) rotate(0deg)}
  30%,40%{transform:translateY(46px) rotate(0deg)}
  48%{transform:translateY(46px) rotate(5deg)}
@@ -211,7 +222,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.0';
+const VER='7.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -525,6 +536,21 @@ const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],tamp:['Ground coffee being tamped into the basket',pfBasket+pfBed+pfTamper],
+  hero:['The machine pulling a shot, levers sweeping down as the glass fills',plate
+    +`<g class="hero">
+<clipPath id="hgc"><path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100Z"/></clipPath>
+<g transform="translate(160 189) scale(.64) translate(-160 -189)">
+<path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#hgc)"><rect class="hfil" x="124" y="98" width="72" height="93" fill="currentColor" opacity=".45"/></g>
+<path d="M139 113L143 150" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".4"/></g>
+<rect class="hstr" x="158" y="123" width="4" height="11" rx="2" fill="currentColor" opacity=".55"/>
+<path d="M148 64q0-16 12-16t12 16v42q0 6-6 6h-12q-6 0-6-6Z" fill="currentColor" fill-opacity=".9"/>
+<rect x="151" y="110" width="18" height="9" rx="3" fill="currentColor" fill-opacity=".55"/>
+<path d="M154 119h12l-3 5h-6Z" fill="currentColor" fill-opacity=".7"/>
+<path d="M155 56q2-6 8-7" stroke="var(--bg)" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".45"/>
+<g class="hal"><path d="M160 58L134 13" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="134" cy="13" r="5.5" fill="currentColor"/></g>
+<g class="har"><path d="M160 58L186 13" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="186" cy="13" r="5.5" fill="currentColor"/></g>
+<circle cx="160" cy="58" r="6.5" fill="var(--bg)"/><circle cx="160" cy="58" r="3" fill="currentColor" opacity=".55"/></g>`],
   ready:['The machine loaded, arms up, glass underneath',plate
     +`<path d="M131 62q0-15 19-15t19 15v76q0 6-6 6h-26q-6 0-6-6Z" fill="currentColor" fill-opacity=".88"/>
 <rect x="139" y="142" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".5"/>
@@ -536,7 +562,7 @@ const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down
 let drawn=null;
 /* which picture belongs to a step depends on what is actually on the scale */
 const pickArt=s=>{const on=M.zeroing||M.raw>10;
-  if(s==='cup')return on?'cupz':'cup';
+  if(s==='cup')return (!SC.on&&!demo&&!on)?'hero':(on?'cupz':'cup');
   if(s==='grind')return M.raw>10?'grounds':'grind';
   if(s==='glass')return (M.zeroing||(M.raw>10&&now()-M.since>.6))?'glassz':(now()-M.since<4.5?'tamp':'glass');
   return s};
