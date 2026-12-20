@@ -183,7 +183,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='3.6';
+const VER='3.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -486,7 +486,7 @@ function live_(){
   const s=M.s,w=net();let v,u='g';
   if(s==='count'){v=Math.max(1,Math.ceil(cfg.count-(now()-M.since)));u='s'}
   else if(s==='pre'||s==='shot'||s==='done'){const x=s==='done'?{w:M.rec.out,f:0,t:M.rec.time}:M.trace.at(-1)||{w:0,f:0,t:0};v='1:'+(x.w/(M.ground||1)).toFixed(1);u='';
-    if(s==='pre'){$('ph-l').textContent='Easy pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
+    if(s==='pre'){$('ph-l').textContent='Light pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
     else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent=cfg.stop?'Full pressure':'Lift the glass to finish';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
     $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);chart()}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
