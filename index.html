@@ -57,6 +57,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
+@keyframes honL{0%{transform:translate(-30px,-28px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+@keyframes honR{0%{transform:translate(30px,-28px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+#art .honl{animation:honL 1s cubic-bezier(.3,0,.2,1) both}
+#art .honr{animation:honR 1s cubic-bezier(.3,0,.2,1) both}
 @keyframes hsweep{0%,8%{transform:rotate(0)}72%,100%{transform:rotate(var(--d))}}
 @keyframes hfil{0%,8%{transform:translateY(96px)}72%,100%{transform:translateY(0)}}
 @keyframes hstr{0%,9%{opacity:0}15%,66%{opacity:.92}71%,100%{opacity:0}}
@@ -232,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.7';
+const VER='7.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -590,6 +594,14 @@ const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down
 <path d="M150 56L187 21" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="188" cy="20" r="5.5" fill="currentColor"/>
 <circle cx="150" cy="56" r="6.5" fill="var(--bg)"/><circle cx="150" cy="56" r="3" fill="currentColor" opacity=".6"/>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 
+/* a hand gripping a lever knob: palm and forearm out along the lever, fingers over the knob */
+const grip=(x,y,a,c,m)=>`<g class="${c}"><g transform="translate(${x} ${y}) rotate(${a}) scale(1 ${m})">
+<rect x="-32" y="-6" width="23" height="12" rx="6" fill="currentColor" fill-opacity=".5"/>
+<rect x="-15" y="-10.5" width="26" height="21" rx="9.5" fill="currentColor" fill-opacity=".93"/>
+<path d="M-2 -5.5H10M-2 0H10.5M-2 5.5H10" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>
+<rect x="-7" y="4" width="16" height="7.6" rx="3.8" fill="currentColor" fill-opacity=".93" transform="rotate(13 1 7.8)"/></g></g>`;
+ART.count=['The machine poised, hands going on to the levers',
+  ART.ready[1]+grip(112,20,43.4,'honl',1)+grip(188,20,136.6,'honr',-1)];
 let drawn=null;
 (()=>{const sp=$('splash');if(!sp)return;
   $('spsvg').innerHTML=ART.hero[1];
