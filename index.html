@@ -110,7 +110,8 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Watch the demo</button></div>
-<button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button></div></section>
+<button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button>
+<button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
 <style>
 #more{background:#fff;color:#12201f;padding-block:26px 48px}
@@ -183,18 +184,19 @@ section+section h2{margin-top:0}
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <div id="sheet" hidden></div>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Demo</h2>
-<p>Paused. Nothing here is saved.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
+<p id="dq-p">Paused. Nothing here is saved.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
+<button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Leave the demo</button></form></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='4.8';
+const VER='4.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false,gflow:1,guide:true},load('shot-cfg',{}));
+const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false,gflow:1,guide:true,loop:false},load('shot-cfg',{}));
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
@@ -341,8 +343,12 @@ function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
 const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0};
 const net=()=>M.raw-M.tare;
 const settled=n=>{const b=M.buf.slice(-n);return b.length>=n&&Math.max(...b)-Math.min(...b)<.2};
+let loopT=0;
 const go=s=>{note('step '+s+' load '+M.raw.toFixed(1)+' tare '+M.tare.toFixed(1));M.low=0;M.zeroing=false;M.s=s;M.since=now();M.last=null;M.buf=[];
   if(demo&&s==='glass')dialTo();
+  /* leave the finished shot up long enough to read, then pull another */
+  clearTimeout(loopT);
+  if(demo&&s==='done'&&cfg.loop)loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000);
   paint()};
 /* demo only: wind the ratio dial to the shot's ratio so the yield is seen being worked out */
 let dialT=0;
@@ -479,6 +485,9 @@ function paint(){
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=demo?'CremaTrace Demo':cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
+  $('loopb').hidden=!(demo&&s==='done');
+  $('loopb').textContent=cfg.loop?'Running on \u2014 tap to stop':'Keep it running';
+  $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing here is saved.';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done')$('rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="r${n}" data-r="${n}" aria-pressed="${M.rec.rate===n}" aria-label="${n} out of 5">${n}</button>`).join('');
@@ -690,8 +699,13 @@ $('app').addEventListener('click',e=>{if(!demo||M.s==='done')return;
   if(e.target.closest('button,input,select,textarea,a,label,dialog'))return;
   if($('dq').open)return;paused=true;$('dq').showModal()});
 $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;
-  if(v==='again'){setDemo(false);setDemo(true)}else if(v==='out')setDemo(false)});
-function setDemo(v){demo=v;paused=false;clearInterval(dialT);dAnim=0;sim.fill=null;if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
+  if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
+  else if(v==='out')setDemo(false)
+  else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
+$('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
+  if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
+  else clearTimeout(loopT);paint()};
+function setDemo(v){demo=v;paused=false;clearTimeout(loopT);clearInterval(dialT);dAnim=0;sim.fill=null;if(!v&&cfg.loop){cfg.loop=false;save('shot-cfg',cfg)}if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}
   if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)return setDemo(false);choose()};
