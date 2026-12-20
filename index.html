@@ -236,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.4';
+const VER='8.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -596,6 +596,9 @@ let drawn=null;
     setTimeout(()=>sp.remove(),620)};
   sp.addEventListener('pointerdown',go);setTimeout(go,4400)})();
 /* which picture belongs to a step depends on what is actually on the scale */
+/* one step, two pictures: the heading follows whichever is on screen */
+const glassTitle=()=>{const[a,b]=T.glass[0].split('\n');
+  return pickArt('glass')==='tamp'?'5. '+a:'6. '+b};
 const pickArt=s=>{const on=M.zeroing||M.raw>10;
   if(s==='cup')return on?'cupz':'cup';
   if(s==='grind')return M.raw>10?'grounds':'grind';
@@ -610,6 +613,7 @@ function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   const STEPN={cup:1,beans:2,grind:3,grounds:4,glass:5};
   const ttl=demo&&s==='done'?''
+    :s==='glass'?glassTitle()
     :STEPN[s]?T[s][0].split('\n').map((l,i)=>`${STEPN[s]+i}. ${l}`).join('\n'):T[s][0];
   $('title').textContent=ttl;$('title').hidden=!ttl;$('hint').textContent=T[s][1];
   picture(pickArt(s));$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
@@ -667,7 +671,9 @@ function live_(){
   $('br').hidden=v==='–'||s==='ready';glass();
   if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.15?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
   /* the moment there is weight on the plate the vessel is on it, so stop it bobbing in mid-air */
-  if(s==='cup'||s==='glass'||s==='grind')picture(pickArt(s));
+  if(s==='cup'||s==='glass'||s==='grind'){picture(pickArt(s));
+    if(s==='glass'){const t=glassTitle();
+      if($('title').textContent!==t){$('title').textContent=t;$('title').hidden=false}}}
   if(demo){const art=pickArt(s);
     /* the pour is one long take, so it plays through rather than looping, and only once coffee is running */
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
