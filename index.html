@@ -47,9 +47,11 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
 @keyframes tamp{0%,10%{transform:translateY(-34px)}44%,56%{transform:translateY(46px)}90%,100%{transform:translateY(-34px)}}
-@keyframes press{0%,38%{transform:scaleY(1.12)}52%,100%{transform:scaleY(1)}}
+@keyframes heapOff{0%,42%{opacity:1}49%,100%{opacity:0}}
+@keyframes puckOn{0%,42%{opacity:0}49%,100%{opacity:1}}
 #art .tmp{animation:tamp 2.6s cubic-bezier(.4,0,.3,1) infinite}
-#art .bed{animation:press 2.6s cubic-bezier(.4,0,.3,1) infinite;transform-box:fill-box;transform-origin:50% 100%}#art #pile .bn{transition:opacity .3s ease}
+#art .heap{animation:heapOff 2.6s cubic-bezier(.4,0,.3,1) infinite}
+#art .puck{animation:puckOn 2.6s cubic-bezier(.4,0,.3,1) infinite}#art #pile .bn{transition:opacity .3s ease}
 #art .hb{animation:drain .6s ease-in both}
 #art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 36}
 #art .fade{animation:gone .5s linear 4s both}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 4.2s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
@@ -198,7 +200,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.7';
+const VER='5.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -483,9 +485,13 @@ const pfBasket=`<path d="M192 151L266 157Q272 158 272 164V172Q272 178 266 179L19
 <path d="M103 150L111 192Q113 199 120 199H180Q187 199 189 192L197 150Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
 <ellipse cx="150" cy="150" rx="47" ry="14" fill="none" stroke="currentColor" stroke-width="5"/>
 <path d="M112 160L118 189" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/>`;
-const pfBed=`<g class="bed"><ellipse cx="150" cy="159" rx="40" ry="11" fill="#80492a"/>`
-  +Array.from({length:16},(_,i)=>{const a=i*2.39,r=Math.sqrt(i/16)*33;
-    return `<circle cx="${(150+Math.cos(a)*r).toFixed(1)}" cy="${(159+Math.sin(a)*r*.28).toFixed(1)}" r="${1.6+(i%3)*.5}" fill="#5d3420" opacity=".75"/>`}).join('')+`</g>`;
+const spec=(cy,sp)=>Array.from({length:14},(_,i)=>{const a=i*2.39,r=Math.sqrt(i/14)*31;
+  return `<circle cx="${(150+Math.cos(a)*r).toFixed(1)}" cy="${(cy+Math.sin(a)*r*sp).toFixed(1)}" r="${1.5+(i%3)*.5}" fill="#5d3420" opacity=".7"/>`}).join('');
+/* straight from the grinder it sits in a heap; the tamp levels it into a puck */
+const pfBed=`<g class="heap"><ellipse cx="150" cy="169" rx="39" ry="10" fill="#6b3c22"/>
+<path d="M112 169Q129 150 150 127Q171 150 188 169Z" fill="#80492a"/>${spec(156,.18)}</g>
+<g class="puck"><ellipse cx="150" cy="164" rx="40" ry="11" fill="#6b3c22"/>
+<ellipse cx="150" cy="162" rx="40" ry="10.5" fill="#8d5330"/>${spec(162,.26)}</g>`;
 const pfTamper=`<g class="tmp"><path d="M122 58Q122 18 150 18Q178 18 178 58Z" fill="currentColor"/>
 <path d="M135 58Q131 74 130 92H170Q169 74 165 58Z" fill="currentColor" opacity=".5"/>
 <ellipse cx="150" cy="92" rx="41" ry="11" fill="currentColor"/>
