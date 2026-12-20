@@ -236,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.5';
+const VER='8.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -420,6 +420,9 @@ function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];
   delete a.dataset.unlk;a.loop=!!loop;a.volume=SNDV[k];
   try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(auOK!==false){auOK=false;note('sound blocked: '+e.name)}})}catch{}}
 function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
+/* two pours: the main handful, then a shorter tip of the last few */
+function beansTwice(){playSnd('beans');
+  setTimeout(()=>{playSnd('beans');setTimeout(()=>stopSnd('beans'),900)},1950)}
 function stopAllSnd(){curLoop=null;for(const k in AU)stopSnd(k)}
 function pauseSnd(p){for(const k in AU){const a=AU[k];
   if(p){if(!a.paused){a._was=true;a.pause()}}else if(a._was){a._was=false;const q=a.play();q&&q.catch(()=>{})}}}
@@ -457,7 +460,9 @@ function sample(raw){
     if(M.arm&&settled(12)&&raw>15){if(Math.abs(raw-M.cup)<2){$('hint').textContent="That's your dosing cup. Waiting for the glass.";$('hint').classList.remove('vh')}
       else{M.tare=raw;zero();beep(880);
         /* in the demo nobody is watching a real scale, so pause on the zero or it is never seen */
-        if(demo){M.zeroing=true;paint();setTimeout(()=>{M.zeroing=false;go('ready')},1500)}else go('ready')}}}
+        if(demo){M.zeroing=true;paint();
+          /* nobody presses Start in the simulator, so do not sit on that frame */
+          setTimeout(()=>{M.zeroing=false;go('ready');start()},1500)}else go('ready')}}}
   else if(s==='ready'){if(w<-15){if(++M.low>2)go('glass')}else M.low=0}
   else if(s==='count'){if(w<-15){if(++M.low>2)go('glass');return}M.low=0;
     const n=Math.ceil(cfg.count-el);if(n!==tick0&&n>0){tick0=n;beep(520,.07)}
@@ -679,7 +684,7 @@ function live_(){
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
       if(a)a.volume=SNDV.pour*Math.min(1,.62+fl*.14)}
     else if(art==='grind')loopSnd('grinder');
-    else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;playSnd('beans')}}
+    else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;beansTwice()}}
     else {beansOn=false;loopSnd(null)}}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
