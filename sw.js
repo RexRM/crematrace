@@ -1,11 +1,15 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is only used when the network cannot answer. */
-const C='crematrace-v16',FILES=['./','./index.html','./manifest.json','./icon.png',
-  './snd/grinder.m4a','./snd/pour.m4a'];
-const key=u=>new URL(u).pathname;
+const C='crematrace-v17',FILES=['./','./index.html','./manifest.json','./icon.png',
+  './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
+const key=u=>new URL(u,self.location).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{}))});
+  e.waitUntil((async()=>{const c=await caches.open(C);
+    /* stored under the same key the fetch handler looks up, or the pre-cache is never found */
+    await Promise.all(FILES.map(async f=>{
+      try{const r=await fetch(f,{cache:'reload'});
+        if(r&&r.status===200)await c.put(key(f),r)}catch{}}))})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys())if(k!==C)await caches.delete(k);
   await self.clients.claim()})())});
@@ -13,9 +17,17 @@ self.addEventListener('fetch',e=>{const r=e.request;
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==self.location.origin)return;
+  /* audio and video ask for byte ranges; a worker cannot answer those, so let them through */
+  if(r.headers.has('range'))return;
   e.respondWith((async()=>{
     try{const res=await fetch(r);
-      if(res&&res.ok&&res.type==='basic'){const c=await caches.open(C);await c.put(key(r.url),res.clone())}
+      if(res&&res.status===200&&res.type==='basic'){
+        const c=await caches.open(C);
+        try{await c.put(key(r.url),res.clone())}catch{}}
       return res}
     catch(err){const c=await caches.open(C);
-      return await c.match(key(r.url))||await c.match('./index.html')||Response.error()}})())});
+      const hit=await c.match(key(r.url));
+      if(hit)return hit;
+      if(r.mode==='navigate'){const h=await c.match('/crematrace/index.html')||await c.match(key('./index.html'));
+        if(h)return h}
+      return Response.error()}})())});

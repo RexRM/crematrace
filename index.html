@@ -236,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.9';
+const VER='8.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -401,7 +401,7 @@ function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
 /* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
-const SNDV={grinder:.5,pour:.27},AU={};
+const SNDV={grinder:.5,pour:.27,beans:.65},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
@@ -410,10 +410,14 @@ let auOK=null;
 /* played at zero volume inside the tap: that is what grants permission for everything after */
 /* a scale waking up: two quick rising pips */
 const chirp=()=>{beep(620,.07);setTimeout(()=>beep(950,.1),130)};
-function unlockSnd(){wake();loadSounds();for(const k in AU){const a=AU[k],v=a.volume;a.volume=0;
-  const done=ok=>{try{a.pause();a.currentTime=0}catch{}a.volume=v;if(auOK===null){auOK=ok;note('sound '+(ok?'allowed':'blocked'))}};
-  try{const p=a.play();p&&p.then?p.then(()=>done(true),e=>done(false)):done(true)}catch{done(false)}}}
-function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];a.loop=!!loop;
+function unlockSnd(){wake();loadSounds();for(const k in AU){const a=AU[k];a.volume=0;a.dataset.unlk='1';
+  /* the play promise can settle long after the tap, so it must only tidy up its own silent play */
+  const done=ok=>{if(a.dataset.unlk==='1'){try{a.pause();a.currentTime=0}catch{}delete a.dataset.unlk}
+    a.volume=SNDV[k];if(auOK===null){auOK=ok;note('sound '+(ok?'allowed':'blocked'))}};
+  try{const p=a.play();p&&p.then?p.then(()=>done(true),e=>done(false)):done(true)}catch{done(false)}
+  setTimeout(()=>done(auOK!==false),2500)}}
+function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];
+  delete a.dataset.unlk;a.loop=!!loop;a.volume=SNDV[k];
   try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(auOK!==false){auOK=false;note('sound blocked: '+e.name)}})}catch{}}
 function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
 function stopAllSnd(){curLoop=null;for(const k in AU)stopSnd(k)}
@@ -422,24 +426,7 @@ function pauseSnd(p){for(const k in AU){const a=AU[k];
 /* one looping sound at a time, chosen by whatever picture is on screen */
 function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
   curLoop=k;if(k)playSnd(k,k!=='pour')}
-let ac,nzb=null,beansOn=false;
-/* one bean landing: a short filtered click for the strike, a quick ring for the cup body */
-function beanHit(t,g){
-  if(!nzb){const n=ac.createBuffer(1,Math.ceil(ac.sampleRate*.05),ac.sampleRate),d=n.getChannelData(0);
-    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);nzb=n}
-  const s=ac.createBufferSource();s.buffer=nzb;s.playbackRate.value=.8+Math.random()*.7;
-  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400+Math.random()*2800;f.Q.value=1.3;
-  const v=ac.createGain();v.gain.value=g;
-  s.connect(f).connect(v).connect(ac.destination);s.start(t);
-  const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';
-  o.frequency.value=300+Math.random()*280;
-  og.gain.setValueAtTime(g*.3,t);og.gain.exponentialRampToValueAtTime(.0001,t+.08);
-  o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.09)}
-/* a handful poured in: fast at first, thinning out as the last few drop */
-function beansIn(){if(!ac||!cfg.snd)return;let t=ac.currentTime+.03;
-  for(let i=0;i<32;i++){const p=i/32;
-    beanHit(t,.18*(.45+Math.sin(Math.PI*p)*.85));
-    t+=.022+Math.random()*.05+p*p*.07}}
+let ac,beansOn=false;
 const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
@@ -685,7 +672,7 @@ function live_(){
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
       if(a)a.volume=SNDV.pour*Math.min(1,.62+fl*.14)}
     else if(art==='grind')loopSnd('grinder');
-    else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;beansIn()}}
+    else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;playSnd('beans')}}
     else {beansOn=false;loopSnd(null)}}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
@@ -875,7 +862,7 @@ $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return say('No so
   const st=k=>{const x=AU[k];return k+' '+(!x?'missing':x.error?'error '+x.error.code
     :['not loaded','metadata','part loaded','nearly loaded','loaded'][x.readyState])};
   setTimeout(()=>say((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
-    :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour')),1700)};
+    :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour')+', '+st('beans')),1700)};
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
   else clearTimeout(loopT);paint()};
