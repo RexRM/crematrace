@@ -191,7 +191,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.2';
+const VER='5.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -529,6 +529,7 @@ function live_(){
   if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.15?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
   /* the moment there is weight on the plate the vessel is on it, so stop it bobbing in mid-air */
   if(s==='cup'||s==='glass'){const on=M.zeroing||M.raw>10;picture(s==='cup'?(on?'cupz':'cup'):(on?'glassz':'glass'))}
+  else if(s==='grind')picture(M.raw>10?'grounds':'grind');
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
