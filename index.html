@@ -236,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.0';
+const VER='8.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -401,7 +401,7 @@ function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
 /* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
-const SNDV={grinder:.5,pour:.27,beans:.65},AU={};
+const SNDV={grinder:.5,pour:.135,beans:.65},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
