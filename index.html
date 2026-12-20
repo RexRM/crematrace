@@ -164,7 +164,7 @@ section+section h2{margin-top:0}
 <section id="more"><div class="in">
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Beeps on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div></div>
+<div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
@@ -198,7 +198,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.6';
+const VER='5.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -362,7 +362,22 @@ let dialT=0;
 function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
-let ac;const beep=(f,d=.12,n=1)=>{try{navigator.vibrate?.(n>1?[80,60,80]:60)}catch{}
+/* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
+const SNDV={beans:.85,grinder:.5,load:.75,pour:.85,beep:.6,on:.7},AU={};
+let auReady=false,curLoop=null;
+function loadSounds(){if(auReady)return;auReady=true;
+  for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
+    a.hidden=true;document.body.appendChild(a);AU[k]=a}}
+function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];a.loop=!!loop;
+  try{a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch{}}
+function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
+function stopAllSnd(){curLoop=null;for(const k in AU)stopSnd(k)}
+function pauseSnd(p){for(const k in AU){const a=AU[k];
+  if(p){if(!a.paused){a._was=true;a.pause()}}else if(a._was){a._was=false;const q=a.play();q&&q.catch(()=>{})}}}
+/* one looping sound at a time, chosen by whatever picture is on screen */
+function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);curLoop=k;if(k)playSnd(k,true)}
+let ac;const beep=(f,d=.12,n=1)=>{if(demo&&cfg.snd&&AU.beep){playSnd('beep');return}
+try{navigator.vibrate?.(n>1?[80,60,80]:60)}catch{}
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
 let tick0=0;
 function sample(raw){
@@ -555,6 +570,12 @@ function live_(){
   if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.15?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
   /* the moment there is weight on the plate the vessel is on it, so stop it bobbing in mid-air */
   if(s==='cup'||s==='glass'||s==='grind')picture(pickArt(s));
+  if(demo){const art=pickArt(s);
+    if(s==='shot'||s==='pre'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;if(a)a.volume=SNDV.pour*Math.min(1,.35+fl*.3)}
+    else if(art==='beans')loopSnd('beans');
+    else if(art==='grind')loopSnd('grinder');
+    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load',true)}}
+    else loopSnd(null)}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
@@ -730,15 +751,16 @@ let autoT=0;
 let paused=false;
 $('app').addEventListener('click',e=>{if(!demo||M.s==='done')return;
   if(e.target.closest('button,input,select,textarea,a,label,dialog'))return;
-  if($('dq').open)return;paused=true;$('dq').showModal()});
-$('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;
+  if($('dq').open)return;paused=true;pauseSnd(true);$('dq').showModal()});
+$('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;pauseSnd(false);
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
   else if(v==='out')setDemo(false)
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
   else clearTimeout(loopT);paint()};
-function setDemo(v){demo=v;paused=false;clearTimeout(loopT);clearInterval(dialT);dAnim=0;sim.fill=null;if(!v&&cfg.loop){cfg.loop=false;save('shot-cfg',cfg)}if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
+function setDemo(v){stopAllSnd();if(v){loadSounds();setTimeout(()=>playSnd('on'),120)}
+  demo=v;paused=false;clearTimeout(loopT);clearInterval(dialT);dAnim=0;sim.fill=null;if(!v&&cfg.loop){cfg.loop=false;save('shot-cfg',cfg)}if(!v)dRatio=0;autoT=0;sim.raw=sim.to=0;M.buf=[];M.raw=0;if(v)sim.roll();restart();
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}
   if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)return setDemo(false);choose()};
@@ -760,7 +782,7 @@ $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
 const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
-const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Beeps on':'Beeps off';$('snd').setAttribute('aria-pressed',cfg.snd);
+const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide)};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
