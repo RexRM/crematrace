@@ -1,8 +1,8 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is only used when the network cannot answer. */
-const C='crematrace-v5',FILES=['./','./index.html','./manifest.json','./icon.png',
-  './snd/grinder.m4a','./snd/load.m4a','./snd/pour.m4a','./snd/on.m4a'];
+const C='crematrace-v6',FILES=['./','./index.html','./manifest.json','./icon.png',
+  './snd/grinder.m4a','./snd/load.m4a','./snd/pour.m4a'];
 const key=u=>new URL(u).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{}))});
