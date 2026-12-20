@@ -211,7 +211,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='6.8';
+const VER='7.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -376,7 +376,7 @@ function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
 /* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
-const SNDV={grinder:.5,load:.6,pour:.9},AU={};
+const SNDV={grinder:.5,pour:.38},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
@@ -524,8 +524,15 @@ const HOP=[];{let i=0;for(const[y,n]of[[18,7],[30,6],[41,5],[51,4]]){const hw=54
 const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+HOP.map(([x,y,r,i])=>`<g class="hb" style="animation-delay:${(i*.145).toFixed(2)}s">${bean(x,y,r,.55)}</g>`).join('');
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
-const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],tamp:['Ground coffee being tamped into the basket',pfBasket+pfBed+pfTamper],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
-ART.ready=ART.count;
+const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],tamp:['Ground coffee being tamped into the basket',pfBasket+pfBed+pfTamper],
+  ready:['The machine loaded, arms up, glass underneath',plate
+    +`<path d="M131 62q0-15 19-15t19 15v76q0 6-6 6h-26q-6 0-6-6Z" fill="currentColor" fill-opacity=".88"/>
+<rect x="139" y="142" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".5"/>
+<path d="M124 154L131 186Q132 189 136 189H164Q168 189 169 186L176 154Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M150 56L113 21" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="112" cy="20" r="5.5" fill="currentColor"/>
+<path d="M150 56L187 21" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="188" cy="20" r="5.5" fill="currentColor"/>
+<circle cx="150" cy="56" r="6.5" fill="var(--bg)"/><circle cx="150" cy="56" r="3" fill="currentColor" opacity=".6"/>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
+
 let drawn=null;
 /* which picture belongs to a step depends on what is actually on the scale */
 const pickArt=s=>{const on=M.zeroing||M.raw>10;
@@ -602,9 +609,8 @@ function live_(){
   if(demo){const art=pickArt(s);
     /* the pour is one long take, so it plays through rather than looping, and only once coffee is running */
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
-      if(a)a.volume=SNDV.pour*Math.min(1,.55+fl*.2)}
+      if(a)a.volume=SNDV.pour*Math.min(1,.62+fl*.14)}
     else if(art==='grind')loopSnd('grinder');
-    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load')}}
     else loopSnd(null)}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
