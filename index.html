@@ -191,7 +191,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.1';
+const VER='5.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -476,7 +476,8 @@ function paint(){
   const STEPN={cup:1,beans:2,grind:3,grounds:4,glass:5};
   $('title').textContent=demo&&s==='done'?'Shot finished'
     :STEPN[s]?T[s][0].split('\n').map((l,i)=>`${STEPN[s]+i}. ${l}`).join('\n'):T[s][0];$('hint').textContent=T[s][1];
-  picture(M.zeroing&&s==='cup'?'cupz':M.zeroing&&s==='glass'?'glassz':s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
+  const onPlate=M.zeroing||M.raw>10;
+  picture(s==='cup'&&onPlate?'cupz':s==='glass'&&onPlate?'glassz':s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
   /* the recipe is set as soon as the ground weight is known, which is when the yield can be worked out */
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
@@ -526,6 +527,8 @@ function live_(){
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('br').hidden=v==='–'||s==='ready';glass();
   if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.15?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
+  /* the moment there is weight on the plate the vessel is on it, so stop it bobbing in mid-air */
+  if(s==='cup'||s==='glass'){const on=M.zeroing||M.raw>10;picture(s==='cup'?(on?'cupz':'cup'):(on?'glassz':'glass'))}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
