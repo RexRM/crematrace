@@ -184,7 +184,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='4.0';
+const VER='4.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -292,6 +292,18 @@ function offerUpdate(){if(!fresh)return;
 $('anyb').onclick=()=>{SC.any=true;$('anyb').hidden=true;choose()};
 $('upd').onclick=()=>{const u=location.href.split(/[?#]/)[0];location.replace(u+'?v='+fresh)};
 setTimeout(checkUpdate,2500);setInterval(checkUpdate,15*60*1000);
+/* a cached copy so the app opens with no signal; the worker still fetches first when there is one */
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(
+  ()=>note('offline copy ready'),e=>note('offline copy failed '+e.message)));
+/* Android may evict a site's storage when space runs short, taking the shot file with it */
+let durable=null;
+navigator.storage?.persist?.().then(ok=>{durable=ok;note('storage persistent: '+ok);where()}).catch(()=>{});
+function where(){const n=shots.length,b=cfg.backup?Math.round((Date.now()-cfg.backup)/864e5):null;
+  let t='Saved on this device only, in a folder for each coffee.';
+  if(durable===false)t+=' Your browser has not protected this storage, so it could be cleared to free up space.';
+  t+=n<3?' Back up now and then.':b===null?` ${n} shots and no backup yet \u2014 take one.`
+    :b>21?` ${n} shots, last backed up ${b} days ago.`:` ${n} shots, backed up ${b===0?'today':b===1?'yesterday':b+' days ago'}.`;
+  $('where').textContent=t}
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);clearTimeout(SC.watch);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
   for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
@@ -392,7 +404,7 @@ if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
   return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
-const cache=()=>{if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
+const cache=()=>{where();if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
 function put(x){if(x.sample)return;cache();list()}
 /* photos live in the browser's database, shrunk to 1600 px, each stamped with when it was taken */
 const PX=new Map();let pdb=null;const pics=id=>PX.get(id)||[];
@@ -596,13 +608,13 @@ $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');con
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
 $('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"photos":['];let n=0;
   for(const x of shots)for(const p of pics(x.id)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(p.blob)});part.push((n++?',':'')+JSON.stringify({id:p.id,shot:p.shot,at:p.at,data}))}
-  dl(`crematrace-backup-${iso(new Date())}.json`,new Blob([...part,']}']),'application/json');say(`Backed up ${shots.length} shot${shots.length===1?'':'s'} and ${n} photo${n===1?'':'s'} to your downloads.`)}catch{say('The backup did not work. Please try again.')}};
+  dl(`crematrace-backup-${iso(new Date())}.json`,new Blob([...part,']}']),'application/json');cfg.backup=Date.now();save('shot-cfg',cfg);where();say(`Backed up ${shots.length} shot${shots.length===1?'':'s'} and ${n} photo${n===1?'':'s'} to your downloads.`)}catch{say('The backup did not work. Please try again.')}};
 $('rs').onclick=()=>$('rsf').click();
 $('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.shots))throw 0}catch{return say('That is not a CremaTrace backup file.')}
   const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));shots=[...shots,...add].sort((p,q)=>q.id-p.id);cache();pickGhost();await openPics;let n=0,bad=0;
   for(const p of Array.isArray(j.photos)?j.photos:[]){const id=String(p?.id||''),shot=String(p?.shot||'');if(!id||!shots.some(x=>x.id===shot)||pics(shot).some(q=>q.id===id))continue;
     try{if(!/^data:image\/jpeg;base64,/.test(p.data))throw 0;const q={id,shot,at:+p.at||+shot,blob:await(await fetch(p.data)).blob()};await keep(q);hold(q);n++}catch{bad++}}
-  list();say(`Restored ${add.length} shot${add.length===1?'':'s'} and ${n} photo${n===1?'':'s'}. Any you already had were left alone.${bad?` ${bad} photos could not be restored.`:''}`)};
+  list();where();say(`Restored ${add.length} shot${add.length===1?'':'s'} and ${n} photo${n===1?'':'s'}. Any you already had were left alone.${bad?` ${bad} photos could not be restored.`:''}`)};
 function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith('# dot scaling'));
   return['CremaTrace '+VER+' scale report',new Date().toISOString(),navigator.userAgent,
    'scale: '+(SC.dev?.name||'none chosen'),'driver: '+(SC.drv?.n||'none'),
