@@ -39,6 +39,9 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #sg{height:clamp(84px,25vw,136px);width:auto;flex:none;margin-right:10px;overflow:visible}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
+@media (max-height:740px){#art{min-height:96px}#brand{font-size:27px}#tag{font-size:17px}
+  #big{font-size:clamp(56px,19vw,104px)}}
+@media (max-height:640px){#art{min-height:70px}#brand{font-size:24px}#tag{display:none}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
@@ -97,7 +100,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;min-height:0;padding-block:8px 10px;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
 body[data-demo=on] #ctl{gap:8px}
 body[data-demo=on] #ctl button{padding:10px 12px;font-size:15px;min-height:0}
-body[data-demo=on] #app{padding-bottom:70px}
+body[data-demo=on] #app{padding-bottom:128px}
 body[data-demo=run] #sim{display:none}
 body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
@@ -191,7 +194,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.3';
+const VER='5.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -336,8 +339,8 @@ let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
   $('msg').textContent=demo?'':SC.on&&!msg?(SC.hold?'Connected. Put the dosing cup on so I can read the scale\u2019s units.':`${SC.drv?.n||'Scale'} connected${SC.bat?`, battery ${SC.bat}%`:''}.`):msg||'Turn the scale on in plain weighing mode, then connect. No need to press tare.';
-  $('con').hidden=(demo&&M.s!=='done')||SC.on;$('con').textContent=demo?'Leave the demo':SC.dev?'Reconnect':'Connect scale';
-  $('play').textContent=demo?(M.s==='done'?'Play the demo again':'Stop the demo'):SC.on?'Start again':'Watch the demo';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
+  $('con').hidden=(demo&&M.s!=='done')||SC.on;$('con').textContent=demo?'Leave demo':SC.dev?'Reconnect':'Connect scale';
+  $('play').textContent=demo?(M.s==='done'?'Play again':'Stop the demo'):SC.on?'Start again':'Watch the demo';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
 
 /* follows the weight from step to step; the demo and the real scale both feed it ten times a second */
 const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0};
@@ -491,7 +494,7 @@ function paint(){
   $('bname').textContent=demo?'CremaTrace Demo':cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
   $('loopb').hidden=!(demo&&s==='done');
-  $('loopb').textContent=cfg.loop?'Running on \u2014 tap to stop':'Keep it running';
+  $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing here is saved.';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
   if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
