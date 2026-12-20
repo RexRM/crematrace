@@ -16,6 +16,8 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 .in{max-width:640px;margin:auto;padding-inline:18px;width:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
+<div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
+<b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -36,6 +38,14 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #pf .bd{transition:r .25s linear}
 #pf .drop{animation:drop .7s linear infinite;transform-box:view-box}
 @keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(26px);opacity:0}}
+#splash{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;
+ flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ transition:opacity .5s ease;color:#e6efed}
+#splash svg{width:min(78vw,330px);height:auto}
+#splash b{font-size:clamp(26px,8vw,38px);letter-spacing:.4px;margin-top:14px}
+#splash i{font-style:normal;opacity:.6;font-size:clamp(13px,3.6vw,16px)}
+#splash.go{opacity:0;pointer-events:none}
+#splash svg .hal,#splash svg .har,#splash svg .hfil,#splash svg .hstr,#splash svg .hero{animation-duration:6s!important;animation-iteration-count:1!important}
 #sg{height:clamp(130px,37vw,206px);width:auto;flex:none;margin-right:10px;overflow:visible}
 @media (max-height:670px){#sg{height:clamp(100px,30vw,150px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
@@ -51,13 +61,13 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 @keyframes hfil{0%,8%{transform:scaleY(0)}72%,100%{transform:scaleY(1)}}
 @keyframes hstr{0%,9%{opacity:0}15%,66%{opacity:.55}71%,100%{opacity:0}}
 @keyframes hfade{0%{opacity:0}6%,84%{opacity:1}94%,100%{opacity:0}}
-#art .hero{animation:hfade 9s linear infinite}
-#art .hal,#art .har{transform-box:view-box;transform-origin:160px 58px;
+.hero{animation:hfade 9s linear infinite}
+.hal,.har{transform-box:view-box;transform-origin:160px 58px;
   animation:hsweep 9s cubic-bezier(.42,0,.3,1) infinite}
-#art .hal{--d:-120deg}#art .har{--d:120deg}
-#art .hfil{transform-box:fill-box;transform-origin:50% 100%;
+.hal{--d:-120deg}.har{--d:120deg}
+.hfil{transform-box:fill-box;transform-origin:50% 100%;
   animation:hfil 9s cubic-bezier(.42,0,.3,1) infinite}
-#art .hstr{animation:hstr 9s linear infinite}
+.hstr{animation:hstr 9s linear infinite}
 @keyframes tamp{0%,6%{transform:translateY(-40px) rotate(0deg)}
  30%,40%{transform:translateY(46px) rotate(0deg)}
  48%{transform:translateY(46px) rotate(5deg)}
@@ -223,7 +233,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.3';
+const VER='7.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -388,7 +398,7 @@ function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
 /* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
-const SNDV={grinder:.5,pour:.38},AU={};
+const SNDV={grinder:.5,pour:.27},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
@@ -561,6 +571,11 @@ const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down
 <circle cx="150" cy="56" r="6.5" fill="var(--bg)"/><circle cx="150" cy="56" r="3" fill="currentColor" opacity=".6"/>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 
 let drawn=null;
+(()=>{const sp=$('splash');if(!sp)return;
+  $('spsvg').innerHTML=ART.hero[1];
+  const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');
+    setTimeout(()=>sp.remove(),620)};
+  sp.addEventListener('pointerdown',go);setTimeout(go,4400)})();
 /* which picture belongs to a step depends on what is actually on the scale */
 const pickArt=s=>{const on=M.zeroing||M.raw>10;
   if(s==='cup')return (!demo&&!on&&!M.rec?.ground)?'hero':(on?'cupz':'cup');
