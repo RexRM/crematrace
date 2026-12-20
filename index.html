@@ -233,7 +233,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.5';
+const VER='7.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -419,7 +419,25 @@ function pauseSnd(p){for(const k in AU){const a=AU[k];
 /* one looping sound at a time, chosen by whatever picture is on screen */
 function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
   curLoop=k;if(k)playSnd(k,k!=='pour')}
-let ac;const beep=(f,d=.12,n=1)=>{
+let ac,nzb=null,beansOn=false;
+/* one bean landing: a short filtered click for the strike, a quick ring for the cup body */
+function beanHit(t,g){
+  if(!nzb){const n=ac.createBuffer(1,Math.ceil(ac.sampleRate*.05),ac.sampleRate),d=n.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,5);nzb=n}
+  const s=ac.createBufferSource();s.buffer=nzb;s.playbackRate.value=.8+Math.random()*.7;
+  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=1400+Math.random()*2800;f.Q.value=1.3;
+  const v=ac.createGain();v.gain.value=g;
+  s.connect(f).connect(v).connect(ac.destination);s.start(t);
+  const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';
+  o.frequency.value=300+Math.random()*280;
+  og.gain.setValueAtTime(g*.3,t);og.gain.exponentialRampToValueAtTime(.0001,t+.08);
+  o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.09)}
+/* a handful poured in: fast at first, thinning out as the last few drop */
+function beansIn(){if(!ac||!cfg.snd)return;let t=ac.currentTime+.03;
+  for(let i=0;i<32;i++){const p=i/32;
+    beanHit(t,.18*(.45+Math.sin(Math.PI*p)*.85));
+    t+=.022+Math.random()*.05+p*p*.07}}
+const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
 let tick0=0;
@@ -653,7 +671,8 @@ function live_(){
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
       if(a)a.volume=SNDV.pour*Math.min(1,.62+fl*.14)}
     else if(art==='grind')loopSnd('grinder');
-    else loopSnd(null)}
+    else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;beansIn()}}
+    else {beansOn=false;loopSnd(null)}}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
 function chart(){const done=M.s==='done',r=M.rec;
