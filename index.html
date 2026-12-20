@@ -183,7 +183,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='3.5';
+const VER='3.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -444,7 +444,7 @@ const order=['cup','beans','grind','grounds','glass','ready','count','pre','shot
 const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'glass',count:'ready',pre:'glass',shot:'glass',done:'glass'};
 function paint(){
   const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
-  $('title').textContent=T[s][0];$('hint').textContent=T[s][1];
+  $('title').textContent=demo&&s==='done'?'Shot finished':T[s][0];$('hint').textContent=T[s][1];
   picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
   /* the recipe is set as soon as the ground weight is known, which is when the yield can be worked out */
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
