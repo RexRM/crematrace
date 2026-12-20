@@ -236,7 +236,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='7.8';
+const VER='7.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -871,10 +871,11 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
 $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return say('No sound files loaded.');
   a.loop=false;a.volume=SNDV.grinder;const p=a.play();
   if(p&&p.catch)p.catch(e=>say('The phone refused to play it: '+e.name));
+  say(cfg.snd?'Playing the grinder\u2026':'Sound is off \u2014 turn it on above.');
   const st=k=>{const x=AU[k];return k+' '+(!x?'missing':x.error?'error '+x.error.code
-    :['nothing','metadata','current','more','loaded'][x.readyState])};
-  say((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
-    :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour'))};
+    :['not loaded','metadata','part loaded','nearly loaded','loaded'][x.readyState])};
+  setTimeout(()=>say((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
+    :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour')),1700)};
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
   else clearTimeout(loopT);paint()};
