@@ -135,6 +135,9 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
 #dq{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
 #dq::backdrop{background:rgba(0,0,0,.45)}
+#sheet{position:fixed;left:-10000px;top:0;width:900px}
+@media print{body>*{display:none!important}#sheet{display:block!important;position:static;width:auto;left:0}
+  #sheet svg{width:100%;height:auto}@page{margin:12mm}}
 dialog::backdrop{background:#12201f}
 dialog .in{padding-block:14px 32px;display:grid;gap:14px}
 dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
@@ -173,10 +176,12 @@ section+section h2{margin-top:0}
 <label for="d-note">Notes<textarea id="d-note" rows="3" placeholder="Sour, bitter, what to change next time"></textarea></label>
 <div><div id="d-pics" class="pics"></div><button id="d-add" style="width:100%;margin-top:8px">Add photos</button><p id="d-pmsg" role="status"></p></div>
 <div class="row"><button id="d-use">Use this recipe</button><button id="d-ghost">Draw behind next shot</button></div>
+<div class="row"><button id="d-share">Share this shot</button><button id="d-print">Print</button></div>
 <button id="d-del">Delete this shot</button>
 </div></dialog>
 <input id="pin" type="file" accept="image/*" multiple hidden>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
+<div id="sheet" hidden></div>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Demo</h2>
 <p>Paused. Nothing here is saved.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
 <button value="out" id="dq-out">Leave the demo</button></form></dialog>
@@ -184,7 +189,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='4.2';
+const VER='4.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -574,6 +579,56 @@ $('q').oninput=$('sort').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
 function show(x){D=x;detail();thumbs($('d-pics'),x);$('d-pmsg').textContent='';$('d-note').value=x.note||'';$('dlg').showModal();$('dlg').scrollTop=0;dplot()}
+/* one self-contained picture of a shot: used for the printout and for the shared image */
+function cardSVG(x){
+  const W=900,CH=360,tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  tmp.style.cssText='position:fixed;left:-10000px;top:0;width:860px;height:'+CH+'px';
+  document.body.appendChild(tmp);
+  plot(tmp,x.tr,{tgt:x.ground*(x.ratio||2),pre:+x.pre,g1:x.gflow||1,dr:x.drip});
+  const chart=tmp.innerHTML.replace(/var\(--flow\)/g,'#a63c00').replace(/currentColor/g,'#12201f');
+  tmp.remove();
+  const d=new Date(+x.id),when=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})
+    +', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const rr=x.out&&x.ground?(x.out/x.ground):0;
+  const facts=[['Ground in',x.ground.toFixed(1)+' g'],['Beans',x.dose?x.dose.toFixed(1)+' g':'\u2013'],
+    ['Out',x.out.toFixed(1)+' g'],['Ratio','1:'+(rr||x.ratio).toFixed(1)],['Time',x.time.toFixed(0)+' s'],
+    ['Grind',x.grind||'\u2013'],['Pre-infusion',x.pre+' s'],['First drips',x.drip==null?'\u2013':x.drip.toFixed(0)+' s'],
+    ['Average flow',x.time?(x.out/Math.max(1,x.time-x.pre)).toFixed(2)+' g/s':'\u2013']];
+  const col=3,rowH=54,rows=Math.ceil(facts.length/col),fy=596;
+  const fact=(f,i)=>{const cx=40+(i%col)*290,cy=fy+Math.floor(i/col)*rowH;
+    return `<text x="${cx}" y="${cy}" style="font-size:17px;font-weight:600;fill:#5b6b69">${esc(f[0])}</text>`
+      +`<text x="${cx}" y="${cy+26}" style="font-size:25px;font-weight:700;fill:#12201f">${esc(f[1])}</text>`};
+  const stars=x.rate?`<text x="860" y="118" text-anchor="end" style="font-size:26px;fill:#a63c00">${'\u2605'.repeat(x.rate)}${'\u2606'.repeat(5-x.rate)}</text>`:'';
+  const note=x.note?`<text x="40" y="${fy+rows*rowH+28}" style="font-size:19px;fill:#12201f">${esc(x.note).slice(0,90)}</text>`:'';
+  const H=fy+rows*rowH+(x.note?60:28);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+<style>text{font-family:'Roboto Condensed',Arial,Helvetica,sans-serif;fill:#12201f;font-size:14px;font-weight:600}.fl{fill:#a63c00}</style>
+<rect width="${W}" height="${H}" fill="#ffffff"/>
+<text x="40" y="62" style="font-size:40px;font-weight:700">${esc(x.name)}</text>
+<text x="40" y="96" style="font-size:20px;fill:#5b6b69">${esc(when)}${x.roast?' \u00b7 roasted '+esc(x.roast):''}</text>
+${stars}
+<text x="40" y="168" style="font-size:62px;font-weight:700">1:${(rr||x.ratio).toFixed(1)}</text>
+<text x="300" y="168" style="font-size:62px;font-weight:700">${x.out.toFixed(1)}<tspan style="font-size:30px"> g</tspan></text>
+<text x="560" y="168" style="font-size:62px;font-weight:700">${x.time.toFixed(0)}<tspan style="font-size:30px"> s</tspan></text>
+<g transform="translate(20 190)">${chart}</g>
+${facts.map(fact).join('')}
+${note}
+<text x="40" y="${H-14}" style="font-size:16px;fill:#5b6b69">CremaTrace ${VER}</text></svg>`}
+async function cardPNG(x){const svg=cardSVG(x),u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('could not draw the card'));img.src=u});
+  const s=2,cv=document.createElement('canvas');cv.width=img.width*s;cv.height=img.height*s;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);
+  return await new Promise(r=>cv.toBlob(r,'image/png'))}
+$('d-print').onclick=()=>{if(!D)return;$('sheet').innerHTML=cardSVG(D);$('sheet').hidden=false;
+  const done=()=>{$('sheet').hidden=true;$('sheet').innerHTML='';removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);print();setTimeout(done,60000)};
+$('d-share').onclick=async()=>{if(!D)return;const b=$('d-share');const was=b.textContent;b.textContent='Preparing\u2026';
+  try{const png=await cardPNG(D),f=new File([png],`crematrace-${iso(new Date(+D.id))}.png`,{type:'image/png'});
+    const txt=`${D.name}: ${D.ground.toFixed(1)} g in, ${D.out.toFixed(1)} g out, 1:${(D.out/D.ground||D.ratio).toFixed(1)} in ${D.time.toFixed(0)} s.`;
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],text:txt});
+    else dl(f.name,png,'image/png')}
+  catch(e){if(e.name!=='AbortError')say('Could not share this shot: '+e.message)}
+  b.textContent=was};
 function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
