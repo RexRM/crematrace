@@ -46,12 +46,17 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
-@keyframes tamp{0%,10%{transform:translateY(-34px)}44%,56%{transform:translateY(46px)}90%,100%{transform:translateY(-34px)}}
-@keyframes heapOff{0%,42%{opacity:1}49%,100%{opacity:0}}
-@keyframes puckOn{0%,42%{opacity:0}49%,100%{opacity:1}}
-#art .tmp{animation:tamp 2.6s cubic-bezier(.4,0,.3,1) infinite}
-#art .heap{animation:heapOff 2.6s cubic-bezier(.4,0,.3,1) infinite}
-#art .puck{animation:puckOn 2.6s cubic-bezier(.4,0,.3,1) infinite}#art #pile .bn{transition:opacity .3s ease}
+@keyframes tamp{0%,6%{transform:translateY(-40px) rotate(0deg)}
+ 30%,40%{transform:translateY(46px) rotate(0deg)}
+ 48%{transform:translateY(46px) rotate(5deg)}
+ 57%{transform:translateY(46px) rotate(-5deg)}
+ 65%{transform:translateY(46px) rotate(0deg)}
+ 86%,100%{transform:translateY(-78px) rotate(0deg)}}
+@keyframes heapOff{0%,29%{opacity:1}35%,100%{opacity:0}}
+@keyframes puckOn{0%,29%{opacity:0}35%,100%{opacity:1}}
+#art .tmp{animation:tamp 3.6s cubic-bezier(.4,0,.3,1) both;transform-box:fill-box;transform-origin:50% 18%}
+#art .heap{animation:heapOff 3.6s cubic-bezier(.4,0,.3,1) both}
+#art .puck{animation:puckOn 3.6s cubic-bezier(.4,0,.3,1) both}#art #pile .bn{transition:opacity .3s ease}
 #art .hb{animation:drain .6s ease-in both}
 #art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 36}
 #art .fade{animation:gone .5s linear 4s both}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 4.2s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
@@ -200,7 +205,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.9';
+const VER='6.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -374,12 +379,12 @@ function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];a.loop=
   try{a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch{}}
 function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
 let tampT=0;
-function stopAllSnd(){curLoop=null;clearInterval(tampT);tampT=0;for(const k in AU)stopSnd(k)}
+function stopAllSnd(){curLoop=null;clearTimeout(tampT);tampT=0;for(const k in AU)stopSnd(k)}
 function pauseSnd(p){for(const k in AU){const a=AU[k];
   if(p){if(!a.paused){a._was=true;a.pause()}}else if(a._was){a._was=false;const q=a.play();q&&q.catch(()=>{})}}}
 /* one looping sound at a time, chosen by whatever picture is on screen */
 function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
-  if(k!=='load'){clearInterval(tampT);tampT=0}
+  if(k!=='load'){clearTimeout(tampT);tampT=0}
   curLoop=k;if(k)playSnd(k,true)}
 let ac;const beep=(f,d=.12,n=1)=>{if(demo&&cfg.snd&&AU.beep){playSnd('beep');return}
 try{navigator.vibrate?.(n>1?[80,60,80]:60)}catch{}
@@ -583,10 +588,9 @@ function live_(){
     if(s==='shot'||s==='pre'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;if(a)a.volume=SNDV.pour*Math.min(1,.35+fl*.3)}
     else if(art==='beans')loopSnd('beans');
     else if(art==='grind')loopSnd('grinder');
-    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load',true);
-      /* the tamper meets the puck 1.14 s into each 2.6 s pass of the animation */
-      clearInterval(tampT);setTimeout(()=>{if(curLoop!=='load')return;playSnd('tamp');
-        tampT=setInterval(()=>{if(curLoop==='load')playSnd('tamp');else{clearInterval(tampT);tampT=0}},2600)},1140)}}
+    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load');
+      /* the tamper meets the puck 1.08 s into the one-shot sequence */
+      clearTimeout(tampT);tampT=setTimeout(()=>{if(curLoop==='load')playSnd('tamp')},1080)}}
     else loopSnd(null)}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
