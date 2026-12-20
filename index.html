@@ -191,7 +191,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='5.0';
+const VER='5.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -372,7 +372,11 @@ function sample(raw){
   const w=net(),on=M.arm&&settled(8);
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
   if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>3&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
-  if(s==='cup'){if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();go(M.skip?'grind':'beans')}}
+  if(s==='cup'){if(M.zeroing)return;
+    if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();
+      /* let the zeroed cup be seen before the beans arrive */
+      if(demo){M.zeroing=true;paint();setTimeout(()=>{M.zeroing=false;go(M.skip?'grind':'beans')},1400)}
+      else go(M.skip?'grind':'beans')}}
   else if(s==='beans'){if(settled(8)&&w>3)M.last=w;else if(w<-M.cup*.6&&M.last){M.dose=M.last;beep(880);go('grind')}}
   else if(s==='grind'){if(on&&w>3){beep(660);go('grounds');M.last=w}}
   else if(s==='grounds'){if(settled(8)&&w>3)M.last=w;else if(w<-M.cup*.6&&M.last){M.ground=M.last;beep(880);go('glass')}}
@@ -459,7 +463,7 @@ const HOP=[];{let i=0;for(const[y,n]of[[18,7],[30,6],[41,5],[51,4]]){const hw=54
 const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+HOP.map(([x,y,r,i])=>`<g class="hb" style="animation-delay:${(i*.145).toFixed(2)}s">${bean(x,y,r,.55)}</g>`).join('');
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
-const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
+const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 ART.ready=ART.count;
 let drawn=null;
 const picture=s=>{const a=ART[s];$('art').toggleAttribute('hidden',!a);$('app').toggleAttribute('data-art',!!a);if(a&&drawn!==s){$('art').innerHTML=a[1];$('art').setAttribute('aria-label',a[0])}drawn=s;
@@ -472,7 +476,7 @@ function paint(){
   const STEPN={cup:1,beans:2,grind:3,grounds:4,glass:5};
   $('title').textContent=demo&&s==='done'?'Shot finished'
     :STEPN[s]?T[s][0].split('\n').map((l,i)=>`${STEPN[s]+i}. ${l}`).join('\n'):T[s][0];$('hint').textContent=T[s][1];
-  picture(s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
+  picture(M.zeroing&&s==='cup'?'cupz':M.zeroing&&s==='glass'?'glassz':s);$('brand').hidden=$('tag').hidden=s!=='cup';$('go').hidden=s!=='ready';
   /* the recipe is set as soon as the ground weight is known, which is when the yield can be worked out */
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
