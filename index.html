@@ -206,7 +206,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='6.1';
+const VER='6.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -393,7 +393,7 @@ function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
   if(k!=='load'){clearTimeout(tampT);tampT=0}
   curLoop=k;if(k)playSnd(k,true)}
 let ac;const beep=(f,d=.12,n=1)=>{if(demo&&cfg.snd&&AU.beep){playSnd('beep');return}
-try{navigator.vibrate?.(n>1?[80,60,80]:60)}catch{}
+
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
 let tick0=0;
 function sample(raw){
