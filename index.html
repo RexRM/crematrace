@@ -206,7 +206,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='6.4';
+const VER='6.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -371,28 +371,26 @@ function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
 /* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
-const SNDV={beans:.85,grinder:.5,load:.6,pour:.85,beep:.6,on:.7,tamp:.9},AU={};
+const SNDV={grinder:.5,load:.6,pour:.9,on:.7},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
   for(const k in SNDV){const a=new Audio('snd/'+k+'.m4a');a.preload='auto';a.volume=SNDV[k];a.dataset.s=k;
     a.hidden=true;document.body.appendChild(a);AU[k]=a}}
 let auOK=null;
 /* played at zero volume inside the tap: that is what grants permission for everything after */
-function unlockSnd(){loadSounds();for(const k in AU){const a=AU[k],v=a.volume;a.volume=0;
+function unlockSnd(){wake();loadSounds();for(const k in AU){const a=AU[k],v=a.volume;a.volume=0;
   const done=ok=>{try{a.pause();a.currentTime=0}catch{}a.volume=v;if(auOK===null){auOK=ok;note('sound '+(ok?'allowed':'blocked'))}};
   try{const p=a.play();p&&p.then?p.then(()=>done(true),e=>done(false)):done(true)}catch{done(false)}}}
 function playSnd(k,loop){if(!cfg.snd||!demo||!AU[k])return;const a=AU[k];a.loop=!!loop;
   try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(e=>{if(auOK!==false){auOK=false;note('sound blocked: '+e.name)}})}catch{}}
 function stopSnd(k){const a=AU[k];if(!a)return;try{a.pause();a.currentTime=0}catch{}}
-let tampT=0;
-function stopAllSnd(){curLoop=null;clearTimeout(tampT);tampT=0;for(const k in AU)stopSnd(k)}
+function stopAllSnd(){curLoop=null;for(const k in AU)stopSnd(k)}
 function pauseSnd(p){for(const k in AU){const a=AU[k];
   if(p){if(!a.paused){a._was=true;a.pause()}}else if(a._was){a._was=false;const q=a.play();q&&q.catch(()=>{})}}}
 /* one looping sound at a time, chosen by whatever picture is on screen */
 function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
-  if(k!=='load'){clearTimeout(tampT);tampT=0}
-  curLoop=k;if(k)playSnd(k,true)}
-let ac;const beep=(f,d=.12,n=1)=>{if(demo&&cfg.snd&&AU.beep){playSnd('beep');return}
+  curLoop=k;if(k)playSnd(k,k!=='pour')}
+let ac;const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
 let tick0=0;
@@ -591,12 +589,11 @@ function live_(){
   /* the moment there is weight on the plate the vessel is on it, so stop it bobbing in mid-air */
   if(s==='cup'||s==='glass'||s==='grind')picture(pickArt(s));
   if(demo){const art=pickArt(s);
-    if(s==='shot'||s==='pre'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;if(a)a.volume=SNDV.pour*Math.min(1,.35+fl*.3)}
-    else if(art==='beans')loopSnd('beans');
+    /* the pour is one long take, so it plays through rather than looping, and only once coffee is running */
+    if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
+      if(a)a.volume=SNDV.pour*Math.min(1,.55+fl*.2)}
     else if(art==='grind')loopSnd('grinder');
-    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load');
-      /* the tamper meets the puck 1.08 s into the one-shot sequence */
-      clearTimeout(tampT);tampT=setTimeout(()=>{if(curLoop==='load')playSnd('tamp')},1080)}}
+    else if(art==='tamp'){if(curLoop!=='load'){loopSnd(null);curLoop='load';playSnd('load')}}
     else loopSnd(null)}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
 }
