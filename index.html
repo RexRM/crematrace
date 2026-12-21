@@ -241,6 +241,9 @@ section+section h2{margin-top:0}
 <button id="logb" style="width:100%">Send the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
+<p class="pt">Version</p>
+<p id="vmsg" class="hint" style="margin:0 0 8px"></p>
+<button id="chk" style="width:100%">Check for an update</button>
 </details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -271,7 +274,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='10.8';
+const VER='10.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -367,6 +370,13 @@ async function attach(){const g=await SC.dev.gatt.connect();
   /* the Dot sleeps on its own; a battery query now and then keeps it awake through a long shot */
   if(D.poll){clearInterval(SC.ka);SC.ka=setInterval(()=>{if(SC.on)send(D.poll()).catch(()=>{})},20000)}}
 $('cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9 2026 Rex R Marks';
+/* the app refreshes itself quietly on opening, so say plainly when that has happened */
+{const was=load('shot-ver',null);if(was!==VER)save('shot-ver',VER);
+ $('vmsg').textContent=was&&was!==VER?`You are on ${VER}, updated from ${was}.`:`You are on ${VER}.`;}
+$('chk').onclick=async()=>{psay('Checking\u2026');await checkUpdate();
+  if(fresh){offerUpdate();psay(`Build ${fresh} is ready. The update button is at the top of the page.`);
+    $('upd').hidden=false;$('upd').scrollIntoView({behavior:'smooth',block:'center'})}
+  else psay(`No newer build. You are on ${VER}.`)};
 /* GitHub Pages and the browser both cache the page, so a tester can sit on an old build without knowing */
 let fresh=null;
 async function checkUpdate(){try{const u=location.href.split(/[?#]/)[0];
