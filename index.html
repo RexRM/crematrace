@@ -72,11 +72,11 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #art .honl{animation:honL 1s cubic-bezier(.3,0,.2,1) both}
 #art .honr{animation:honR 1s cubic-bezier(.3,0,.2,1) both}
 @keyframes hsweep{0%,8%{transform:rotate(0)}72%,100%{transform:rotate(var(--d))}}
-@keyframes hfil{0%,8%{transform:translateY(96px)}72%,100%{transform:translateY(0)}}
+@keyframes hfil{0%,8%{transform:translateY(98px)}72%,100%{transform:translateY(0)}}
 @keyframes hstr{0%,9%{opacity:0}15%,66%{opacity:.92}71%,100%{opacity:0}}
 @keyframes hfade{0%{opacity:0}6%,84%{opacity:1}94%,100%{opacity:0}}
 .hero{animation:hfade 9s linear infinite}
-.hal,.har{transform-box:view-box;transform-origin:160px 58px;
+.hal,.har{transform-box:view-box;transform-origin:160px 62px;
   animation:hsweep 9s cubic-bezier(.42,0,.3,1) infinite}
 .hal{--d:-120deg}.har{--d:120deg}
 .hfil{animation:hfil 9s cubic-bezier(.42,0,.3,1) infinite}
@@ -246,7 +246,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.8';
+const VER='8.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -573,21 +573,21 @@ const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down
   hero:['The machine pulling a shot, levers sweeping down as the glass fills',plate
     +`<g class="hero">
 <clipPath id="hgc"><path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100Z"/></clipPath>
-<g transform="translate(160 189) scale(.64) translate(-160 -189)">
-<path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(160 189) scale(.5) translate(-160 -189)">
+<path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <g clip-path="url(#hgc)"><g class="hfil">
 <rect x="124" y="110" width="72" height="88" fill="#32160a"/>
 <rect x="124" y="100" width="72" height="11" fill="#c98544"/>
 <rect x="124" y="100" width="72" height="4" fill="#eebb7c"/></g></g>
-<path d="M139 113L143 150" stroke="currentColor" stroke-width="6" stroke-linecap="round" opacity=".4"/></g>
-<rect class="hstr" x="158" y="122" width="4.4" height="12" rx="2.2" fill="#7a3d1a"/>
-<path d="M148 64q0-16 12-16t12 16v42q0 6-6 6h-12q-6 0-6-6Z" fill="currentColor" fill-opacity=".9"/>
-<rect x="151" y="110" width="18" height="9" rx="3" fill="currentColor" fill-opacity=".55"/>
-<path d="M154 119h12l-3 5h-6Z" fill="currentColor" fill-opacity=".7"/>
-<path d="M155 56q2-6 8-7" stroke="var(--bg)" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".45"/>
-<g class="hal"><path d="M160 58L134 13" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="134" cy="13" r="5.5" fill="currentColor"/></g>
-<g class="har"><path d="M160 58L186 13" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="186" cy="13" r="5.5" fill="currentColor"/></g>
-<circle cx="160" cy="58" r="6.5" fill="var(--bg)"/><circle cx="160" cy="58" r="3" fill="currentColor" opacity=".55"/></g>`],
+<path d="M139 113L143 150" stroke="currentColor" stroke-width="8" stroke-linecap="round" opacity=".4"/></g>
+<rect class="hstr" x="157.3" y="136" width="5.4" height="10" rx="2.7" fill="#7a3d1a"/>
+<path d="M146 72q0-20 14-20t14 20v42q0 7-7 7h-14q-7 0-7-7Z" fill="currentColor" fill-opacity=".9"/>
+<rect x="149" y="121" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".55"/>
+<path d="M152 131h16l-4 6h-8Z" fill="currentColor" fill-opacity=".7"/>
+<path d="M154 60q2-7 9-8" stroke="var(--bg)" stroke-width="4" stroke-linecap="round" fill="none" opacity=".45"/>
+<g class="hal"><path d="M160 62L130 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="130" cy="10" r="6.5" fill="currentColor"/></g>
+<g class="har"><path d="M160 62L190 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="190" cy="10" r="6.5" fill="currentColor"/></g>
+<circle cx="160" cy="62" r="7.5" fill="var(--bg)"/><circle cx="160" cy="62" r="3.4" fill="currentColor" opacity=".55"/></g>`],
   ready:['The machine loaded, arms up, glass underneath',plate
     +`<path d="M131 62q0-15 19-15t19 15v76q0 6-6 6h-26q-6 0-6-6Z" fill="currentColor" fill-opacity=".88"/>
 <rect x="139" y="142" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".5"/>
