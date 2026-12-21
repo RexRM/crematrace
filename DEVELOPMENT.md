@@ -29,6 +29,29 @@ than a shot that may have been a poor one.
 An arriving recipe should be offered, not applied. A newsletter link gets
 tapped casually and must not overwrite a grind setting silently.
 
+### Check first: this partly exists
+Beanconqueror already runs a roaster QR scheme — roasters enter bean data
+in a backend and generate a code, and some already print them on bags.
+Bean data on a label is therefore solved, by an app with far more users.
+Do not invent a competing bean format. Read theirs so a roaster's label
+works here too, and extend it.
+
+### The part nobody does
+A flow profile. Every existing scheme carries what the coffee is, none
+carries how to pull it as a curve followed in real time, because no other
+logging app shows a live target to track. That is this app's ground.
+
+Profile-capable machines (Decent, Meticulous, Gaggiuino) are the other
+reader: they execute the curve where a lever app coaches hands through
+it. A Decent profile is frames with pressure or flow targets, transitions
+and temperature, so the payload should not try to be one. Carry the bean
+data and a simple curve, plus an optional link to a machine-native profile
+file. That asks nothing of any manufacturer.
+
+Offer a profile as a suggested starting point, never a prescription: a
+curve assumes a basket, puck prep and water temperature, and travels far
+less well than a ratio does.
+
 OCR of a roaster's own printed bag stays a separate, harder problem.
 
 ## Roast presets
