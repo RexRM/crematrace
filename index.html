@@ -56,8 +56,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #spb button{flex:1;color:#e6efed;font-size:15px;padding:8px 10px;white-space:nowrap}
 #spb #sp-con{background:#fff;color:#12201f;border-color:#fff}
 @media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
-#sg{height:clamp(150px,44vw,250px);width:auto;flex:none;margin-right:10px;overflow:visible}
-@media (max-height:670px){#sg{height:clamp(110px,32vw,168px)}}
+#sg{height:clamp(165px,54vw,290px);width:auto;flex:none;margin-right:10px;overflow:visible}
+@media (max-height:670px){#sg{height:clamp(125px,38vw,196px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
 @media (max-height:740px){#art{min-height:96px}#brand{font-size:27px}#tag{font-size:17px}
@@ -246,7 +246,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.1';
+const VER='9.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -653,8 +653,8 @@ function paint(){
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>3&&M.ground?'aim '+(M.ground*RT()).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
-  const bn=demo?'':cfg.name||'Tap to name your coffee';
-  $('bname').textContent=bn;$('bname').hidden=!bn;if(fresh)offerUpdate();
+  $('bname').textContent=demo?'':cfg.name||'Tap to name your coffee';
+  $('bean').hidden=demo;if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
   $('loopb').hidden=!(demo&&s==='done');
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
