@@ -246,7 +246,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.2';
+const VER='9.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -705,7 +705,7 @@ function live_(){
     /* the pour is one long take, so it plays through rather than looping, and only once coffee is running */
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0;
       if(a)a.volume=SNDV.pour*Math.min(1,.62+fl*.14)}
-    else if(art==='grind')loopSnd('grinder');
+    else if(art==='grind'){if(now()-M.since>.9)loopSnd('grinder')}
     else if(s==='beans'){loopSnd(null);if(!beansOn&&M.raw>1){beansOn=true;beansTwice()}}
     else {beansOn=false;loopSnd(null)}}
   $('big').innerHTML=v+(u?`<small>${u}</small>`:'');
@@ -934,7 +934,7 @@ let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
   if(demo&&paused){M.t0+=dt;M.since+=dt;autoT+=dt;if(M.quiet)M.quiet+=dt;if(M.lift)M.lift+=dt;if(M.prev)M.prev+=dt*1000;return}
-  if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:(M.s==='beans'&&sim.to<CUP+5)?.4:3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
+  if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?3.9:(M.s==='beans'&&sim.to<CUP+5)?.4:3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();
   live_();
