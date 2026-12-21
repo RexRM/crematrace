@@ -169,7 +169,7 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Enter Simulation</button></div>
-<button id="tofile" style="width:100%;margin-top:8px">Browse my shots</button>
+<div class="row" style="margin-top:8px"><button id="tofile">Browse my shots</button><button id="topanel">Control panel</button></div>
 <button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button>
 <button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
@@ -268,7 +268,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.9';
+const VER='10.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -822,6 +822,7 @@ $('d-name').onclick=()=>{const x=D;if(!x)return;
     others.forEach(s=>s.name=nm);
   openF.delete(old);openF.add(nm);put(x);detail()};
 $('tofile').onclick=()=>{$('more').scrollIntoView({behavior:'smooth',block:'start'})};
+$('topanel').onclick=()=>{const d=$('panel');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').oninput=$('sort').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
