@@ -56,8 +56,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #spb button{flex:1;color:#e6efed;font-size:15px;padding:8px 10px;white-space:nowrap}
 #spb #sp-con{background:#fff;color:#12201f;border-color:#fff}
 @media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
-#sg{height:clamp(130px,37vw,206px);width:auto;flex:none;margin-right:10px;overflow:visible}
-@media (max-height:670px){#sg{height:clamp(100px,30vw,150px)}}
+#sg{height:clamp(150px,44vw,250px);width:auto;flex:none;margin-right:10px;overflow:visible}
+@media (max-height:670px){#sg{height:clamp(110px,32vw,168px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
 @media (max-height:740px){#art{min-height:96px}#brand{font-size:27px}#tag{font-size:17px}
@@ -67,8 +67,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #app[data-art] #big{margin:0 auto;font-size:clamp(68px,22vw,124px)}
 #app[data-art] h1{font-size:clamp(21px,6.4vw,30px)}
 #art .pr{animation:pour .9s linear infinite}
-@keyframes honL{0%{transform:translate(-30px,-28px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
-@keyframes honR{0%{transform:translate(30px,-28px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+@keyframes honL{0%{transform:translate(-19px,-33px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
+@keyframes honR{0%{transform:translate(19px,-33px);opacity:0}38%{opacity:1}100%{transform:translate(0,0);opacity:1}}
 #art .honl{animation:honL 1s cubic-bezier(.3,0,.2,1) both}
 #art .honr{animation:honR 1s cubic-bezier(.3,0,.2,1) both}
 @keyframes hsweep{0%,8%{transform:rotate(0)}72%,100%{transform:rotate(var(--d))}}
@@ -126,9 +126,9 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
 <svg id="pf" viewBox="0 0 120 120" role="img" aria-label="The underside of a bottomless basket, wetting" hidden><circle cx="60" cy="60" r="57" fill="#243331"/><circle cx="60" cy="60" r="57" fill="none" stroke="#e6efed" stroke-width="5"/><circle cx="60" cy="60" r="50" fill="none" stroke="#9fb0ae" stroke-width="3"/><g id="pf-h" fill="#070d0c"></g><g id="pf-b"></g></svg>
-<svg id="sg" viewBox="0 -88 90 196" role="img" aria-label="The machine pulling a shot" hidden>
-<g id="sgm"><g id="arml"><path d="M45 -50L27 -81.2" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="27" cy="-81.2" r="4.4" fill="currentColor"/></g>
-<g id="armr"><path d="M45 -50L63 -81.2" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="63" cy="-81.2" r="4.4" fill="currentColor"/></g>
+<svg id="sg" viewBox="0 -118 90 226" role="img" aria-label="The lever device pulling a shot" hidden>
+<g id="sgm" transform="translate(45 -10) scale(1.25) translate(-45 10)"><g id="arml"><path d="M45 -50L23 -88.1" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="23" cy="-88.1" r="5" fill="currentColor"/></g>
+<g id="armr"><path d="M45 -50L67 -88.1" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="67" cy="-88.1" r="5" fill="currentColor"/></g>
 <path d="M33 -56q0-10 12-10t12 10v34q0 5-5 5H38q-5 0-5-5Z" fill="currentColor" fill-opacity=".9"/>
 <rect x="36" y="-19" width="18" height="9" rx="2" fill="currentColor" fill-opacity=".55"/>
 <circle cx="45" cy="-50" r="5" fill="var(--bg)"/></g><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><path id="sgs" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
@@ -246,7 +246,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.9';
+const VER='9.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -410,7 +410,7 @@ let dialT=0;
 function dialTo(){clearInterval(dialT);dAnim=dRatio>2.6?2:3.4;
   dialT=setInterval(()=>{if(!demo||Math.abs(dAnim-dRatio)<.05){dAnim=0;clearInterval(dialT);paint();return}
     dAnim=+(dAnim+(dRatio>dAnim?.1:-.1)).toFixed(1);paint()},165)}
-/* recordings of the real machine. Demo only: during a real shot the kitchen makes these noises itself */
+/* recordings of the real device. Demo only: during a real shot the kitchen makes these noises itself */
 const SNDV={grinder:.5,pour:.11,beans:.65},AU={};
 let auReady=false,curLoop=null;
 function loadSounds(){if(auReady)return;auReady=true;
@@ -570,7 +570,7 @@ const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity
 const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],tamp:['Ground coffee being tamped into the basket',pfBasket+pfBed+pfTamper],
-  hero:['The machine pulling a shot, levers sweeping down as the glass fills',plate
+  hero:['The lever device pulling a shot, levers sweeping down as the glass fills',plate
     +`<g class="hero">
 <clipPath id="hgc"><path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100Z"/></clipPath>
 <g transform="translate(160 189) scale(.5) translate(-160 -189)">
@@ -588,13 +588,17 @@ const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down
 <g class="hal"><path d="M160 62L130 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="130" cy="10" r="6.5" fill="currentColor"/></g>
 <g class="har"><path d="M160 62L190 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="190" cy="10" r="6.5" fill="currentColor"/></g>
 <circle cx="160" cy="62" r="7.5" fill="var(--bg)"/><circle cx="160" cy="62" r="3.4" fill="currentColor" opacity=".55"/></g>`],
-  ready:['The machine loaded, arms up, glass underneath',plate
-    +`<path d="M131 62q0-15 19-15t19 15v76q0 6-6 6h-26q-6 0-6-6Z" fill="currentColor" fill-opacity=".88"/>
-<rect x="139" y="142" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".5"/>
-<path d="M124 154L131 186Q132 189 136 189H164Q168 189 169 186L176 154Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round"/>
-<path d="M150 56L113 21" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="112" cy="20" r="5.5" fill="currentColor"/>
-<path d="M150 56L187 21" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="188" cy="20" r="5.5" fill="currentColor"/>
-<circle cx="150" cy="56" r="6.5" fill="var(--bg)"/><circle cx="150" cy="56" r="3" fill="currentColor" opacity=".6"/>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
+  ready:['The lever device loaded, levers up, glass underneath',plate
+    +`<g transform="translate(160 189) scale(.5) translate(-160 -189)">
+<path d="M126 100L135 183Q136 189 142 189H178Q184 189 185 183L194 100" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M139 113L143 150" stroke="currentColor" stroke-width="8" stroke-linecap="round" opacity=".4"/></g>
+<path d="M146 72q0-20 14-20t14 20v42q0 7-7 7h-14q-7 0-7-7Z" fill="currentColor" fill-opacity=".9"/>
+<rect x="149" y="121" width="22" height="10" rx="3" fill="currentColor" fill-opacity=".55"/>
+<path d="M152 131h16l-4 6h-8Z" fill="currentColor" fill-opacity=".7"/>
+<path d="M154 60q2-7 9-8" stroke="var(--bg)" stroke-width="4" stroke-linecap="round" fill="none" opacity=".45"/>
+<path d="M160 62L130 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="130" cy="10" r="6.5" fill="currentColor"/>
+<path d="M160 62L190 10" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="190" cy="10" r="6.5" fill="currentColor"/>
+<circle cx="160" cy="62" r="7.5" fill="var(--bg)"/><circle cx="160" cy="62" r="3.4" fill="currentColor" opacity=".55"/>`],cupz:['The empty cup sitting on the scale, zeroed',plate+cupS()],glassz:['The shot glass sitting on the scale, zeroed',plate+shotS('',false)],count:['Shot glass on the scale, zeroed',plate+`<g class="land">${shotS()}</g>`]};
 
 /* a hand gripping a lever knob: palm and forearm out along the lever, fingers over the knob */
 const grip=(x,y,a,c,m)=>`<g class="${c}"><g transform="translate(${x} ${y}) rotate(${a}) scale(1 ${m})">
@@ -602,8 +606,8 @@ const grip=(x,y,a,c,m)=>`<g class="${c}"><g transform="translate(${x} ${y}) rota
 <rect x="-15" y="-10.5" width="26" height="21" rx="9.5" fill="currentColor" fill-opacity=".93"/>
 <path d="M-2 -5.5H10M-2 0H10.5M-2 5.5H10" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" opacity=".5"/>
 <rect x="-7" y="4" width="16" height="7.6" rx="3.8" fill="currentColor" fill-opacity=".93" transform="rotate(13 1 7.8)"/></g></g>`;
-ART.count=['The machine poised, hands going on to the levers',
-  ART.ready[1]+grip(112,20,43.4,'honl',1)+grip(188,20,136.6,'honr',-1)];
+ART.count=['The lever device poised, hands going on to the levers',
+  ART.ready[1]+grip(136,20.4,60,'honl',1)+grip(184,20.4,120,'honr',-1)];
 let drawn=null;
 (()=>{const sp=$('splash');if(!sp)return;
   $('spsvg').innerHTML=ART.hero[1];
@@ -649,7 +653,8 @@ function paint(){
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>3&&M.ground?'aim '+(M.ground*RT()).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
-  $('bname').textContent=demo?'CremaTrace Simulator':cfg.name||'Tap to name your coffee';if(fresh)offerUpdate();
+  const bn=demo?'':cfg.name||'Tap to name your coffee';
+  $('bname').textContent=bn;$('bname').hidden=!bn;if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
   $('loopb').hidden=!(demo&&s==='done');
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
