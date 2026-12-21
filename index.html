@@ -203,6 +203,8 @@ dialog .in{padding-block:14px 32px;display:grid;gap:14px}
 dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #d-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin:0;border-block:2px solid #c5cfce;padding-block:10px}
 #d-facts dt{font-size:15px;display:block}#d-facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#d-facts dd{margin:0;font-size:24px;font-weight:700;line-height:1.1}
+#pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
+#pend p{margin:0 0 9px}
 #d-rate{display:flex;gap:8px}#d-rate button{flex:1;padding:4px}#d-rate button[aria-pressed=true],#d-ghost[aria-pressed=true],#d-star[aria-pressed=true],#fav[aria-pressed=true]{background:#12201f;color:#fff}
 .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pics:empty{display:none}#a-pics{margin-top:10px;grid-template-columns:repeat(5,1fr)}
 .pics button{border:0;padding:0;border-radius:8px;text-align:left;font-size:15px;font-weight:500;line-height:1.2}.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:#c5cfce}.pics span{display:block;padding-top:3px}
@@ -214,6 +216,8 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 section+section h2{margin-top:0}
 </style>
 <section id="more"><div class="in">
+<div id="pend" hidden><p id="pend-t"></p>
+<div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div></div>
@@ -230,7 +234,8 @@ section+section h2{margin-top:0}
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
 <div class="row"><button id="d-close">Back to file</button><button id="d-star">Favourite</button></div>
-<div><h2 id="d-name"></h2><p id="d-when"></p></div>
+<div><h2 id="d-name"></h2><p id="d-when"></p>
+<button id="d-ren" style="width:100%;margin-top:6px">Rename this coffee</button></div>
 <svg id="dchart" role="img" aria-label="Weight and flow for this shot"></svg><p id="d-vs"></p>
 <dl id="d-facts"></dl>
 <div><p style="margin-bottom:6px">Taste, out of 5</p><div id="d-rate"></div></div>
@@ -251,7 +256,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.6';
+const VER='9.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -518,8 +523,14 @@ function restart(){M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');
 let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
+/* a shot nobody has graded yet keeps its place on the page until it is graded, kept or binned,
+   because the tasting often happens an hour after the pulling */
+function pend(){const x=shots.find(s=>!s.sample),up=!!x&&!x.rate&&!x.skip;
+  $('pend').hidden=!up;
+  if(up)$('pend-t').textContent=`Not graded yet: ${x.name}, ${when(x)}.`}
+const pendShot=()=>shots.find(s=>!s.sample);
 const cache=()=>{where();if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
 function put(x){if(x.sample)return;cache();list()}
 /* photos live in the browser's database, shrunk to 1600 px, each stamped with when it was taken */
@@ -776,6 +787,7 @@ const when=(x,o={day:'numeric',month:'short'})=>new Date(+x.id).toLocaleDateStri
 const rt=x=>'1:'+(x.out/x.ground).toFixed(1);
 let favOnly=false;
 function list(){
+  pend();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
   const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.grind,x.note].join(' ').toLowerCase().includes(q)));
   const by=new Map();[...hit].sort((a,b)=>b.id-a.id).forEach(x=>by.set(x.name,[...(by.get(x.name)||[]),x]));
@@ -785,6 +797,17 @@ function list(){
     a.map(x=>`<button class="s ${x.id===ghost?'g':''}" data-id="${esc(x.id)}"><div><b>${when(x)}</b><span>grind ${esc(x.grind)}${pics(x.id).length?`, ${pics(x.id).length} photo${pics(x.id).length>1?'s':''}`:''}</span></div><div><b>${rt(x)}</b><span>${(+x.ground).toFixed(1)} to ${(+x.out).toFixed(1)}</span></div><div><b>${(+x.time).toFixed(0)} s</b><span>${+x.pre} s pre</span></div><div><b>${x.rate?+x.rate+' / 5':'–'}</b><span>${x.id===ghost?'on graph':x.fav?'favourite':'taste'}</span></div></button>`).join('')+'</details>'}).join('')||`<p>${q?'No shots match that search.':favOnly?'No favourites yet. Open a shot and tap Favourite.':'No shots yet. Your first one will file itself here.'}</p>`}
 $('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){const n=s.parentNode.dataset.n;s.parentNode.open?openF.delete(n):openF.add(n);return}
   const b=e.target.closest('.s');if(b)show(file().find(x=>x.id===b.dataset.id))});
+$('pend-go').onclick=()=>{const x=pendShot();if(x)show(x)};
+$('pend-keep').onclick=()=>{const x=pendShot();if(x){x.skip=true;put(x)}};
+$('pend-del').onclick=()=>{const x=pendShot();if(x)bin(x)};
+$('d-ren').onclick=()=>{const x=D;if(!x)return;
+  const nm=(prompt('What is this coffee?',x.name)||'').trim();
+  if(!nm||nm===x.name)return;
+  const old=x.name,others=shots.filter(s=>s!==x&&s.name===old);
+  x.name=nm;
+  if(others.length&&confirm(`Rename the other ${others.length} shot${others.length>1?'s':''} filed under ${old} as well?`))
+    others.forEach(s=>s.name=nm);
+  openF.delete(old);openF.add(nm);put(x);detail()};
 $('q').oninput=$('sort').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
