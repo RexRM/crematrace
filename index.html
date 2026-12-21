@@ -17,7 +17,8 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
-<b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i></div>
+<b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i>
+<div id="spb"><button id="sp-con">Connect scale</button><button id="sp-play">Enter Simulation</button></div></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -45,7 +46,16 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #splash b{font-size:clamp(26px,8vw,38px);letter-spacing:.4px;margin-top:14px}
 #splash i{font-style:normal;opacity:.6;font-size:clamp(13px,3.6vw,16px)}
 #splash.go{opacity:0;pointer-events:none}
-#splash svg .hal,#splash svg .har,#splash svg .hfil,#splash svg .hstr,#splash svg .hero{animation-duration:6s!important;animation-iteration-count:1!important}
+#splash svg .hal,#splash svg .har,#splash svg .hfil,#splash svg .hstr{
+ animation-duration:6s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
+#splash svg .hero{animation:spfade .7s ease both}
+@keyframes spfade{from{opacity:0}to{opacity:1}}
+#spb{display:flex;gap:10px;margin-top:24px;width:min(92vw,400px);opacity:0;
+ transform:translateY(10px);transition:opacity .55s ease,transform .55s ease;pointer-events:none}
+#spb.on{opacity:1;transform:none;pointer-events:auto}
+#spb button{flex:1;color:#e6efed;font-size:15px;padding:8px 10px;white-space:nowrap}
+#spb #sp-con{background:#fff;color:#12201f;border-color:#fff}
+@media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
 #sg{height:clamp(130px,37vw,206px);width:auto;flex:none;margin-right:10px;overflow:visible}
 @media (max-height:670px){#sg{height:clamp(100px,30vw,150px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
@@ -236,7 +246,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='8.6';
+const VER='8.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -597,9 +607,16 @@ ART.count=['The machine poised, hands going on to the levers',
 let drawn=null;
 (()=>{const sp=$('splash');if(!sp)return;
   $('spsvg').innerHTML=ART.hero[1];
-  const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');
+  let shown=false;
+  const show=()=>{shown=true;$('spb').classList.add('on')};
+  const bye=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');
     setTimeout(()=>sp.remove(),620)};
-  sp.addEventListener('pointerdown',go);setTimeout(go,4400)})();
+  sp.addEventListener('pointerdown',e=>{if(e.target.closest('#spb'))return;
+    shown?bye():show()});
+  /* both must run inside the tap: the picker and the sound unlock need the gesture */
+  $('sp-con').onclick=()=>{bye();$('con').click()};
+  $('sp-play').onclick=()=>{bye();$('play').click()};
+  setTimeout(show,4200)})();
 /* which picture belongs to a step depends on what is actually on the scale */
 /* one step, two pictures: the heading follows whichever is on screen */
 const glassTitle=()=>{const[a,b]=T.glass[0].split('\n');
