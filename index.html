@@ -205,6 +205,13 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #d-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin:0;border-block:2px solid #c5cfce;padding-block:10px}
 #d-facts dt{font-size:15px;display:block}#d-facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#d-facts dd{margin:0;font-size:24px;font-weight:700;line-height:1.1}
 #d-name{cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+#panel{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
+#panel[open]{padding-bottom:14px}
+#panel>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
+#panel>summary::-webkit-details-marker{display:none}
+#panel>summary::after{content:" +";float:right}
+#panel[open]>summary::after{content:" \2212"}
+#panel>p{margin:0 0 12px;opacity:.75}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
 #pend p{margin:0 0 9px}
 #d-rate{display:flex;gap:8px}#d-rate button{flex:1;padding:4px}#d-rate button[aria-pressed=true],#d-ghost[aria-pressed=true],#d-star[aria-pressed=true],#fav[aria-pressed=true]{background:#12201f;color:#fff}
@@ -221,8 +228,12 @@ section+section h2{margin-top:0}
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label>End when still for, s. 0 = when I lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row" style="margin-bottom:32px"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
+<details id="panel"><summary>Control panel</summary>
+<p>How the app behaves. Set once and forget.</p>
+<div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
+<div class="row"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
+</details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
@@ -257,7 +268,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.8';
+const VER='9.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
