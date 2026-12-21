@@ -212,6 +212,7 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #panel>summary::after{content:" +";float:right}
 #panel[open]>summary::after{content:" \2212"}
 #panel>p{margin:0 0 12px;opacity:.75}
+#panel .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
 #pend p{margin:0 0 9px}
@@ -234,16 +235,17 @@ section+section h2{margin-top:0}
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
+<p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
+<div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
+<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
+<button id="logb" style="width:100%">Send the scale report</button>
+<p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
+<p id="panmsg" role="status" style="margin:.5em 0 0"></p>
 </details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
-<h2 style="margin-top:32px">Scale check</h2><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
-<div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
-<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
-<button id="logb" style="width:100%">Send the scale report</button>
-<p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="cred"></p>
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
@@ -269,7 +271,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='10.5';
+const VER='10.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -960,6 +962,8 @@ $('pv-x').onclick=()=>$('pv').close();$('pv-n').onclick=()=>{const a=pics(V.shot
 $('pv-d').onclick=async()=>{const b=$('pv-d');if(b.textContent==='Delete photo'){b.textContent='Tap again';return}try{await tx('readwrite',o=>o.delete(V.id));PX.set(V.shot,pics(V.shot).filter(p=>p!==V));$('pv').close();redraw()}catch{b.textContent='Could not delete'}};
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 const say=t=>$('csvmsg').textContent=t;
+/* the sound test and the scale report live in the control panel, so they answer there */
+const psay=t=>$('panmsg').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Date','Time','Coffee','Roasted','Grind','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
@@ -994,13 +998,13 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
   else if(v==='out')setDemo(false)
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
-$('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return say('No sound files loaded.');
+$('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return psay('No sound files loaded.');
   a.loop=false;a.volume=SNDV.grinder;const p=a.play();
-  if(p&&p.catch)p.catch(e=>say('The phone refused to play it: '+e.name));
-  say(cfg.snd?'Playing the grinder\u2026':'Sound is off \u2014 turn it on above.');
+  if(p&&p.catch)p.catch(e=>psay('The phone refused to play it: '+e.name));
+  psay(cfg.snd?'Playing the grinder\u2026':'Sound is off \u2014 turn it on above.');
   const st=k=>{const x=AU[k];return k+' '+(!x?'missing':x.error?'error '+x.error.code
     :['not loaded','metadata','part loaded','nearly loaded','loaded'][x.readyState])};
-  setTimeout(()=>say((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
+  setTimeout(()=>psay((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
     :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour')+', '+st('beans')),1700)};
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
