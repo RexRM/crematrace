@@ -228,14 +228,14 @@ section+section h2{margin-top:0}
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it"></label><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
 </details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
-<div id="file"><input id="q" type="search" placeholder="Search coffee, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
+<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, grind or notes" aria-label="Search shots"><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
 <h2 style="margin-top:32px">Scale check</h2><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
@@ -268,7 +268,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='10.0';
+const VER='10.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -526,7 +526,7 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roast:cfg.date,ratio:RT(),grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
@@ -535,7 +535,7 @@ function restart(){M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');
 let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
 /* a shot nobody has graded yet keeps its place on the page until it is graded, kept or binned,
    because the tasting often happens an hour after the pulling */
@@ -802,7 +802,7 @@ let favOnly=false;
 function list(){
   pend();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
-  const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.grind,x.note].join(' ').toLowerCase().includes(q)));
+  const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.roaster,x.grind,x.note].join(' ').toLowerCase().includes(q)));
   const by=new Map();[...hit].sort((a,b)=>b.id-a.id).forEach(x=>by.set(x.name,[...(by.get(x.name)||[]),x]));
   $('log').innerHTML=[...by].map(([n,a])=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
     if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:r.out/r.ground-p.out/p.ground);
@@ -881,7 +881,7 @@ function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
-  $('d-facts').innerHTML=[['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('d-facts').innerHTML=[...(x.roaster?[['Roaster',x.roaster]]:[]),['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="dr${n}" data-r="${n}" aria-pressed="${x.rate===n}">${n}</button>`).join('');
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
   $('d-ghost').setAttribute('aria-pressed',x.id===ghost);$('d-ghost').textContent=x.id===ghost?'On the graph next time':'Draw behind next shot';$('d-use').textContent='Use this recipe';}
@@ -973,8 +973,8 @@ $('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
-const FL=[['name','s-name'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
-const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]);$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
+const FL=[['name','s-name'],['roaster','s-roaster'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
+const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide)};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
