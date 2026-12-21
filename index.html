@@ -94,6 +94,11 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #art .puck{animation:puckOn 3.6s cubic-bezier(.4,0,.3,1) both}#art #pile .bn{transition:opacity .3s ease}
 #art .hb{animation:drain .6s ease-in both}
 #art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 36}
+/* the grind step settles first: the grinder stands still and the chute is empty */
+@keyframes grShow{from{opacity:0}to{opacity:1}}
+#art .gq{animation:grShow .9s step-end both}
+#art .gw .buzz,#art .gw .fall,#art .gw .rise{animation-delay:.9s}
+#art .gw .fade{animation-delay:4.9s}
 #art .fade{animation:gone .5s linear 4s both}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 4.2s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
 @keyframes gone{to{opacity:0}}@keyframes pour{0%{transform:translateY(-14px);opacity:0}15%{opacity:1}88%{opacity:1}100%{transform:translateY(108px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
 #upd{width:100%;margin:0 0 10px;background:#ffc93c;color:#1c1503;border:0;font-weight:700}
@@ -246,7 +251,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='9.3';
+const VER='9.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -567,7 +572,7 @@ const dash='stroke-dasharray="3 11"',down='<path d="M160 22V66M143 50L160 68L177
 const HOP=[];{let i=0;for(const[y,n]of[[18,7],[30,6],[41,5],[51,4]]){const hw=54-(y-10)*.48,st=(hw*2-13)/(n-1);
   for(let k=0;k<n;k++)HOP.push([+(160-hw+6.5+k*st).toFixed(1),y,(i*57)%170-85,i++])}}
 const hopper='<path d="M106 10H214L190 60H130Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'+HOP.map(([x,y,r,i])=>`<g class="hb" style="animation-delay:${(i*.145).toFixed(2)}s">${bean(x,y,r,.55)}</g>`).join('');
-const grinder=`<rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g><g transform="translate(80 119) scale(.5)"><g class="rise">${grounds}</g>${cupS()}</g>`;
+const grinder=`<g class="gw"><rect x="102" y="214" width="124" height="11" rx="5" fill="#0a1514"/><rect x="190" y="70" width="28" height="146" fill="#0a1514"/><g class="buzz">${hopper}<rect x="122" y="60" width="98" height="76" rx="10" fill="#e6efed"/><circle cx="160" cy="97" r="19" fill="#0a1514"/><path d="M160 97L171 85" stroke="#ffd84a" stroke-width="5" stroke-linecap="round"/><path d="M147 136H173L168 152H152Z" fill="#0a1514"/></g><g class="gq"><g class="fade"><g class="fall">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${155+(i*37)%11}" cy="${153+i*2.6}" r="2.2" fill="#c98a5c"/>`).join('')}</g></g></g><g transform="translate(80 119) scale(.5)"><g class="gq"><g class="rise">${grounds}</g></g>${cupS()}</g></g>`;
 const drops=[[150,66,15,0],[164,60,-50,.3],[157,70,70,.6]].map(([x,y,r,d])=>`<g class="pr" style="animation-delay:${d}s">${bean(x,y,r)}</g>`).join('');
 const ART={cup:['An empty cup going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${cupS(dash)}</g></g>`],beans:['Coffee beans in the cup on the scale',plate+pile+drops+cupS()],grind:['Grinder running',grinder],grounds:['Ground coffee in the cup on the scale',plate+`<g class="land">${grounds}${cupS()}</g>`],glass:['A shot glass going onto the scale',plate+`<g class="bob">${down}<g transform="translate(0 -12)">${shotS('',false)}</g></g>`],tamp:['Ground coffee being tamped into the basket',pfBasket+pfBed+pfTamper],
   hero:['The lever device pulling a shot, levers sweeping down as the glass fills',plate
