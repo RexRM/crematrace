@@ -13,6 +13,22 @@ ordinary phone camera opens a readable page rather than showing gibberish.
 Reading needs no library: Android Chrome has `BarcodeDetector` built in,
 and it works offline.
 
+The same URL serves every channel: printed on a peelable label, linked in
+a roaster's newsletter, on a web page, in a message. Written once, parsed
+once. On Android a link inside the app's scope opens the installed app
+directly, so a tap in an email leaves the recipe waiting.
+
+No server and no data collection: everything travels in the link and is
+parsed on the phone. Worth saying plainly to a roaster.
+
+The payload can carry a flow profile as well as a recipe — a handful of
+time-and-flow pairs. That needs no new display: it replaces the user's own
+previous shot as the source of the ghost line, which is a better target
+than a shot that may have been a poor one.
+
+An arriving recipe should be offered, not applied. A newsletter link gets
+tapped casually and must not overwrite a grind setting silently.
+
 OCR of a roaster's own printed bag stays a separate, harder problem.
 
 ## Roast presets
