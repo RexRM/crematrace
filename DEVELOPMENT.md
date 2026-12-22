@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.5
+## State of play, 22 December 2026: version 17.6
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,18 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.6 — the sixth grade keeps its secret**
+The sixth button carried a small picture of the chalice, so anyone could see the
+goddess before ever earning her. It is now an ordinary **6**, the same size as
+the rest of the row, with a subtle gold halo: a one-pixel ring at 38% and a 9 px
+glow at 22%, both brightening when it is the chosen grade. Nothing on the button
+says what happens when you press it.
+- The record is where the pictures live now, and both stamps are unchanged: the
+  chalice on a six, "Blessed by the goddess", and the horned goat head on a one,
+  "Rejected by the goats". Checked both still render on a graded shot.
+- The grade row is six equal buttons again; the sixth used to be 1.15 times the
+  width to fit the picture.
 
 **17.5 — the goat spits the bean out**
 The bean is no longer simply revealed where the cup stood. It leaves the goat's
