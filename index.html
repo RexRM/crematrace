@@ -18,7 +18,7 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 </style></head><body>
 <div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
 <b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i>
-<div id="spb"><button id="sp-con">Activate CremaTrace</button><button id="sp-play">Enter Simulation</button></div></div>
+<div id="spb"><button id="sp-con">Activate CremaTrace</button><button id="sp-play">Enter Simulation</button></div><small id="sp-cred"></small></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -45,6 +45,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #splash svg{width:min(78vw,330px);height:auto}
 #splash b{font-size:clamp(26px,8vw,38px);letter-spacing:.4px;margin-top:14px}
 #splash i{font-style:normal;opacity:.6;font-size:clamp(13px,3.6vw,16px)}
+#sp-cred{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.7}
 #splash.go{opacity:0;pointer-events:none}
 #splash svg .hal,#splash svg .har,#splash svg .hfil,#splash svg .hstr{
  animation-duration:6s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
@@ -282,7 +283,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='12.3';
+const VER='12.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -377,7 +378,7 @@ async function attach(){const g=await SC.dev.gatt.connect();
     status('Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},6000);
   /* the Dot sleeps on its own; a battery query now and then keeps it awake through a long shot */
   if(D.poll){clearInterval(SC.ka);SC.ka=setInterval(()=>{if(SC.on)send(D.poll()).catch(()=>{})},20000)}}
-$('cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9 2026 Rex R Marks';
+$('cred').textContent=$('sp-cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9 2026 Rex R Marks';
 /* the app refreshes itself quietly on opening, so say plainly when that has happened */
 {const was=load('shot-ver',null);if(was!==VER)save('shot-ver',VER);
  $('vmsg').textContent=was&&was!==VER?`You are on ${VER}, updated from ${was}.`:`You are on ${VER}.`;}
