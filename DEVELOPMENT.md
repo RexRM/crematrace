@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.9
+## State of play, 22 December 2026: version 17.0
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,31 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.0 — a seamless pour, and a quiet replay**
+- **No beeps on a replay.** Watching a shot back is not pulling one, so the
+  three cues are gone from `replay()`: the pre-infusion double, the ease-off
+  triple, and the single at the end. The phase label still changes at exactly
+  the same moments, and the pour still plays underneath. Checked by reading the
+  function: no `beep` call remains anywhere in it.
+- **The pour loops inside its own body.** An `<audio loop>` wraps to 0, back
+  through the clip's fade-out and fade-in, so it dipped to near silence every
+  38 s. The clip is now decoded once into an `AudioBuffer` and played through
+  an `AudioBufferSourceNode` with `loopStart` and `loopEnd`, which loops sample
+  for sample with no gap. The `<audio>` element remains as the fallback if the
+  decode fails, and the flow-following volume is mirrored into a `GainNode`.
+  - **Loop points were chosen by measuring, and the first pair were wrong.**
+    1.2 s and 36.8 s looked sensible, but a per-second profile shows the clip is
+    strong to about 14 s, tapers, and fades from 28 s - so 36.8 s sat at an RMS
+    of 0.0015 against a body of 0.0136, deep in the fade. Searching for the
+    best-matched pair inside the strong region gives **1.7 s to 12.3 s**: 0.0177
+    either side of the join, 0.1% apart, and a splice step of 174 against the
+    clip's own median step of 126. Nothing to hear.
+  - A 10.6 s loop of pouring water has no audible period.
+  - `fetch` is blocked under `file://`, so the first test could not exercise this
+    at all and quietly fell back to the element. Verified over a local HTTP
+    server instead: the audio element stays paused through the shot while the
+    pour plays, which is only possible via the buffer source.
 
 **16.9 — chewed and spat out**
 The bean is no longer merely diseased: it has been in the goat's mouth. One
