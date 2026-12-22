@@ -1,6 +1,14 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.9
+## State of play, 22 December 2026: version 14.0
+
+**14.0 — the beeps get out of the way**
+- They were being doubled and floored at 0.34 s, which is a long time to listen
+  to a cue you have already understood. The floor is gone and a second
+  constant, `BEEPD` (0.55), scales what the caller asks for: the ordinary beep
+  is now 66 ms rather than 340. The attack shortens with the beep, since a
+  fixed 50 ms rise on a 45 ms note is all rise and no note, and the gap in a
+  run of beeps closed from 100 ms to 70.
 
 **13.9 — beeps, and the goddess**
 - **Every beep is an octave up.** They sat where a phone speaker is weakest. One

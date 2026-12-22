@@ -345,7 +345,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='13.9';
+const VER='14.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -556,10 +556,12 @@ let ac;
 /* rounded and held rather than struck: a soft start, a steady middle, a gentle finish */
 /* every beep was pitched where a small speaker is weakest. One number moves them all
    and the intervals between them stay as they were: 2 is an octave up, 4 is two */
-const BEEPX=2;
-const beep=(f0,d=.12,n=1)=>{if(!ac||!cfg.snd)return;const f=f0*BEEPX;d=Math.max(.34,d*2);
-  for(let i=0;i<n;i++){const t=ac.currentTime+.01+i*(d+.1),g=ac.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.setValueAtTime(.2,t+d*.55);g.gain.linearRampToValueAtTime(0,t+d);g.connect(ac.destination);
+const BEEPX=2,BEEPD=.55;
+const beep=(f0,d=.12,n=1)=>{if(!ac||!cfg.snd)return;const f=f0*BEEPX;d=Math.max(.045,d*BEEPD);
+  /* the rise has to shorten with the beep or a short one is all rise and no note */
+  const up=Math.min(.012,d*.28);
+  for(let i=0;i<n;i++){const t=ac.currentTime+.01+i*(d+.07),g=ac.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+up);g.gain.setValueAtTime(.2,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);g.connect(ac.destination);
     for(const[k,v]of[[1,1],[2,.12]]){const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*k;h.gain.value=v;o.connect(h).connect(g);o.start(t);o.stop(t+d+.02)}}};
 
 /* Guide tone. */
