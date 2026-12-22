@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.4
+## State of play, 22 December 2026: version 16.5
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,29 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.5 — a camera inside the page**
+The fault was at the start of the chain, not the end. Android's file picker
+launches the camera app in capture-for-result mode and backgrounds Chrome; on a
+phone short of memory the page is discarded while the shot is framed, so the
+picture comes back to a page that no longer exists. It is not saved to the
+gallery either, because capture-for-result never writes there. `onchange` never
+fires, which is why nothing in 16.1 to 16.3 could have helped: all three were
+downstream of a picker that returns nothing.
+- **Take a photo** now opens a `#cam` dialog with a live `getUserMedia` preview,
+  rear camera preferred, and one shutter button. The frame is drawn to a canvas
+  at the same 1600 px limit and saved through the ordinary `addPics` path. The
+  page is never left, so nothing can be lost.
+- The gallery button stays, renamed **Add a photo from the gallery**, since
+  picking an existing picture was never broken.
+- Permission, no camera, and a failed start each get their own message, naming
+  the padlock in the address bar for the permission case.
+- The stream is stopped on Close, on taking a picture, and on `onclose`.
+  Verified: tracks `live` while open, `srcObject` null and no tracks after both
+  exits — a camera left running would be a battery and privacy fault of its own.
+- Checked end to end with a fake capture device: preview 1920x1920, shutter,
+  dialog closes, "Photo added", stored as image/jpeg against the right shot id,
+  thumbnail appears, both buttons then hide.
 
 **16.4 — stop guessing: ask the phone**
 16.1, 16.2 and 16.3 were three fixes shipped without evidence, aimed at

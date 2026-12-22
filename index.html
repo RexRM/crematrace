@@ -152,7 +152,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
-<div id="after" hidden><div id="a-q" style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><div id="a-won" class="won" hidden></div><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
+<div id="after" hidden><div id="a-q" style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><div id="a-won" class="won" hidden></div><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-cam">Take a photo</button><button id="a-add">From the gallery</button><button id="a-bin">Don't keep it</button></div></div>
 <button id="again" hidden>Save and start next shot</button>
 <button id="upd" hidden></button>
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
@@ -364,7 +364,7 @@ section+section h2{margin-top:0}
 <details id="dpan"><summary>Analysis</summary>
 <p id="d-an"></p><p id="d-vs"></p>
 <div class="row"><button id="d-replay">Watch it again</button><button id="d-ghost">Draw behind next shot</button></div>
-<div><div id="d-pics" class="pics"></div><button id="d-add" style="width:100%;margin-top:8px">Add photos</button><p id="d-pmsg" role="status"></p></div>
+<div><div id="d-pics" class="pics"></div><button id="d-cam" style="width:100%;margin-top:8px">Take a photo</button><button id="d-add" style="width:100%;margin-top:8px">Add a photo from the gallery</button><p id="d-pmsg" role="status"></p></div>
 <div class="row"><button id="d-share">Share this shot</button><button id="d-print">Print</button></div>
 </details>
 <button id="d-del">Delete this shot</button>
@@ -397,11 +397,12 @@ section+section h2{margin-top:0}
 <p id="dq-p">Paused. Nothing is saved here.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
+<dialog id="cam" aria-label="Camera"><video id="cam-v" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover"></video><p id="cam-msg" role="status" style="margin:.5em 0"></p><div class="row"><button id="cam-x">Close</button><button id="cam-go" style="flex:2">Take the picture</button></div></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.4';
+const VER='16.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -887,7 +888,7 @@ function headThumb(x){const a=x?pics(x.id):[],b=$('d-thumb');
   b.hidden=!a.length;b.innerHTML=a.length?`<img src="${url(a.at(-1))}" alt="">`:'';
   /* with a picture on the shot there is nothing to ask for: it shows itself, and the
      viewer it opens is where removing lives anyway */
-  $('d-add').hidden=!!a.length;$('d-add').textContent='Add a photo'}
+  $('d-add').hidden=!!a.length;$('d-cam').hidden=!!a.length}
 $('d-thumb').onclick=()=>{const a=D?pics(D.id):[];if(a.length)view(a.at(-1))};
 const thumbs=(el,x)=>{const a=x?pics(x.id):[];
   el.innerHTML=a.length
@@ -1473,6 +1474,31 @@ $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
 $('undob').onclick=()=>{clearTimeout(ut);save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
 $('a-add').onclick=()=>{pinFor=M.rec;if(M.rec)save('shot-pin',M.rec.id);$('pin').click()};/* one button, offering whichever of the two there is room for */
 $('d-add').onclick=()=>{pinFor=D;if(D)save('shot-pin',D.id);$('pin').click()};
+let camS=null,camFor=null;
+function camStop(){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}$('cam-v').srcObject=null}
+async function camOpen(x){if(!x)return;camFor=x;$('cam-msg').textContent='Starting the camera...';
+  $('cam-go').disabled=true;if(!$('cam').open)$('cam').showModal();
+  if(!navigator.mediaDevices?.getUserMedia){$('cam-msg').textContent='This browser will not give the page a camera. Use the gallery button instead.';return}
+  try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1920}},audio:false});
+    $('cam-v').srcObject=camS;await $('cam-v').play().catch(()=>{});
+    $('cam-msg').textContent='';$('cam-go').disabled=false}
+  catch(e){const n=e&&e.name;
+    $('cam-msg').textContent=n==='NotAllowedError'?'Chrome has not been given the camera. Tap the padlock by the address bar, turn Camera on, then try again.'
+      :n==='NotFoundError'?'No camera was found on this device.'
+      :'The camera would not start ('+(n||'unknown')+'). Use the gallery button instead.'}}
+$('cam-go').onclick=async()=>{const v=$('cam-v');if(!camS||!v.videoWidth)return;
+  $('cam-go').disabled=true;$('cam-msg').textContent='Saving...';
+  const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+  if(!blob){$('cam-msg').textContent='The picture could not be made.';$('cam-go').disabled=false;return}
+  const f=new File([blob],'crematrace-'+Date.now()+'.jpg',{type:'image/jpeg'});
+  camStop();$('cam').close();await addPics([f],camFor)};
+$('cam-x').onclick=()=>$('cam').close();
+$('cam').onclose=()=>{camStop();$('cam-msg').textContent=''};
+$('d-cam').onclick=()=>{wake();camOpen(D)};
+$('a-cam').onclick=()=>{wake();camOpen(M.rec)};
 let picT=0,picTest=false;
 const pout=t=>{clearTimeout(picT);picT=0;picTest=false;const o=$('picout');o.hidden=false;o.textContent=t;note('picker: '+t.replace(/\n/g,' | '))};
 async function picSay(e,tag){clearTimeout(picT);picT=0;picTest=false;
