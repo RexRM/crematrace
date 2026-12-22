@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.8
+## State of play, 22 December 2026: version 14.9
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,14 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**14.9 — Cremaria, and two more verdicts**
+- The goddess is renamed from Crema to Cremaria, which does not collide with
+  the foam. "Lever Lovers, Trace that Crema" is untouched — that one is the
+  crema on the shot, not her. Renamed in the chalice verdicts, the stamp
+  beside a shot's notes ("Blessed by Cremaria"), and the picture's label.
+- Two new lines, Rex's: "Dale Harris, watch and learn." for a six, and "Get
+  some pods. Urgent." for a one. Eleven of each now.
 
 **14.6 to 14.8 — two dates, no arithmetic**
 "Roasted 11 days before" read as a statement about the pull; "Beans 11 days
