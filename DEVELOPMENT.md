@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.6
+## State of play, 22 December 2026: version 17.7
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,17 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.7 — a halo you can actually see**
+17.6's halo was invisible on the phone, confirmed on 17.6 rather than a stale
+cache. A 1 px ring at 38% and a 9 px glow at 22% read on a desktop screenshot
+and vanish in the hand.
+- Now a 2 px ring at 50% and a 14 px glow at 55%, going to 90% and 75% when six
+  is the chosen grade, with the border and the numeral itself in gold. Still only
+  a warmth around an ordinary button, but one that survives daylight.
+- A lesson for anything subtle: a screenshot at device-scale 3 flatters a faint
+  effect. If it is meant to be noticed on a phone, it has to be stronger than it
+  looks right on a monitor.
 
 **17.6 — the sixth grade keeps its secret**
 The sixth button carried a small picture of the chalice, so anyone could see the
