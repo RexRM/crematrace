@@ -279,7 +279,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.7';
+const VER='11.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -495,35 +495,53 @@ const beep=(f,d=.12,n=1)=>{
    The flow figure is bumpy — it twitches with every movement of the hand — so
    pitch follows a slow average rather than the figure itself. It reports a trend
    you have a second or two to act on, and a warbling tone would report nothing. */
-const TONE={band:.18,span:1.1,lo:300,hi:1400,vol:.11,tau:1.6};
-var TN={osc:null,g:null,sl:0,seen:false,blip:0,t:0,hz:0,quiet:true};
-function toneOff(){const o=TN.osc;if(!o)return;TN.osc=null;
-  try{TN.g.gain.cancelScheduledValues(ac.currentTime);
-    TN.g.gain.setTargetAtTime(0,ac.currentTime,.03)}catch{}
-  setTimeout(()=>{try{o.stop()}catch{}},250);TN.g=null;TN.quiet=true}
-function toneOn(){if(TN.osc||!ac)return;
-  try{const o=ac.createOscillator(),g=ac.createGain();
-    o.type='triangle';o.frequency.value=660;g.gain.value=0;
-    o.connect(g).connect(ac.destination);o.start();
-    TN.osc=o;TN.g=g;TN.sl=0;TN.seen=false;TN.blip=0}catch{}}
+/* Two tones, not one. A fixed reference sits at the flow you asked for and a second
+   tone moves with the flow you are getting: in unison you are right, below it you are
+   pushing too gently, above it too hard. Nobody can name a pitch, but almost anyone
+   hears two notes pull apart, which is why instruments are tuned by ear and not by
+   meter. The same idea flew aircraft for thirty years as the A/N radio range.
+   The interval is counted in semitones and deliberately coarse. Fine pitch is exactly
+   what tone deafness takes away — the deficit is for differences of a quarter of a
+   semitone — so the useful part of this scale is far wider than that, and the pulse
+   that carries the approaching target is rhythm, which amusia mostly spares. */
+const TONE={band:.18,semi:8,max:10,ref:440,vol:.085,tau:1.6};
+var TN={a:null,b:null,gate:null,sl:0,seen:false,t:0,last:-9,semi:0,iv:0,quiet:true};
+function toneOff(){const a=TN.a,b=TN.b;if(!a)return;TN.a=TN.b=null;
+  try{TN.gate.gain.cancelScheduledValues(ac.currentTime);
+    TN.gate.gain.setTargetAtTime(0,ac.currentTime,.04)}catch{}
+  setTimeout(()=>{try{a.stop();b.stop()}catch{}},300);TN.gate=null;TN.quiet=true}
+function toneOn(){if(TN.a||!ac)return;
+  try{const gate=ac.createGain();gate.gain.value=0;gate.connect(ac.destination);
+    const a=ac.createOscillator(),b=ac.createOscillator(),
+          ga=ac.createGain(),gb=ac.createGain();
+    a.type=b.type='sine';a.frequency.value=b.frequency.value=TONE.ref;
+    ga.gain.value=.5;gb.gain.value=.5;
+    a.connect(ga).connect(gate);b.connect(gb).connect(gate);a.start();b.start();
+    TN.a=a;TN.b=b;TN.gate=gate;TN.sl=0;TN.seen=false;TN.last=-9}catch{}}
 function tone(f,w,target,t){
   if(!cfg.tone||!ac){toneOff();return}
-  if(!TN.osc)toneOn(); if(!TN.osc)return;
+  if(!TN.a)toneOn(); if(!TN.a)return;
+  /* the flow figure twitches with every movement of the hand, so the moving tone
+     follows a slow average: one bump barely shifts it, a real drift is tracked */
   const dt=Math.max(0,Math.min(1,t-TN.t));TN.t=t;
   const k=TN.seen?1-Math.exp(-dt/TONE.tau):1;TN.seen=true;TN.sl+=(f-TN.sl)*k;
   const gf=+cfg.gflow||1,d=TN.sl-gf,at=ac.currentTime;
-  /* nothing to say through the drips, and nothing to say while the flow is right */
-  const quiet=f<.3||Math.abs(d)<=TONE.band;TN.quiet=quiet;
-  try{TN.g.gain.setTargetAtTime(quiet?0:TONE.vol,at,.06);
-    if(!quiet){const hz=Math.max(TONE.lo,Math.min(TONE.hi,660*Math.pow(2,d/TONE.span)));
-      TN.hz=hz;TN.osc.frequency.setTargetAtTime(hz,at,.08)}}catch{}
-  /* the hardest moment on a lever is knowing when to stop without looking down */
-  if(target>0&&w>=target*.7){const p=Math.min(1,(w-target*.7)/(target*.3));
-    if(t-TN.blip>.62-.5*p){TN.blip=t;
-      try{const o=ac.createOscillator(),g=ac.createGain();
-        o.frequency.value=1180;g.gain.setValueAtTime(.18,at);
-        g.gain.exponentialRampToValueAtTime(.001,at+.05);
-        o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.06)}catch{}}}}
+  /* close enough is right: inside the band the second tone locks to unison, so the
+     reward for being correct is one clean note rather than a sound you must judge */
+  const semi=Math.abs(d)<=TONE.band?0
+    :Math.max(-TONE.max,Math.min(TONE.max,(d-Math.sign(d)*TONE.band)*TONE.semi));
+  TN.semi=semi;
+  try{TN.b.frequency.setTargetAtTime(TONE.ref*Math.pow(2,semi/12),at,.09)}catch{}
+  const quiet=f<.3;TN.quiet=quiet;
+  if(quiet){try{TN.gate.gain.setTargetAtTime(0,at,.05)}catch{}return}
+  /* the pulse carries the other question — how near the target weight is — so the
+     moment to stop arrives in the ear and nobody has to look down for it */
+  const p=target>0?Math.min(1,Math.max(0,(w-target*.7)/(target*.3))):0,
+        iv=1.3-1.05*p;TN.iv=iv;
+  if(t-TN.last>=iv){TN.last=t;
+    try{const g=TN.gate.gain;g.cancelScheduledValues(at);
+      g.setTargetAtTime(TONE.vol,at,.01);
+      g.setTargetAtTime(0,at+Math.min(.26,iv*.62),.035)}catch{}}}
 let tick0=0;
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
@@ -1129,7 +1147,7 @@ $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s===
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 $('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
-  psay(cfg.tone?'Guide tone on. During a shot you will hear nothing while the flow is near your guide, a tone when it drifts, and a quickening blip as the target nears.':'Guide tone off.')};
+  psay(cfg.tone?'Guide tone on. Two notes during the shot: in tune means the flow is right, flat means too gentle, sharp means too hard. The pulse quickens as the target nears.':'Guide tone off.')};
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
