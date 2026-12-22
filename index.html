@@ -345,7 +345,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='14.0';
+const VER='14.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -556,12 +556,18 @@ let ac;
 /* rounded and held rather than struck: a soft start, a steady middle, a gentle finish */
 /* every beep was pitched where a small speaker is weakest. One number moves them all
    and the intervals between them stay as they were: 2 is an octave up, 4 is two */
-const BEEPX=2,BEEPD=.55;
+const BEEPX=2,BEEPD=.55,BEEPV=.1;
 const beep=(f0,d=.12,n=1)=>{if(!ac||!cfg.snd)return;const f=f0*BEEPX;d=Math.max(.045,d*BEEPD);
   /* the rise has to shorten with the beep or a short one is all rise and no note */
   const up=Math.min(.012,d*.28);
+  /* a short pip on its own sounds like a fault; a little room behind it sounds like a signal */
+  const dl=ac.createDelay(.5),fb=ac.createGain(),wet=ac.createGain();
+  dl.delayTime.value=.07;fb.gain.value=.26;wet.gain.value=.3;
+  dl.connect(fb).connect(dl);dl.connect(wet).connect(ac.destination);
+  setTimeout(()=>{try{dl.disconnect();fb.disconnect();wet.disconnect()}catch{}},(n*(d+.07)+1.6)*1000);
   for(let i=0;i<n;i++){const t=ac.currentTime+.01+i*(d+.07),g=ac.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+up);g.gain.setValueAtTime(.2,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);g.connect(ac.destination);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(BEEPV,t+up);g.gain.setValueAtTime(BEEPV,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
+    g.connect(ac.destination);g.connect(dl);
     for(const[k,v]of[[1,1],[2,.12]]){const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*k;h.gain.value=v;o.connect(h).connect(g);o.start(t);o.stop(t+d+.02)}}};
 
 /* Guide tone. */

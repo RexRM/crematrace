@@ -1,6 +1,16 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.0
+## State of play, 22 December 2026: version 14.1
+
+**14.1 — quieter, with a little room behind**
+- Peak gain halved, 0.2 to 0.1, as `BEEPV`.
+- A short feedback delay on the beep bus: 70 ms, 26% feedback, 30% wet. A pip
+  that short sounds like a fault on its own; a little tail makes it read as a
+  signal. The nodes are disconnected once the run has decayed.
+- Still unknown: what frequency a Bookoo's own pips are. Searched twice —
+  Acaia's and Bookoo's manuals cover the buzzer's on/off and its four volume
+  levels and nothing about pitch, no teardown or measurement turned up, and
+  nothing from Hoffmann. It wants measuring: record one and run an FFT.
 
 **14.0 — the beeps get out of the way**
 - They were being doubled and floored at 0.34 s, which is a long time to listen
