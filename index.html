@@ -205,6 +205,8 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #d-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin:0;border-block:2px solid #c5cfce;padding-block:10px}
 #d-facts dt{font-size:15px;display:block}#d-facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#d-facts dd{margin:0;font-size:24px;font-weight:700;line-height:1.1}
 #d-name{cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+#d-facts .ed{cursor:pointer}
+#d-facts .ed dd{text-decoration:underline dotted;text-underline-offset:4px}
 #panel{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
 #panel[open]{padding-bottom:14px}
 #panel>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
@@ -274,7 +276,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.2';
+const VER='11.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -885,6 +887,15 @@ $('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){
 $('pend-go').onclick=()=>{const x=pendShot();if(x)show(x)};
 $('pend-keep').onclick=()=>{const x=pendShot();if(x){x.skip=true;put(x)}};
 $('pend-del').onclick=()=>{const x=pendShot();if(x)bin(x)};
+/* where it grew and who roasted it belong to the bean, so they are set for every shot of it */
+$('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
+  const f=d.dataset.f,was=D[f]||'';
+  const v=(prompt(f==='country'?'Where did it grow?':'Who roasted it?',was)||'').trim();
+  if(v===was)return;
+  const n=shots.filter(s=>s.name===D.name);n.forEach(s=>s[f]=v);
+  if((cfg.name||'')===D.name){cfg[f]=v;save('shot-cfg',cfg);fill()}
+  put(D);detail();
+  $('d-pmsg').textContent=`${f==='country'?'Country':'Roaster'} set for ${n.length>1?`all ${n.length} `:'the '}${esc(D.name)} shot${n.length>1?'s':''}.`};
 $('d-name').onclick=()=>{const x=D;if(!x)return;
   const nm=(prompt('What is this coffee?',x.name)||'').trim();
   if(!nm||nm===x.name)return;
@@ -959,7 +970,7 @@ function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
-  $('d-facts').innerHTML=[...(x.country?[['Country',x.country]]:[]),...(x.roaster?[['Roaster',x.roaster]]:[]),['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-rate').innerHTML=[1,2,3,4,5].map(n=>`<button id="dr${n}" data-r="${n}" aria-pressed="${x.rate===n}">${n}</button>`).join('');
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
   $('d-ghost').setAttribute('aria-pressed',x.id===ghost);$('d-ghost').textContent=x.id===ghost?'On the graph next time':'Draw behind next shot';$('d-use').textContent='Use this recipe';}
