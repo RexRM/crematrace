@@ -308,15 +308,23 @@ section+section h2{margin-top:0}
 @keyframes gck{to{stroke-dashoffset:0}}
 #god .cupg{animation:gcp .14s linear 16.75s both}
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
-#god .rev{transform-box:fill-box;transform-origin:center;animation:grv 1s cubic-bezier(.2,1.5,.4,1) 17.3s both}
-#god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.4s infinite both}
-#god .dp{fill:#c3cf4a;stroke:#7d8b2e;stroke-width:1.6;transform-box:fill-box;transform-origin:center top;opacity:0;animation:gdp 1.5s ease-in 17.8s 2 both}
-#god .d2{animation-delay:18.6s;animation-iteration-count:1}
-#god .d3{animation-delay:19.3s;animation-iteration-count:1}
+#god .rev{transform-box:fill-box;transform-origin:center}
+#god .fly{transform-box:fill-box;transform-origin:center;animation:gfly 1.3s cubic-bezier(.33,0,.6,1) 16.85s both}
+#god .pud{animation:gpud .45s ease-out 18s both}
+#god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.3s infinite both}
+#god .dp{fill:#c3cf4a;stroke:#7d8b2e;stroke-width:1.6;transform-box:fill-box;transform-origin:center top;opacity:0;animation:gdp 1.5s ease-in 18.3s 2 both}
+#god .d2{animation-delay:19.1s;animation-iteration-count:1}
+#god .d3{animation-delay:19.8s;animation-iteration-count:1}
 #god .stain{animation:gsn 3.2s ease-out 4.7s both}
 @keyframes gcp{from{opacity:1}to{opacity:0}}
 @keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes grv{0%{opacity:0;transform:scale(.25)}100%{opacity:1;transform:scale(1)}}
+@keyframes gfly{0%{opacity:0;transform:translateY(-98px) scale(.085)}
+ 9%{opacity:1;transform:translateY(-95px) scale(.085)}
+ 50%{opacity:1;transform:translateY(0) scale(.085)}
+ 58%{transform:translateY(4px) scale(.13,.05)}
+ 66%{transform:translateY(-3px) scale(.08,.12)}
+ 100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes gpud{from{opacity:0}to{opacity:1}}
 @keyframes gbn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes gdp{0%{opacity:0;transform:translateY(-5px) scale(.25,.35)}
  12%{opacity:.95;transform:translateY(0) scale(1,1)}
@@ -432,7 +440,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.4';
+const VER='17.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -904,7 +912,7 @@ function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;wake();hus
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
-  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:21500);
+  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:22000);
   if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.35;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const x=M.rec,on=!!x&&ghost===x.id;$('god-g').hidden=demo||!x||x.rate!==6;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const ICON={6:'<svg class="gc" viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg>',1:'<svg class="gc" viewBox="50 34 300 396" aria-hidden="true"><use href="#goath"/></svg>'};
@@ -934,7 +942,7 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 <g class="cupg"><path d="M124 456L140 536Q142 546 154 546H252Q264 546 266 536L282 456Z" fill="#b8a78c" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M280 474Q318 470 312 500Q306 522 270 518" fill="none" stroke="#2c2016" stroke-width="8"/><ellipse cx="203" cy="456" rx="79" ry="11" fill="#4b4a26" stroke="#2c2016" stroke-width="5"/><g class="stain" fill="#5b4a26"><path d="M166 462q7 24 3 48q-3 7 -7 1q-6 -26 -2 -49z"/><path d="M216 462q-6 32 2 66q4 8 8 1q6 -36 -2 -67z"/><path d="M252 462q7 18 3 34q-3 6 -7 1q-5 -18 -2 -35z"/><ellipse cx="190" cy="528" rx="15" ry="8"/><ellipse cx="243" cy="514" rx="11" ry="6"/></g>
 <path class="crk" d="M160 466l12 20l-10 14l16 18" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
 <path class="crk crk2" d="M236 470l-9 24l12 16l-7 22" fill="none" stroke="#2c2016" stroke-width="3.4" stroke-linejoin="round"/></g>
-<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(0 -30)"><g class="rev"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><ellipse cx="205" cy="582" rx="56" ry="11" fill="#5b6b2e" opacity=".45"/><path d="M228 574q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g><g transform="translate(203 512) scale(1.18) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".8"><ellipse cx="180" cy="498" rx="13" ry="8" fill="#6f7c38" transform="rotate(-14 180 498)"/><ellipse cx="200" cy="532" rx="13" ry="7" fill="#6f7c38" transform="rotate(8 200 532)"/><ellipse cx="206" cy="492" rx="8" ry="5" fill="#8d8248" transform="rotate(-18 206 492)"/></g><g fill="#4a4420"><circle cx="192" cy="494" r="3"/><circle cx="183" cy="534" r="2.5"/><circle cx="168" cy="517" r="2.3"/></g><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="5" stroke-linecap="round"/><path d="M171 494q7 6 2 12" fill="none" stroke="#44521f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M176 491Q190 484 203 488" fill="none" stroke="#dcecb4" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g></g></g></g></svg>`;
+<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(0 -30)"><g class="rev"><g class="pud"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><ellipse cx="205" cy="582" rx="56" ry="11" fill="#5b6b2e" opacity=".45"/><path d="M228 574q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g></g><g class="fly"><g transform="translate(203 512) scale(1.18) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".8"><ellipse cx="180" cy="498" rx="13" ry="8" fill="#6f7c38" transform="rotate(-14 180 498)"/><ellipse cx="200" cy="532" rx="13" ry="7" fill="#6f7c38" transform="rotate(8 200 532)"/><ellipse cx="206" cy="492" rx="8" ry="5" fill="#8d8248" transform="rotate(-18 206 492)"/></g><g fill="#4a4420"><circle cx="192" cy="494" r="3"/><circle cx="183" cy="534" r="2.5"/><circle cx="168" cy="517" r="2.3"/></g><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="5" stroke-linecap="round"/><path d="M171 494q7 6 2 12" fill="none" stroke="#44521f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M176 491Q190 484 203 488" fill="none" stroke="#dcecb4" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g></g></g></g></g></svg>`;
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
 $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */

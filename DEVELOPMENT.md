@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.4
+## State of play, 22 December 2026: version 17.5
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,29 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.5 — the goat spits the bean out**
+The bean is no longer simply revealed where the cup stood. It leaves the goat's
+mouth as a speck, falls the ninety-eight units to the floor, lands flat, and
+then swells to full size.
+- The reveal group is split in two. `.pud` holds the halo, the pool, the drool
+  and the slime, and fades in once the bean has landed. `.fly` holds the bean
+  itself and carries the whole journey in one `gfly` keyframe set: tiny and
+  invisible at the mouth, visible as it drops, squashed to a fifth of its height
+  on impact, a small bounce, then out to full size.
+- The geometry is measured, not guessed: the mouth sits at y 384 in the frame
+  and the bean's resting centre at y 482 after the 30-unit lift from 17.4, so
+  the travel is exactly 98 units.
+- The slime and the rocking now wait until it has swollen - 18.3 s rather than
+  17.8 s - and the show runs to 22 s.
+- Measured through one run, timed from the dialog opening: height 6 px at the
+  mouth at 16.74 s, falling through y 484 and y 523, flat at 5 px on landing at
+  17.64 s, 17 px at 17.80 s, full 75 px by 18.12 s, with the pool fading in
+  behind it from 18.12 to 18.60 s.
+- Worth remembering for the next one of these: the first attempt looked like
+  nothing had changed because the test clock started after a retry loop, about
+  1.4 s late, so the flight had already finished before the first sample. The
+  pool's own fade gave the offset away.
 
 **17.4 — the slime runs**
 - **Goats quieter again**: bus gain 0.53 to 0.35, roughly a third of the
