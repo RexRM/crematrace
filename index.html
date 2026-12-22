@@ -234,6 +234,7 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pv{background:#12201f;color:#fff;padding:12px;max-width:none}#pv[open]{display:flex;flex-direction:column;gap:10px}#pv img{flex:1;min-height:0;width:100%;object-fit:contain}#pv p{margin:0;text-align:center}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
+#gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
 #after.sim{order:-1}#after.sim>:not(#a-q):not(#rate){display:none!important}
 #rate button.gs,#d-rate button.gs{flex:1.15;display:flex;align-items:center;justify-content:center;padding:2px;background:linear-gradient(100deg,#e0a732,#ffe79a 45%,#e2ae3c);border-color:#7a4b0d}
@@ -297,6 +298,9 @@ section+section h2{margin-top:0}
 <button id="logb" style="width:100%">Send the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
+<p class="pt">Grinder performance</p>
+<div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
+<p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <p class="pt">Version</p>
 <p id="vmsg" class="hint" style="margin:0 0 8px"></p>
 <button id="chk" style="width:100%">Check for an update</button>
@@ -336,7 +340,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='13.5';
+const VER='13.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1069,8 +1073,19 @@ function belt(hi,all){
 <text x="42" y="3.6">Americas</text><text x="101" y="3.6">Africa</text><text x="150" y="3.6">Asia and Pacific</text></g>
 ${dots}<circle cx="${BX(h[1])}" cy="${BY(h[0])}" r="4.4" fill="none" stroke="currentColor" stroke-width=".6" opacity=".5"/>
 <circle cx="${BX(h[1])}" cy="${BY(h[0])}" r="2.9" fill="currentColor"/></svg>`}
+/* beans in against grounds out, as a percentage of the beans. Only shots where both were really
+   weighed count, and anything over a tenth adrift is a mis-weigh, not a grinder */
+function grindStats(){const all=shots.filter(x=>!x.sample&&!x.typed&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
+    ok=all.filter(x=>Math.abs(e(x))<=10),odd=all.length-ok.length,n=ok.length,sg=v=>{const t=Math.abs(v).toFixed(1);return(t==='0.0'?'':v<0?'\u2212':'+')+t};
+  $('gr-n').hidden=!n;if(!n){$('gr-t').textContent='Nothing to go on yet. It needs shots where the beans and the grounds were both weighed.';return}
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),avg=a=>sum(a,x=>x.ground-x.dose)/sum(a,x=>x.dose)*100,g=sum(ok,x=>x.ground-x.dose)/n,v=ok.map(e),last=[...ok].sort((a,b)=>b.id-a.id);
+  $('gr-a').textContent=sg(avg(ok))+'%';$('gr-l').textContent=sg(e(last[0]))+'%';
+  $('gr-t').textContent=`From ${n} shot${n>1?'s':''} with both weighed, ${Math.abs(g)<.05?'the same comes out as goes in, to within 0.05 g':`${Math.abs(g).toFixed(1)} g ${g<0?'less':'more'} comes out than goes in`} on average.`
+    +(n>1?` Shots ranged from ${sg(Math.min(...v))}% to ${sg(Math.max(...v))}%.`:'')+(n>=20?` Last ten: ${sg(avg(last.slice(0,10)))}%.`:'')
+    +(n<10?' Early days: the scale reads to 0.1 g, about half a percent, so one shot means little.':'')
+    +(odd?` ${odd} left out as mis-weighed, more than 10% adrift.`:'')}
 function list(){
-  pend();
+  pend();grindStats();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
   const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.roaster,x.country,x.grind,x.note].join(' ').toLowerCase().includes(q)));
   const gb=$('group').value;

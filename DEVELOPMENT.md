@@ -1,7 +1,7 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.5
-What changed in the bug-hunting session of 22 December (12.0 to 13.5), for
+## State of play, 22 December 2026: version 13.6
+What changed in the bug-hunting session of 22 December (12.0 to 13.6), for
 whoever picks this up next. Rex asked for these; each was checked by replaying
 his real scale logs through the app, except where noted.
 
@@ -33,6 +33,11 @@ his real scale logs through the app, except where noted.
   Stream leaves the spout.
 - Beeps are longer and softer. In the simulator, beans pour three times, each
   shorter than the last, and the grinder runs twice as long.
+
+**Control panel**
+- Grinder performance: grounds out against beans in, as a percentage, from every
+  shot where both were weighed. Typed weights and anything over 10% adrift are
+  left out.
 
 **Releasing**
 - Each release bumps VER in index.html and the cache name in sw.js together.
@@ -95,6 +100,12 @@ curve assumes a basket, puck prep and water temperature, and travels far
 less well than a ratio does.
 
 OCR of a roaster's own printed bag stays a separate, harder problem.
+
+## Comparing grinders
+Once there is enough data, set shots from different grinders side by side:
+retention, how much it varies, and how the shots flowed and tasted.
+Needs each shot to record which grinder made it. It does not yet, so shots
+pulled before that is added cannot be told apart later.
 
 ## Roast presets
 Light, medium and dark keys setting the ratio and pre-infusion defaults.
