@@ -282,7 +282,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='12.2';
+const VER='12.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -544,7 +544,10 @@ function sample(raw){
   if(settled(8)&&raw<-5){if(!demo){SC.off-=raw;note('rebased '+raw.toFixed(1));M.mat=raw>-30?-raw:0}M.raw=0;M.buf=[];raw=0}
   /* a tray or mat that was on the pan when it was zeroed, lifted off and now put back: part of the
      empty scale, never coffee or a glass */
-  if(!demo&&M.mat&&['cup','grind','glass','done'].includes(s)&&settled(8)&&Math.abs(raw-M.mat)<.6){SC.off-=raw;note('tray back, rebased '+raw.toFixed(1));M.mat=0;M.raw=0;M.buf=[];raw=0}
+  if(!demo&&M.mat&&['cup','grind','glass','done'].includes(s)&&settled(8)&&raw>3&&raw>M.mat-10&&raw<M.mat+4){SC.off-=raw;note('tray back, rebased '+raw.toFixed(1));M.mat=0;M.raw=0;M.buf=[];raw=0}
+  /* while the coffee is being ground, anything far lighter than the cup is a wiped or wet tray, not
+     coffee. The grounds are weighed against the empty scale, so this has to be put right first */
+  if(!demo&&s==='grind'&&M.cup>10&&settled(10)&&Math.abs(raw)>.25&&raw<Math.min(40,M.cup*.5)){SC.off-=raw;note('tray wiped, rebased '+raw.toFixed(1));if(raw>5)M.mat=0;M.raw=0;M.buf=[];raw=0}
   /* zeroed by hand with the cup on, then beans poured in */
   if(!demo&&s==='beans'&&!M.last&&settled(8)&&raw>3&&raw<M.cup-10){SC.off+=M.cup;note('cup was zeroed by hand');M.raw=raw+=M.cup;M.buf=M.buf.map(v=>v+M.cup)}
   /* the scale reads nought with a cup or glass already on it, so nothing would ever happen */
@@ -553,7 +556,7 @@ function sample(raw){
   if(raw<5)M.arm=true;
   const w=net(),on=M.arm&&settled(8);
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
-  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>3&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
+  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>6&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
   if(s==='cup'){if(M.zeroing)return;
     if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();
       /* let the zeroed cup be seen before the beans arrive */
@@ -598,7 +601,7 @@ function sample(raw){
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;
     /* drips and a wet tray shift the empty reading by a few grams, enough to hide the dosing cup */
     if(M.clear&&settled(20)&&Math.abs(raw)>.5&&Math.abs(raw)<8){SC.off-=raw;note('empty again, rebased '+raw.toFixed(1));M.raw=0;M.buf=[];return}
-    if(M.clear&&settled(8)&&M.cup>10&&Math.abs(raw-M.cup)<3)restart()}
+    if(M.clear&&settled(8)&&M.cup>10&&Math.abs(raw-M.cup)<5)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
 function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filter(p=>p.t<t)}
