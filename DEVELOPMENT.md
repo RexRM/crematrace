@@ -62,6 +62,51 @@ Light: longer pre-infusion, wider ratio. Dark: the opposite.
 - Pressure profiling via the BOOKOO Espresso Monitor.
 - Ease-off and push-harder prompts derived from puck resistance.
 
+### Puck resistance
+Flow already arrives at 10 Hz from the scale. Add pressure and the puck's
+resistance to water falls out of the two, and that is worth more than either
+alone: it is a property of the coffee bed, not of how hard the arm pushed. A
+48 s shot cannot tell a fine grind from a gentle pull. Resistance can.
+
+Not a plain ratio of the two. Flow through a packed bed at espresso
+pressures is not linear, so pressure over flow drifts with how hard you are
+pulling, which defeats the whole point. The settled form is
+
+    R = sqrt(P) / Q
+
+Decent displays the square of it, P over Q squared. Worth using the same
+form so a reading here can be set beside a Decent's.
+
+Shape over the shot reads the bed. Flat is a stable puck. Rising is fines
+migrating and the bed tightening. Falling mid-shot is a channel opening.
+
+Two things to get right:
+- Ignore it below about 0.3 g/s. Through pre-infusion and first drips the
+  divide explodes and the curve is noise.
+- Align the signals. Pressure is at the puck, weight lands in the cup a
+  fraction of a second later. Unaligned, the ratio is worst exactly where
+  the shot is changing fastest. The offset has to be measured, not assumed.
+
+Hardware for the Robot exists: BOOKOO sell a Robot tee that threads into the
+bleed-valve port and runs the EM sensor alongside the mechanical gauge. It
+needs the Barista gauge port; a regular Robot takes the gauge kit first.
+
+### Check first: this is well occupied
+Puck resistance is not new. Decent added it in March 2020 on Collin
+Arneson's suggestion, first as pressure over flow, then rebased on flow
+squared within a day for the reason above. Gagne published a full study of
+it in January 2021. BOOKOO advertise it today as a headline feature of the
+Espresso Monitor whenever a scale is paired, and it reaches Beanconqueror.
+Pressensor and the Smart Espresso Profiler cover levers. A patent family
+(US 11006779, 11839326, 12042087) claims flow control against puck
+permeability.
+
+So the number itself is a commodity. What is not: nobody turns it back on
+the arm. Every one of these draws a curve to read afterwards, or hands it
+to a machine that acts on it. On a lever the human is the pump, so
+resistance is the only honest basis for saying ease off or push harder
+while the shot is still running.
+
 ## Shot analysis
 Comment on a finished shot against its target, with a store of remarks
 for the bad ones.
