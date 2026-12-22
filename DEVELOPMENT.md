@@ -361,6 +361,24 @@ to a machine that acts on it. On a lever the human is the pump, so
 resistance is the only honest basis for saying ease off or push harder
 while the shot is still running.
 
+## A picture of the right machine
+The device drawn on the shot screen is a Robot, with two arms sweeping 120
+degrees in time with the yield. A Flair owner, or a Pavoni owner, opens the
+app and sees somebody else's machine — a small thing that quietly says this
+was not built for them.
+
+It should be a choice, set once in the control panel: Robot, Flair, ROK,
+Pavoni, a spring lever, and a plain fallback for anything else.
+
+Not simply a swap of drawings. The arms are animated, and the sweep is tied
+to the geometry — `transform-origin` on each lever, a 120 degree rotation
+driven by the yield, and the glass and basket positioned around them. A
+single-lever machine rotates one arm through a different arc from a different
+pivot; a spring lever barely moves at all once it is released, which is itself
+worth showing. So each machine needs its own geometry and its own sweep, not
+just its own outline. Perhaps three or four done properly rather than eight
+done badly.
+
 ## Shot analysis
 Built in 15.3. A line of plain English under a shot's chart, in its dialog.
 What it says, in the order it says it:
