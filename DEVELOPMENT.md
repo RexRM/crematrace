@@ -342,6 +342,16 @@ Rex's, and better than what was there.
 - **Goddess Cremaria** — her full style, where she is being introduced rather
   than delivering a verdict. In the app she stays plain Cremaria.
 
+The name is not settled and the root is the problem: *crema* is crowded ground
+in coffee, with several registered marks on it and close to descriptive, so
+Cremaria and Cremaris both sit in a difficult neighbourhood even though an
+invented word is more defensible than Crema itself. A root taken from
+elsewhere in the story may serve better — the goats are Kaldi's, and a deity
+from the same myth would make a pantheon of the two ends rather than a goddess
+and some livestock. The figure matters more than the word in any case: an
+original drawing is covered by copyright with nothing to file, and is harder
+to work around than a name.
+
 ## Shot analysis
 Built in 15.3. A line of plain English under a shot's chart, in its dialog.
 What it says, in the order it says it:
