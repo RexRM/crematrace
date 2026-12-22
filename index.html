@@ -274,7 +274,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='10.9';
+const VER='11.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -887,7 +887,10 @@ $('d-name').onclick=()=>{const x=D;if(!x)return;
   x.name=nm;
   if(others.length&&confirm(`Rename the other ${others.length} shot${others.length>1?'s':''} filed under ${old} as well?`))
     others.forEach(s=>s.name=nm);
-  openF.delete(old);openF.add(nm);put(x);detail()};
+  openF.delete(old);openF.add(nm);
+  /* the bag on the bench is the one that was misnamed, so the next shot must not repeat it */
+  if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
+  put(x);detail();dplot()};
 $('tofile').onclick=()=>{$('more').scrollIntoView({behavior:'smooth',block:'start'})};
 $('topanel').onclick=()=>{const d=$('panel');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
