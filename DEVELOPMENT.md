@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.7
+## State of play, 22 December 2026: version 14.8
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -23,14 +23,15 @@ with no way to reach anything else on the screen. Two separate faults.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
 
-**14.6 to 14.7 — bean age in plain words**
-"Roasted 11 days before" read as a statement about the pull, and "Beans 11
-days off roast" was no better: jargon. Both places now say it the way a person
-would. A shot reads "Roasted 11 days ago", or "Roasted the day before" and
-"Roasted that day". The bag button reads "roasted 11 days ago, grind 4", with
-"roasted yesterday" and "roasted today". The two numbers remain different
-things and should: the bag button counts to today and moves with it, while the
-one on a shot is how old the beans were at that shot and is history.
+**14.6 to 14.8 — two dates, no arithmetic**
+"Roasted 11 days before" read as a statement about the pull; "Beans 11 days
+off roast" was jargon; "Roasted 11 days ago" was better but still a number the
+app had worked out. A shot now carries both dates plainly and lets the reader
+subtract: "Tuesday, 22 December 2026, 15:21. Roasted 11 December." The year
+appears only when the roast fell in a different one from the shot.
+The bag button is a different case and keeps its relative figure — "roasted 11
+days ago, grind 4", with "roasted today" and "roasted yesterday" — because
+that one is about now and is meant to move with the day.
 
 **14.5 — a photo beside the name**
 - The newest photo of a shot now shows as a 72 px thumbnail floated to the
