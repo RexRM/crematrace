@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.0
+## State of play, 22 December 2026: version 16.1
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,25 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.1 — a picture that lost its shot is no longer lost**
+A photograph is stored against a shot id. If that shot never reached the file —
+a simulated shot, one deleted afterwards, a finish screen abandoned — the
+picture stayed in the database and appeared **nowhere in the app**, because
+`wall()` walked the shot list and asked each shot for its pictures. Nothing
+walked the pictures.
+- `lostPics()` now finds any picture whose shot id matches nothing in the file,
+  and the Photo wall shows them in their own strip under the rest: "One picture
+  is not with any shot."
+- Opening one offers **Put with &lt;coffee&gt;, &lt;date&gt;** — the shot nearest it in
+  time, named, not a blind move. It re-keys the picture in memory and in the
+  database and opens that shot.
+- The wall click handler used to find a picture by looking up its shot first,
+  which could never reach an orphan. It now looks the picture up directly
+  (`anyPic`).
+- Checked by orphaning a real picture in the database and putting it back: the
+  wall found it, the offer named the right shot, and after the move the shot
+  showed its thumbnail and the stored record pointed at the right id.
 
 **16.0 — a library that survives three shots a day**
 Three a day is a thousand a year, so a flat month was never going to hold.

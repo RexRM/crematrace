@@ -392,11 +392,11 @@ section+section h2{margin-top:0}
 <p id="dq-p">Paused. Nothing is saved here.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
-<dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
+<dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.0';
+const VER='16.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -887,9 +887,14 @@ const thumbs=(el,x)=>{const a=x?pics(x.id):[];
     /* left to themselves people photograph the full glass, which tells them nothing later */
     :(el.id==='d-pics'&&x?'<p>Worth a picture: the spent puck, the bag and its label, the grind, the crema as it falls. More use in a month than another full glass.</p>':'')};
 /* a shot is easier to recognise by its puck than by its date, so the file can be read as pictures */
-function wall(a){const all=a.flatMap(x=>pics(x.id).map(p=>({p,x}))).sort((u,v)=>v.p.at-u.p.at);
-  if(!all.length)return '<p class="pt">No photos yet. Open any shot and add one.</p>';
-  return `<div class="pics wall">${all.map(({p,x})=>`<button data-p="${esc(p.id)}" data-shot="${esc(x.id)}" aria-label="${esc(x.name)}, ${stamp(p.at)}"><img src="${url(p)}" alt=""><span>${esc(x.name)}</span></button>`).join('')}</div>`}
+const lostPics=()=>[...PX].filter(([k])=>!shots.some(x=>x.id===k)).flatMap(([,a])=>a).sort((u,v)=>v.at-u.at);
+const anyPic=id=>{for(const a of PX.values()){const p=a.find(q=>q.id===id);if(p)return p}return null};
+const nearShot=t=>[...shots].filter(x=>!x.sample).sort((a,b)=>Math.abs(+a.id-t)-Math.abs(+b.id-t))[0];
+function wall(a){const all=a.flatMap(x=>pics(x.id).map(p=>({p,x}))).sort((u,v)=>v.p.at-u.p.at),L=lostPics();
+  if(!all.length&&!L.length)return '<p class="pt">No photos yet. Open any shot and add one.</p>';
+  const grid=all.length?`<div class="pics wall">${all.map(({p,x})=>`<button data-p="${esc(p.id)}" data-shot="${esc(x.id)}" aria-label="${esc(x.name)}, ${stamp(p.at)}"><img src="${url(p)}" alt=""><span>${esc(x.name)}</span></button>`).join('')}</div>`:'';
+  const lost=L.length?`<p class="pt">${L.length===1?'One picture is':`${L.length} pictures are`} not with any shot. Tap ${L.length===1?'it':'one'} to put it with one.</p><div class="pics wall">${L.map(p=>`<button data-p="${esc(p.id)}" aria-label="Not with a shot, ${stamp(p.at)}"><img src="${url(p)}" alt=""><span>Not with a shot</span></button>`).join('')}</div>`:'';
+  return grid+lost}
 function redraw(){if(M.rec)thumbs($('a-pics'),M.rec);if(D){thumbs($('d-pics'),D);headThumb(D)}list()}
 async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}catch{bad++}}
   note('photos saved '+ok+(bad?', failed '+bad:''));redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
@@ -1237,7 +1242,7 @@ function list(){
 $('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){const n=s.parentNode.dataset.n;
     if(s.parentNode.open){openF.delete(n);shutF.add(n)}else{openF.add(n);shutF.delete(n)}return}
   const w=e.target.closest('[data-p]');
-  if(w){const x=file().find(y=>y.id===w.dataset.shot),p=x&&pics(x.id).find(q=>q.id===w.dataset.p);if(p)view(p);return}
+  if(w){const p=anyPic(w.dataset.p);if(p)view(p);return}
   const b=e.target.closest('.s');if(b)show(file().find(x=>x.id===b.dataset.id))});
 $('pend-go').onclick=()=>{const x=pendShot();if(x)show(x)};
 $('pend-keep').onclick=()=>{const x=pendShot();if(x){x.skip=true;put(x)}};
@@ -1455,9 +1460,15 @@ $('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length&
 let V=null;const view=p=>{V=p;$('pv-i').src=url(p);
   const sh=shots.find(x=>x.id===p.shot);
   $('pv-t').textContent=(sh?sh.name+', taken ':'Taken ')+stamp(p.at);
-  $('pv-s').hidden=!sh||$('dlg').open;$('pv-n').hidden=pics(p.shot).length<2;$('pv-d').textContent='Delete photo';if(!$('pv').open)$('pv').showModal()};
+  $('pv-s').hidden=!sh||$('dlg').open;
+  const n=sh?null:nearShot(p.at);$('pv-a').hidden=!n;
+  if(n)$('pv-a').textContent=`Put with ${n.name}, ${when(n)}`;$('pv-n').hidden=pics(p.shot).length<2;$('pv-d').textContent='Delete photo';if(!$('pv').open)$('pv').showModal()};
 for(const i of['a-pics','d-pics'])$(i).onclick=e=>{const b=e.target.closest('[data-p]'),x=i==='a-pics'?M.rec:D,p=b&&pics(x.id).find(q=>q.id===b.dataset.p);if(p)view(p)};
 $('pv-s').onclick=()=>{const sh=shots.find(x=>x.id===V.shot);$('pv').close();if(sh)show(sh)};
+$('pv-a').onclick=async()=>{const n=nearShot(V.at);if(!n)return;
+  PX.set(V.shot,pics(V.shot).filter(p=>p!==V));V.shot=n.id;hold(V);
+  try{await keep(V)}catch{}
+  $('pv').close();redraw();show(n)};
 $('pv-x').onclick=()=>$('pv').close();$('pv-n').onclick=()=>{const a=pics(V.shot);view(a[(a.indexOf(V)+1)%a.length])};
 $('pv-d').onclick=async()=>{const b=$('pv-d');if(b.textContent==='Delete photo'){b.textContent='Tap again';return}try{await tx('readwrite',o=>o.delete(V.id));PX.set(V.shot,pics(V.shot).filter(p=>p!==V));$('pv').close();redraw()}catch{b.textContent='Could not delete'}};
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
