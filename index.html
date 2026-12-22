@@ -18,7 +18,7 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 </style></head><body>
 <div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
 <b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i>
-<div id="spb"><button id="sp-con">Activate CremaTrace</button><button id="sp-play">Enter Simulation</button></div><small id="sp-cred"></small></div>
+<div id="spb"><button id="sp-con">Enter App</button><button id="sp-play">Enter Simulation</button></div><small id="sp-cred"></small></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -386,7 +386,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='15.6';
+const VER='15.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};

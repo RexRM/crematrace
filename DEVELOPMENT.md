@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.6
+## State of play, 22 December 2026: version 15.7
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,11 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.7 — Enter App**
+"Activate CremaTrace" said the name two lines below where the cover already
+says it in bold, and "Activate" meant nothing. It is "Enter App" now, which
+also puts it in step with "Enter Simulation" beside it: one verb, two doors.
 
 **15.6 — the top row goes**
 "Back to file" and "Favourite" were a full-width pair at the top of every
