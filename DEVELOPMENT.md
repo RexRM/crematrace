@@ -1,6 +1,22 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.7
+## State of play, 22 December 2026: version 13.8
+
+**13.8 — photos become findable**
+- **Photo wall.** A fifth arrangement in the file's group selector, beside By
+  coffee, country, roaster and month. It lays every photo out newest first,
+  each captioned with its coffee. Tapping one opens the viewer; the viewer
+  gained a "See the shot" button that closes it and opens that shot's detail.
+  The button hides itself when the viewer was opened from inside a shot, where
+  it would only lead back where you came from.
+- **A prompt about what is worth photographing.** A shot with no photos now
+  says so where the thumbnails would be: the spent puck, the bag and its label,
+  the grind, the crema as it falls. Left to themselves people photograph the
+  full glass, which tells them nothing a month later.
+- Checked by adding real files through the chooser, then walking the wall,
+  the viewer and the jump back into the shot.
+
+## Earlier: version 13.7
 What changed in the bug-hunting session of 22 December (12.0 to 13.7), for
 whoever picks this up next. Rex asked for these; each was checked by replaying
 his real scale logs through the app, except where noted.
