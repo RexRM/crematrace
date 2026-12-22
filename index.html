@@ -397,7 +397,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.2';
+const VER='16.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -780,7 +780,10 @@ async function taken(f){try{const v=new DataView(await f.slice(0,262144).arrayBu
       const e=tag(u4(4),0x8769);if(e<0)break;const d=tag(u4(e+8),0x9003);if(d<0)break;const o=u4(d+8);let s='';for(let i=0;i<19;i++)s+=String.fromCharCode(v.getUint8(b+o+i));
       const q=s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)$/);if(q){const t=+new Date(+q[1],q[2]-1,+q[3],+q[4],+q[5],+q[6]);if(t>0)return t}break}
     if((m&0xff00)!==0xff00)break;p+=2+n}}catch{}return f.lastModified||Date.now()}
-async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
+async function shrink(f){try{return await small(f)}catch(e){
+  if(/^image\/(jpeg|png|webp|gif)$/.test(f.type)&&f.size<8e6)return f;
+  throw Error(/hei[cf]/i.test(f.type+' '+f.name)?'heic':'decode')}}
+async function small(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();
   return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(Error('encode')),'image/jpeg',.85))}
 /* the two ends of the scale. The goddess is this app's own invention: an ancient-looking goddess on a
    dosing-cup chalice, for the shot in a hundred. A 1 gets Kaldi's goat instead */
@@ -897,8 +900,17 @@ function wall(a){const all=a.flatMap(x=>pics(x.id).map(p=>({p,x}))).sort((u,v)=>
   const lost=L.length?`<p class="pt">${L.length===1?'One picture is':`${L.length} pictures are`} not with any shot. Tap ${L.length===1?'it':'one'} to put it with one.</p><div class="pics wall">${L.map(p=>`<button data-p="${esc(p.id)}" aria-label="Not with a shot, ${stamp(p.at)}"><img src="${url(p)}" alt=""><span>Not with a shot</span></button>`).join('')}</div>`:'';
   return grid+lost}
 function redraw(){if(M.rec)thumbs($('a-pics'),M.rec);if(D){thumbs($('d-pics'),D);headThumb(D)}list()}
-async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}catch{bad++}}
-  note('photos saved '+ok+(bad?', failed '+bad:''));redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
+async function addPics(files,x){let ok=0,bad=0,why='';
+  for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}
+    catch(e){bad++;if(e&&e.message&&!why)why=e.message}}
+  note('photos saved '+ok+(bad?', failed '+bad+' ('+why+')':''));
+  const t=bad?(why==='heic'
+      ?`${bad===1?'That picture is':`${bad} of them are`} HEIC, which Chrome on Android cannot read. In the camera settings choose JPEG, or open the picture in Google Photos and share it from there.`
+      :`${bad===1?'One picture':bad+' pictures'} could not be added. ${ok?'':'Storage may be full, or the file may not be a picture.'}`)
+    :`${ok===1?'Photo added':ok+' photos added'}.`;
+  /* a picture that goes nowhere with nothing said is the worst outcome, so this always speaks */
+  $('d-pmsg').textContent=t;$('hint').textContent=t;
+  if(ok&&!$('dlg').open&&!$('a-pics').offsetParent)show(x);else redraw()}
 /* the comparison line is the barista's choice, never the app's: it appears only when
    "Draw behind next shot" is pressed, and that choice is remembered */
 let ghost=load('shot-ghost',null);
@@ -1455,9 +1467,12 @@ function bin(x){last=x;shots=shots.filter(y=>y!==x);if(ghost===x.id)pickGhost();
 $('d-del').onclick=()=>{const x=D;x.note=$('d-note').value;D=null;$('dlg').close();bin(x)};
 $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
 $('undob').onclick=()=>{clearTimeout(ut);save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
-$('a-add').onclick=()=>{pinFor=M.rec;$('pin').click()};/* one button, offering whichever of the two there is room for */
-$('d-add').onclick=()=>{pinFor=D;$('pin').click()};
-$('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length&&pinFor)addPics(f,pinFor)};
+$('a-add').onclick=()=>{pinFor=M.rec;if(M.rec)save('shot-pin',M.rec.id);$('pin').click()};/* one button, offering whichever of the two there is room for */
+$('d-add').onclick=()=>{pinFor=D;if(D)save('shot-pin',D.id);$('pin').click()};
+$('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;
+  const want=pinFor||shots.find(x=>x.id===load('shot-pin',null))||(M.rec&&!M.rec.sample?M.rec:null)||shots[0];
+  if(!want){$('hint').textContent='There is no shot to put that picture with yet.';return}
+  addPics(f,want)};
 let V=null;const view=p=>{V=p;$('pv-i').src=url(p);
   const sh=shots.find(x=>x.id===p.shot);
   $('pv-t').textContent=(sh?sh.name+', taken ':'Taken ')+stamp(p.at);

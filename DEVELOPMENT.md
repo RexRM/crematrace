@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.2
+## State of play, 22 December 2026: version 16.3
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,30 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.3 — a chosen picture is never lost in silence**
+The wall said "No photos yet", so nothing was reaching the database at all. Three
+ways that could happen quietly, all now closed.
+- **It always speaks.** `addPics` only ever wrote a message on failure, into
+  `#d-pmsg`, which sits inside a dialog that may be shut. It now reports success
+  too, into both `#d-pmsg` and `#hint`, and opens the shot so the picture is seen
+  to land.
+- **HEIC is named.** `shrink()` calls `createImageBitmap`, which throws on HEIC —
+  what many phones save by default, and Chrome on Android cannot decode it. The
+  failure used to read "may not be a picture this phone can read". It now says
+  HEIC, and what to do: set the camera to JPEG, or share it out of Google Photos.
+- **A picture the canvas cannot shrink is kept anyway.** If `createImageBitmap`
+  fails but the file is a jpeg, png, webp or gif under 8 MB, the original blob is
+  stored unshrunk rather than dropped. Losing a picture to the resize step is
+  worse than storing it at full size.
+- **The target survives the picker.** Android can restart the page while the file
+  picker is open, which left `pinFor` null, and `onchange` then dropped the chosen
+  file without a word. The shot id is now written to `shot-pin` when the picker is
+  opened, and `onchange` falls back to it, then to `M.rec`, then to the newest
+  shot — and says so if there is no shot at all.
+- Checked all four: a HEIC gets the HEIC message, an undecodable jpeg is stored
+  anyway, a good one reports "Photo added", and a pick after a full page reload
+  still lands and opens its shot.
 
 **16.2 — the photo input is no longer display:none**
 `#pin` carried the HTML `hidden` attribute, so it was `display:none`. Android
