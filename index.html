@@ -486,15 +486,6 @@ let ac,beansOn=false;
 const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
-/* The guide tone: the shot read by ear.
-   Both hands are on the levers and the eyes belong on the machine, which is the
-   same problem a glider pilot has, and the variometer is the answer the pilots
-   settled on: pitch for how far off you are, silence for the state you do not
-   need telling about, and a quickening blip for the thing that is approaching.
-   A tone that never stops is a tone nobody hears.
-   The flow figure is bumpy — it twitches with every movement of the hand — so
-   pitch follows a slow average rather than the figure itself. It reports a trend
-   you have a second or two to act on, and a warbling tone would report nothing. */
 /* Guide tone. */
 const TONE={band:.18,semi:8,max:10,ref:440,vol:.085,tau:1.6};
 var TN={a:null,b:null,gate:null,sl:0,seen:false,t:0,last:-9,semi:0,iv:0,quiet:true};
