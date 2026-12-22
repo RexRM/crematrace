@@ -143,7 +143,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
-<div id="after" hidden><div style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
+<div id="after" hidden><div id="a-q" style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
 <button id="again" hidden>Save and start next shot</button>
 <button id="upd" hidden></button>
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
@@ -234,6 +234,7 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pv{background:#12201f;color:#fff;padding:12px;max-width:none}#pv[open]{display:flex;flex-direction:column;gap:10px}#pv img{flex:1;min-height:0;width:100%;object-fit:contain}#pv p{margin:0;text-align:center}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
+#after.sim{order:-1}#after.sim>:not(#a-q):not(#rate){display:none!important}
 #rate,#d-rate{flex-wrap:wrap}
 #rate button.gs,#d-rate button.gs{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:68px;background:linear-gradient(100deg,#e0a732,#ffe79a 45%,#e2ae3c);border-color:#7a4b0d;color:#3a1a08;font-size:21px}
 #rate button.gs svg,#d-rate button.gs svg{height:58px;width:35px;flex:none}
@@ -331,7 +332,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='13.2';
+const VER='13.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -775,7 +776,9 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
 $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */
-$('god').onclose=()=>{clearTimeout(gdT);hush();$('god-s').innerHTML='';const n=D?$('d-note'):M.s==='done'?$('a-note'):null;if(!n)return;
+/* the simulator, if left running, waits for the show to finish */
+const again=()=>{clearTimeout(loopT);if(demo&&cfg.loop&&M.s==='done')loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},5000)};
+$('god').onclose=()=>{clearTimeout(gdT);hush();$('god-s').innerHTML='';if(demo){again();return}const n=D?$('d-note'):M.s==='done'?$('a-note'):null;if(!n)return;
   setTimeout(()=>{n.scrollIntoView({block:'center',behavior:'smooth'});n.classList.remove('nlit');void n.offsetWidth;n.classList.add('nlit')},60)};
 $('god-g').onclick=()=>{const x=M.rec;if(!x)return;ghost=ghost===x.id?null:x.id;save('shot-ghost',ghost);godG();list()};
 let pinFor=null;
@@ -919,7 +922,7 @@ function paint(){
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing is saved here.';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
-  if(s==='done'&&demo)$('after').hidden=true;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
+  $('after').classList.toggle('sim',demo);$('a-q').textContent=demo?'Try a grade. Nothing is saved here.':'How did it taste?';if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done'){$('rate').innerHTML=grades(M.rec.rate,'r');godG()};
   live_();status();
 }
@@ -1286,7 +1289,7 @@ let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.ta
    must come off first, or the shot glass would be taken for the dosing cup */
 $('again').onclick=()=>{wake();if(M.s!=='done'||demo)return;if(M.rec){M.rec.note=$('a-note').value;put(M.rec)}const empty=M.raw<5;restart();if(!empty){M.arm=false;paint()}
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
-$('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;put(x);paint();verdict(x)};
+$('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||!x)return;x.rate=r;put(x);if(demo)clearTimeout(loopT);paint();verdict(x);if(demo&&!$('god').open)again()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
