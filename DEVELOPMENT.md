@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.0
+## State of play, 22 December 2026: version 17.1
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,24 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.1 — the goddess works the levers**
+Both of her arms, with the coffee branch in each hand, now rise and fall about
+the shoulder on a 3.6 s cycle, five degrees either way, eased at the turns. They
+move together rather than alternately, which is how a lever machine is actually
+pulled.
+- **SMIL, not CSS.** She lives inside the `#chal` symbol, which is drawn through
+  `<use>`. CSS cannot reach into a `<use>` shadow tree for a non-inheritable
+  property like `transform`, so a class on the arms would have done nothing. An
+  `<animateTransform>` placed inside the symbol is cloned into every instance
+  and runs. The mirrored arm carries the same values: mirroring the rotation
+  about the mirrored centre makes both hands rise together.
+- It therefore animates wherever `#chal` is drawn, the small stamp beside a
+  six-rated shot included. At that size it is barely perceptible and does no
+  harm.
+- Checked by injecting a bare `<use href="#chal">` into the page and sampling
+  four frames across one cycle: every pair of frames differs, and the branch
+  tips visibly rise and fall.
 
 **17.0 — a seamless pour, and a quiet replay**
 - **No beeps on a replay.** Watching a shot back is not pulling one, so the
