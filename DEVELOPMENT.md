@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.5
+## State of play, 22 December 2026: version 16.6
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,29 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.6 — the cup shatters, and the bean was never roasted**
+At the end of the goat show the cup breaks apart and a single **green,
+unroasted bean** is revealed where the coffee should have been. The goddess
+turns green beans brown; a one out of five gets the one she never touched.
+- Eight shards, each with its own `--x`, `--y` and `--r`, thrown out and down
+  over 1.5 s while the intact cup group is switched off in a 0.14 s step. The
+  rim goes with them.
+- The bean springs in on an overshoot curve, with a soft halo behind it, and
+  then rocks three degrees either way on a slow loop so the frame is not dead
+  while the dialog waits.
+- `smash()` joins the goat's sound cues: a half-second noise burst swept from
+  2.6 kHz down to 900 through a bandpass, with three short triangle rings
+  falling behind it.
+- **Timing, which took two goes.** First attempt fired at 10.6 s, reading "the
+  last green goat" as the last of the running herd, whose final member leaves
+  at 10.5 s. The screenshots showed the reveal happening underneath a goat:
+  the green goat is the *sick* one, `.sick`, which walks on at 10.2 s and is on
+  screen for 6.4 s. The shatter is now at 16.75 s and the bean at 17.3 s, just
+  after it leaves, and the show runs to 21 s instead of 17 s to hold the ending.
+  Verified by sampling the sick goat's position: x=367 of 390 as the cup is
+  still whole, off screen by the time the shards fall.
+- A one out of five now runs four seconds longer. Tap to skip is unchanged.
 
 **16.5 — a camera inside the page**
 The fault was at the start of the chain, not the end. Android's file picker
