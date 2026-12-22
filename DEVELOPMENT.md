@@ -62,47 +62,6 @@ Light: longer pre-infusion, wider ratio. Dark: the opposite.
 - Pressure profiling via the BOOKOO Espresso Monitor.
 - Ease-off and push-harder prompts derived from puck resistance.
 
-### Reading the shot by ear
-Both hands are on the levers and the eyes belong on the machine, so a number on a
-screen is read late or not at all. Pilots and anaesthetists both solved this with
-sound, and their designs are worth borrowing rather than inventing.
-
-Three schemes, in the order they were thought of:
-
-**1. Deviation pitch.** One tone. Silence while the flow sits in a band around the
-guide, then a pitch that rises when the shot runs fast and falls when it stalls.
-Simple, and it honours the glider rule that a sound which never stops is a sound
-nobody hears. Its weakness is that it asks the ear to judge an absolute pitch,
-which is a faculty almost nobody has.
-
-**2. Reference and moving tone — built, 11.8.** Two notes. One fixed at the flow
-you asked for, one moving with the flow you are getting. Unison means right, flat
-means too gentle, sharp means too hard. Nothing has to be learned, because tuning
-by ear is a thing most people can already do, and the A/N radio range flew aircraft
-on this principle for decades. The pulse rate carries the other question — how near
-the target weight is — so the moment to stop also arrives in the ear.
-
-**3. Speech and texture.** For anyone the first two fail: spoken words, or cues that
-are not pitch at all. Slower to read than a tone, but it depends on nothing.
-
-Notes on all three:
-- The flow figure twitches with every movement of the hand. Pitch must follow a
-  slow average, about 1.5 s, or the tone warbles and says nothing. A single bump
-  then shifts it barely at all while a real drift is tracked within a second or two.
-- Beats need time. Half a second of continuous tone to hear a slow one, so a fast
-  pulse destroys the fine discrimination near unison that makes scheme 2 worth
-  having. Keep pulses long, or let them slow as unison is approached.
-- Tone deafness is the obvious floor, and it decides the scale. Congenital amusia
-  runs at about 1.5% of people on strict testing, nearer 4% on a looser criterion,
-  and the deficit is for *small* pitch differences, a quarter of a semitone and
-  under. So the intervals must be coarse: scheme 2 spans ten semitones, forty times
-  wider than that. Rhythm is mostly spared in amusia, which is why the pulse carries
-  the target rather than a second pitch. Timbre is *not* reliably spared, so it is
-  no safe fallback — scheme 3 is.
-- With pressure added, the same tone carries puck resistance instead of flow and
-  the design barely changes. That is the better version, because resistance has a
-  target worth tuning to and does not depend on how hard the arm is pushing.
-
 ### Puck resistance
 Flow already arrives at 10 Hz from the scale. Add pressure and the puck's
 resistance to water falls out of the two, and that is worth more than either
