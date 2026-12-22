@@ -1,6 +1,18 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.1
+## State of play, 22 December 2026: version 14.2
+
+**14.2 — into the scale's register, but not its voice**
+- `BEEPX` 2 to 3. The family now runs 1560 to 3750 Hz with the common cue at
+  2640, inside the 2 to 4 kHz band a piezo buzzer resonates in, which is also
+  where a small speaker is loudest.
+- Deliberately *not* matched to the scale beyond that. The timbre stays a sine
+  with a little second harmonic rather than a buzzer's square wave, because the
+  app and the scale say different things — the scale tares and auto-starts, the
+  app calls pre-infusion, full pressure and ease off — and a barista with both
+  hands on the levers needs to know which box is talking.
+- The pitch figure is unverified. 2 to 4 kHz is the right band for a piezo but
+  nobody has published what a Bookoo actually does. Measurement still wanted.
 
 **14.1 — quieter, with a little room behind**
 - Peak gain halved, 0.2 to 0.1, as `BEEPV`.

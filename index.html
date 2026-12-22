@@ -345,7 +345,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='14.1';
+const VER='14.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -556,7 +556,11 @@ let ac;
 /* rounded and held rather than struck: a soft start, a steady middle, a gentle finish */
 /* every beep was pitched where a small speaker is weakest. One number moves them all
    and the intervals between them stay as they were: 2 is an octave up, 4 is two */
-const BEEPX=2,BEEPD=.55,BEEPV=.1;
+/* a piezo buzzer resonates somewhere around 2 to 4 kHz, which is also where a phone
+   speaker is loudest, so the beeps belong in that register. They stay a sine with a
+   little second harmonic rather than the square wave a buzzer makes: the app has things
+   to say that the scale does not, and the ear should know which box is talking. */
+const BEEPX=3,BEEPD=.55,BEEPV=.1;
 const beep=(f0,d=.12,n=1)=>{if(!ac||!cfg.snd)return;const f=f0*BEEPX;d=Math.max(.045,d*BEEPD);
   /* the rise has to shorten with the beep or a short one is all rise and no note */
   const up=Math.min(.012,d*.28);
