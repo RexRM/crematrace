@@ -332,6 +332,10 @@ section+section h2{margin-top:0}
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
+<button id="pictest" style="width:100%;margin-bottom:8px">Test the photo picker</button>
+<button id="pictest2" style="width:100%;margin-bottom:8px">Test it again, any file</button>
+<pre id="picout" style="white-space:pre-wrap;font-size:14px;margin:0 0 8px;padding:8px;border:2px solid currentColor;border-radius:8px" hidden></pre>
+<input id="pin2" type="file" class="ff">
 <button id="logb" style="width:100%">Send the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
@@ -397,7 +401,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.3';
+const VER='16.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1469,7 +1473,24 @@ $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
 $('undob').onclick=()=>{clearTimeout(ut);save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
 $('a-add').onclick=()=>{pinFor=M.rec;if(M.rec)save('shot-pin',M.rec.id);$('pin').click()};/* one button, offering whichever of the two there is room for */
 $('d-add').onclick=()=>{pinFor=D;if(D)save('shot-pin',D.id);$('pin').click()};
-$('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;
+let picT=0,picTest=false;
+const pout=t=>{clearTimeout(picT);picT=0;picTest=false;const o=$('picout');o.hidden=false;o.textContent=t;note('picker: '+t.replace(/\n/g,' | '))};
+async function picSay(e,tag){clearTimeout(picT);picT=0;picTest=false;
+  const f=[...e.target.files];
+  if(!f.length)return pout(tag+': the picker closed and sent no file.\nEither nothing was chosen, or the choice did not come back.');
+  let out=tag+': '+f.length+' file'+(f.length>1?'s':'')+' came back.';
+  for(const x of f){out+=`\n\n${x.name||'(no name)'}\ntype ${x.type||'(none given)'}, ${(x.size/1024).toFixed(0)} kB`;
+    try{const b=await createImageBitmap(x);out+=`\ndecoded fine, ${b.width} by ${b.height}`;b.close()}
+    catch(err){out+='\nthis browser CANNOT decode it: '+(err&&err.name||'failed')}}
+  pout(out);e.target.value=''}
+$('pictest').onclick=()=>{$('picout').hidden=false;picTest=true;$('picout').textContent='Opening the picker...';
+  picT=setTimeout(()=>pout('With image/*: nothing came back within 90 seconds.\nIf no picker appeared at all, the picker itself is being blocked.'),90000);
+  $('pin').click()};
+$('pictest2').onclick=()=>{$('picout').hidden=false;picTest=true;$('picout').textContent='Opening the picker with no file type set...';
+  picT=setTimeout(()=>pout('With no accept: nothing came back within 90 seconds.'),90000);
+  $('pin2').click()};
+$('pin2').onchange=e=>picSay(e,'With no accept');
+$('pin').onchange=e=>{if(picTest){picSay(e,'With image/*');return}const f=[...e.target.files];e.target.value='';if(!f.length)return;
   const want=pinFor||shots.find(x=>x.id===load('shot-pin',null))||(M.rec&&!M.rec.sample?M.rec:null)||shots[0];
   if(!want){$('hint').textContent='There is no shot to put that picture with yet.';return}
   addPics(f,want)};

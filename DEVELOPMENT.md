@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.3
+## State of play, 22 December 2026: version 16.4
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,35 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.4 — stop guessing: ask the phone**
+16.1, 16.2 and 16.3 were three fixes shipped without evidence, aimed at
+decode, at `display:none` and at a lost target. None of them was the fault:
+on the phone `onchange` never fires at all, so nothing downstream of the
+picker can be the cause. This version collects evidence instead.
+
+Control panel, under the sound test:
+- **Test the photo picker** — opens `#pin` as it is, `accept="image/*"`.
+- **Test it again, any file** — opens `#pin2`, which has no `accept` at all.
+  Some Android builds narrow the chooser badly on `accept`; this isolates it.
+- Both report into a `<pre>` on the page, and into `note()` so the scale
+  report carries it: how many files came back, each one's name, MIME type and
+  size, and whether `createImageBitmap` can decode it. A 90-second timeout
+  writes "nothing came back", which distinguishes a picker that never opened
+  from one that returned empty.
+
+Three outcomes and what each would mean:
+- nothing comes back from either → the picker itself is blocked, and no
+  amount of work on this side of it will help
+- image/* returns nothing but "any file" works → `accept` is the fault
+- both return a file, and it cannot be decoded → the format, as 16.3 assumed
+
+Caught while testing this: the diagnostic swallowed real photos. The first
+version routed `#pin` into the test handler whenever a stale timer id was
+still set, so Add a photo reported nothing and attached nothing. A single
+`picTest` flag, set by a test button and cleared the moment it is used,
+replaced it. Both paths are now checked in the same run — the diagnostic, and
+a real add immediately after it and on a clean load.
 
 **16.3 — a chosen picture is never lost in silence**
 The wall said "No photos yet", so nothing was reaching the database at all. Three
