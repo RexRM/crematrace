@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.1
+## State of play, 22 December 2026: version 16.2
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,21 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.2 — the photo input is no longer display:none**
+`#pin` carried the HTML `hidden` attribute, so it was `display:none`. Android
+pickers are known to behave oddly with a file input that is not in the layout,
+and the gallery can be missing from the chooser. It is now hidden the accessible
+way instead — one pixel, transparent, clipped, still laid out (`.ff`).
+- It has no `capture` attribute, which is right: `capture` would send Android
+  straight to the camera with no gallery at all. Confirmed absent.
+- Checked here that the chooser still opens, still accepts several files, and
+  that the input does not disturb the layout.
+- **Not verified**: whether this is actually what was blocking the gallery on
+  the phone. Headless Chromium has no Android picker to reproduce, so this is a
+  known-good fix for a known-bad pattern, not a confirmed diagnosis. The other
+  candidate is Chrome's own Photos permission on the device, which no page can
+  change.
 
 **16.1 — a picture that lost its shot is no longer lost**
 A photograph is stored against a shot id. If that shot never reached the file —
