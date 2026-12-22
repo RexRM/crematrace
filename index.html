@@ -120,6 +120,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #steps li{border-top:5px solid var(--line);padding-top:4px;font-size:15px;line-height:1.2}
 #steps li.ok,#steps li.on{border-color:currentColor}#steps li.on{font-weight:700}
 #steps b{display:block;font-size:19px;min-height:1.2em}
+#a-note{width:100%;min-height:64px;border:2px solid #7d8d8b;border-radius:10px;padding:10px 12px;background:#fff;color:#12201f;font:inherit;font-size:18px;display:block;margin-top:4px}
+#again{position:sticky;bottom:10px;z-index:5;background:#12201f;color:#fff;border-color:#12201f;font-size:20px;min-height:60px}
 #rate{display:flex;gap:8px}#rate button{flex:1;padding:4px}#rate button[aria-pressed=true]{background:#12201f;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 </style>
@@ -140,7 +142,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
-<div id="after" hidden><div style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
+<div id="after" hidden><div style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-add">Add photo</button><button id="a-bin">Don't keep it</button></div></div>
+<button id="again" hidden>Save and start next shot</button>
 <button id="upd" hidden></button>
 <div id="pi" hidden><button id="pi-" aria-label="One second less">−</button><div role="status"><b id="piv">8 s</b><span>pre-infusion</span></div><button id="pi+" aria-label="One second more">+</button></div>
 <div id="ri" hidden><button id="ri-" aria-label="Shorter ratio">−</button><div role="status"><b id="riv">1:2.5</b><span>target ratio</span></div><button id="ri+" aria-label="Longer ratio">+</button></div>
@@ -279,7 +282,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='12.0';
+const VER='12.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -581,7 +584,10 @@ function sample(raw){
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
     if(g>M.top+.3){M.top=g;M.quiet=t}
     if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
-  else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;if(M.clear&&settled(8)&&Math.abs(raw-M.cup)<3)restart()}
+  else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;
+    /* drips and a wet tray shift the empty reading by a few grams, enough to hide the dosing cup */
+    if(M.clear&&settled(20)&&Math.abs(raw)>.5&&Math.abs(raw)<8){SC.off-=raw;note('empty again, rebased '+raw.toFixed(1));M.raw=0;M.buf=[];return}
+    if(M.clear&&settled(8)&&Math.abs(raw-M.cup)<3)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
 function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filter(p=>p.t<t)}
@@ -631,12 +637,12 @@ const stamp=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',y
 const thumbs=(el,x)=>{el.innerHTML=x?pics(x.id).map(p=>`<button data-p="${esc(p.id)}" aria-label="Photo, ${stamp(p.at)}"><img src="${url(p)}" alt="">${el.id==='d-pics'?`<span>${stamp(p.at)}</span>`:''}</button>`).join(''):''};
 function redraw(){if(M.rec)thumbs($('a-pics'),M.rec);if(D)thumbs($('d-pics'),D);list()}
 async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}catch{bad++}}
-  redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
+  note('photos saved '+ok+(bad?', failed '+bad:''));redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
 /* the comparison line is the barista's choice, never the app's: it appears only when
    "Draw behind next shot" is pressed, and that choice is remembered */
 let ghost=load('shot-ghost',null);
 
-const T={cup:['Zero Dosing Cup','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Weigh ground coffee','Lift the cup off to save it.'],glass:['Load Portafilter\nZero Shot Glass','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
+const T={cup:['Zero Dosing Cup','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Weigh ground coffee','Lift the cup off to save it.'],glass:['Load Portafilter\nZero Shot Glass','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Shot finished','']};
 /* pictures in place of words while weighing */
 const plate=`<rect x="66" y="197" width="188" height="27" rx="9" fill="#0a1514"/><rect x="58" y="189" width="204" height="11" rx="5.5" fill="#e6efed"/><rect x="136" y="206" width="48" height="11" rx="3" fill="#ffd84a"/>`;
 const CP='M108 98L116 183Q117 189 123 189H197Q203 189 204 183L212 98',cupS=(d='')=>`<path d="${CP}" fill="currentColor" fill-opacity="${d?0:.14}" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${d}/>`+(d?'':'<path d="M122 112L127 160" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/>');
@@ -754,7 +760,7 @@ function paint(){
     $('hint').textContent='Lift everything off the scale, then set it back on to zero.';
     $('hint').classList.remove('vh')}
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
-  $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
+  $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';$('again').hidden=s!=='done'||demo;if(s==='done'&&document.activeElement!==$('a-note'))$('a-note').value=M.rec.note||'';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
   if(fresh)offerUpdate();
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
@@ -1123,6 +1129,12 @@ $('md').addEventListener('close',()=>{if($('md').returnValue!=='ok')return;const
   else{M.ground=v;M.typedG=true;if(!M.dose)M.dose=v;beep(880);go('glass')}});
 $('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
+/* written as it is typed, so putting the cup on mid-sentence loses nothing */
+let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>{if(shots.includes(x))put(x)},400)};
+/* the shot is already in the file by now; this only moves on. Anything still on the pan
+   must come off first, or the shot glass would be taken for the dosing cup */
+$('again').onclick=()=>{wake();if(M.s!=='done'||demo)return;if(M.rec){M.rec.note=$('a-note').value;put(M.rec)}const empty=M.raw<5;restart();if(!empty){M.arm=false;paint()}
+  try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 $('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
