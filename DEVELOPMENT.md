@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.8
+## State of play, 22 December 2026: version 15.9
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,22 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.9 — the picture is the control, and the replay pours**
+- A shot with a photograph on it no longer carries an "Add photo" button. The
+  picture shows itself, in the panel and as a thumbnail beside the title, and
+  tapping it opens the viewer, where removing already lived. The button appears
+  only on a shot that has no picture. One fewer control on the shot that most
+  often has one, and the old Add/Remove toggle is gone with it.
+  - Consequence worth knowing: there is now no route to a *second* picture on a
+    shot from the panel. Remove the first, or add both at the finish.
+- Replay now plays the pour underneath it, quietly — 0.044 against the 0.11 the
+  simulator uses — starting at the first real flow rather than at the top of the
+  pre-infusion, looping, and stopping when the replay ends or the dialog closes.
+  It only sounds if the sound switch is on, and it leaves the shared volume as it
+  found it. Replay now sounds like the shot as well as looking like it.
+  - It does not use `playSnd`, which is deliberately gated on `demo` so simulator
+    noises can never leak into a real shot. The replay drives the element itself.
 
 **15.8 — a shot by hand, for anyone without a scale**
 "Continue without a scale" now sits on the connect screen, under the scale

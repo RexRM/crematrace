@@ -394,7 +394,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='15.8';
+const VER='15.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -875,7 +875,9 @@ const stamp=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',y
 /* the newest photo of the shot, beside its name */
 function headThumb(x){const a=x?pics(x.id):[],b=$('d-thumb');
   b.hidden=!a.length;b.innerHTML=a.length?`<img src="${url(a.at(-1))}" alt="">`:'';
-  $('d-add').textContent=a.length?'Remove photo':'Add photos'}
+  /* with a picture on the shot there is nothing to ask for: it shows itself, and the
+     viewer it opens is where removing lives anyway */
+  $('d-add').hidden=!!a.length;$('d-add').textContent='Add a photo'}
 $('d-thumb').onclick=()=>{const a=D?pics(D.id):[];if(a.length)view(a.at(-1))};
 const thumbs=(el,x)=>{const a=x?pics(x.id):[];
   el.innerHTML=a.length
@@ -1370,15 +1372,18 @@ $('mn-s').onclick=()=>{const g=+$('mn-g').value,o=+$('mn-o').value;
 $('noscale').onclick=()=>{wake();mnEl=0;mnShow();$('mn-msg').textContent='';
   $('mn-g').value=$('mn-o').value='';$('mn').showModal();$('mn-g').focus()};
 let rpT=0,rpX=null;
-function rpStop(){clearInterval(rpT);rpT=0}
+const rpPour=on=>{const a=AU.pour;if(!a)return;
+  try{if(on){if(!cfg.snd)return;a.loop=true;a.volume=SNDV.pour*.4;a.currentTime=0;const p=a.play();p&&p.catch&&p.catch(()=>{})}
+    else{a.pause();a.currentTime=0;a.loop=false;a.volume=SNDV.pour}}catch{}};
+function rpStop(){clearInterval(rpT);rpT=0;rpPour(false)}
 function replay(x){const tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]).filter(p=>isFinite(p[0]));
   if(!tr.length){$('d-pmsg').textContent='That shot has no trace to replay.';return}
   rpX=x;const end=tr.at(-1)[0],tgt=x.ground*(x.ratio||2),pre=+x.pre||0;
   $('rp-t').textContent=`${x.name}, ${when(x)} — ${(+x.ground).toFixed(1)} g to ${(+x.out).toFixed(1)} g`;
   $('rp-go').hidden=true;
   if(!$('rp').open)$('rp').showModal();
-  rpStop();
-  let t0=now(),said=0;
+  rpStop();wake();loadSounds();
+  let t0=now(),said=0,wet=false;
   const frame=()=>{const t=now()-t0;
     let i=0;while(i<tr.length-1&&tr[i+1][0]<=t)i++;
     const cut=tr.slice(0,i+1),p=cut.at(-1)||[0,0,0];
@@ -1390,6 +1395,7 @@ function replay(x){const tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]).filter(p=>
     /* the same two cues as the shot itself, at the times they were given */
     if(said<1&&t>=pre&&pre>0){said=1;beep(1250,.3,2)}
     if(said<2&&tgt>0&&p[1]>5&&p[1]+p[2]*.6>=tgt){said=2;beep(523,.2,3)}
+    if(!wet&&p[2]>.25){wet=true;rpPour(true)}
     plot($('rpchart'),cut.length?cut:[[0,0,0]],{tgt,pre,g1:x.gflow||1,dr:x.drip,xf:end+6});
     if(t>end+.8){rpStop();$('rp-l').textContent='Shot finished';$('rp-n').textContent=end.toFixed(0)+' s';
       $('rp-go').hidden=false;beep(880)}};
@@ -1424,13 +1430,7 @@ $('d-del').onclick=()=>{const x=D;x.note=$('d-note').value;D=null;$('dlg').close
 $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
 $('undob').onclick=()=>{clearTimeout(ut);save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
 $('a-add').onclick=()=>{pinFor=M.rec;$('pin').click()};/* one button, offering whichever of the two there is room for */
-$('d-add').onclick=async()=>{const b=$('d-add'),a=D?pics(D.id):[];
-  if(!a.length){pinFor=D;$('pin').click();return}
-  if(b.textContent!=='Tap again to remove'){b.textContent='Tap again to remove';return}
-  const p=a.at(-1);
-  try{await tx('readwrite',o=>o.delete(p.id));PX.set(p.shot,pics(p.shot).filter(q=>q!==p));
-    if(p.url)URL.revokeObjectURL(p.url);redraw();$('d-pmsg').textContent='Photo removed.'}
-  catch{b.textContent='Could not remove'}};
+$('d-add').onclick=()=>{pinFor=D;$('pin').click()};
 $('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length&&pinFor)addPics(f,pinFor)};
 let V=null;const view=p=>{V=p;$('pv-i').src=url(p);
   const sh=shots.find(x=>x.id===p.shot);
