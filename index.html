@@ -239,7 +239,7 @@ section+section h2{margin-top:0}
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
+<div class="row"><button id="tn" aria-pressed="false">Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
@@ -279,7 +279,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.6';
+const VER='11.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -486,6 +486,44 @@ let ac,beansOn=false;
 const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
+/* The guide tone: the shot read by ear.
+   Both hands are on the levers and the eyes belong on the machine, which is the
+   same problem a glider pilot has, and the variometer is the answer the pilots
+   settled on: pitch for how far off you are, silence for the state you do not
+   need telling about, and a quickening blip for the thing that is approaching.
+   A tone that never stops is a tone nobody hears.
+   The flow figure is bumpy — it twitches with every movement of the hand — so
+   pitch follows a slow average rather than the figure itself. It reports a trend
+   you have a second or two to act on, and a warbling tone would report nothing. */
+const TONE={band:.18,span:1.1,lo:300,hi:1400,vol:.11,tau:1.6};
+var TN={osc:null,g:null,sl:0,seen:false,blip:0,t:0,hz:0,quiet:true};
+function toneOff(){const o=TN.osc;if(!o)return;TN.osc=null;
+  try{TN.g.gain.cancelScheduledValues(ac.currentTime);
+    TN.g.gain.setTargetAtTime(0,ac.currentTime,.03)}catch{}
+  setTimeout(()=>{try{o.stop()}catch{}},250);TN.g=null;TN.quiet=true}
+function toneOn(){if(TN.osc||!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=660;g.gain.value=0;
+    o.connect(g).connect(ac.destination);o.start();
+    TN.osc=o;TN.g=g;TN.sl=0;TN.seen=false;TN.blip=0}catch{}}
+function tone(f,w,target,t){
+  if(!cfg.tone||!ac){toneOff();return}
+  if(!TN.osc)toneOn(); if(!TN.osc)return;
+  const dt=Math.max(0,Math.min(1,t-TN.t));TN.t=t;
+  const k=TN.seen?1-Math.exp(-dt/TONE.tau):1;TN.seen=true;TN.sl+=(f-TN.sl)*k;
+  const gf=+cfg.gflow||1,d=TN.sl-gf,at=ac.currentTime;
+  /* nothing to say through the drips, and nothing to say while the flow is right */
+  const quiet=f<.3||Math.abs(d)<=TONE.band;TN.quiet=quiet;
+  try{TN.g.gain.setTargetAtTime(quiet?0:TONE.vol,at,.06);
+    if(!quiet){const hz=Math.max(TONE.lo,Math.min(TONE.hi,660*Math.pow(2,d/TONE.span)));
+      TN.hz=hz;TN.osc.frequency.setTargetAtTime(hz,at,.08)}}catch{}
+  /* the hardest moment on a lever is knowing when to stop without looking down */
+  if(target>0&&w>=target*.7){const p=Math.min(1,(w-target*.7)/(target*.3));
+    if(t-TN.blip>.62-.5*p){TN.blip=t;
+      try{const o=ac.createOscillator(),g=ac.createGain();
+        o.frequency.value=1180;g.gain.setValueAtTime(.18,at);
+        g.gain.exponentialRampToValueAtTime(.001,at+.05);
+        o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.06)}catch{}}}}
 let tick0=0;
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
@@ -756,7 +794,8 @@ function live_(){
   else if(s==='pre'||s==='shot'||s==='done'){const x=s==='done'?{w:M.rec.out,f:0,t:M.rec.time}:M.trace.at(-1)||{w:0,f:0,t:0};v='1:'+(x.w/(M.ground||1)).toFixed(1);u='';
     if(s==='pre'){$('ph-l').textContent='Light pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
     else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent=cfg.stop?'Full pressure':'Lift the glass to finish';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
-    $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);chart()}
+    $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);
+    s==='done'?toneOff():tone(x.f,x.w,(M.ground||0)*RT(),x.t);chart()}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('br').hidden=v==='–'||s==='ready';glass();
   if(s==='beans'){const b=$('art').querySelectorAll('#pile .bn'),n=w<.15?0:Math.ceil(Math.min(1,w/18)*b.length);b.forEach((e,i)=>e.style.opacity=i<n?1:0)}
@@ -1083,11 +1122,14 @@ $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
-  $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide)};
+  $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
+  $('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';$('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
+$('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
+  psay(cfg.tone?'Guide tone on. During a shot you will hear nothing while the flow is near your guide, a tone when it drifts, and a quickening blip as the target nears.':'Guide tone off.')};
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
