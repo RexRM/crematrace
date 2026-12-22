@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.3
+## State of play, 22 December 2026: version 15.5
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,15 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.5 — an Analysis panel, and the dialog back to five buttons**
+A shot's dialog had grown to nine buttons in a day. Replay, the comparison
+line, photos, share, print and the analysis text now sit inside a folding
+Analysis panel, the same pattern the control panel uses. Outside it: Back to
+file, Favourite, the photo thumbnail, Use this recipe, Delete this shot.
+A rule to work to, because that growth happened without anyone deciding: new
+things go in the fold by default and earn a place on the surface only by being
+used nearly every shot.
 
 **15.3 — shot analysis**
 A line under the chart in a shot's dialog, reading the trace and this coffee's
