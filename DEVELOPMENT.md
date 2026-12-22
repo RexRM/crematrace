@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.8
+## State of play, 22 December 2026: version 16.9
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,19 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.9 — chewed and spat out**
+The bean is no longer merely diseased: it has been in the goat's mouth. One
+deep bite out of the right end, the body pushed out of shape and lopsided, the
+fold running the length of it, bruise blotches, dark specks, and a shallow wet
+puddle under it with a drool strand running off to one side.
+- Three rounds to get there, drafted on a standalone page rather than by sitting
+  through the eighteen-second goat run each time.
+  - Sawtooth edges read as a cartoon mouth, not a bite.
+  - A nick off the top read as an apple stalk, and a crease across the middle
+    split the body into two lobes: the whole thing became a bitten apple core.
+  - Bean proportions, wider than tall, with the fold along its length and a
+    single concave bite, read as a chewed coffee bean. That is the one in.
 
 **16.8 — four corrections**
 - **The goat's cup was in pieces from the first frame.** The shard group runs
