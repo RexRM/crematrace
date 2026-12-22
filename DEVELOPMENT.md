@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.5
+## State of play, 22 December 2026: version 15.6
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,14 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.6 — the top row goes**
+"Back to file" and "Favourite" were a full-width pair at the top of every
+shot, costing a band of screen before the name. They are now two 42 px
+controls on one thin right-aligned line: a star that fills in when the shot is
+a favourite, and a cross. The dialog opens on the name and the chart.
+A tap outside closes it too, where there is an outside — the dialog is
+full-bleed on a phone, so in practice the cross and Escape are the ways out.
 
 **15.5 — an Analysis panel, and the dialog back to five buttons**
 A shot's dialog had grown to nine buttons in a day. Replay, the comparison
