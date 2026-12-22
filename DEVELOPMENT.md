@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.7
+## State of play, 22 December 2026: version 15.8
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,21 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.8 — a shot by hand, for anyone without a scale**
+"Continue without a scale" now sits on the connect screen, under the scale
+list. It opens a small dialog: ground weight and yield typed, and a single
+large button that starts and stops a timer. Saving files it in the ordinary
+file with everything a scale shot has except the curve — date, time, both
+weights, grade, notes, photographs, the recipe, and the part of the analysis
+that compares it with your other shots at that grind. `typed` reads "by hand".
+- The chart hides itself when a shot has no trace, rather than drawing an
+  empty pair of axes, and the comparison line goes with it.
+- The shape-of-the-pour half of the analysis needs eight trace points, so it
+  stays silent on these without any special handling.
+- Checked end to end: the button appears, the timer runs and stops, the record
+  saves with the right weights and time, the shot opens, the chart is hidden,
+  and notes and photographs are both there.
 
 **15.7 — Enter App**
 "Activate CremaTrace" said the name two lines below where the cover already

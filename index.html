@@ -183,7 +183,7 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Enter Simulation</button></div>
 <div class="row" style="margin-top:8px"><button id="tofile">Browse my shots</button><button id="topanel">Control panel</button></div>
-<button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button>
+<button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button><button id="noscale" style="width:100%;margin-top:8px">Continue without a scale</button>
 <button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
 <style>
@@ -362,6 +362,14 @@ section+section h2{margin-top:0}
 </details>
 <button id="d-del">Delete this shot</button>
 </div></dialog>
+<dialog id="mn" aria-labelledby="mn-h"><div class="in">
+<h2 id="mn-h">A shot by hand</h2>
+<p>No scale, so the weights are typed and the time is taken by tapping. Everything else — the notes, the photographs, the recipe and your file — works as it always does.</p>
+<div class="row"><label style="flex:1">Ground coffee, g<input id="mn-g" type="number" inputmode="decimal" step="0.1" min="0"></label><label style="flex:1">Yield, g<input id="mn-o" type="number" inputmode="decimal" step="0.1" min="0"></label></div>
+<button id="mn-t" style="width:100%;margin-top:12px;font-size:30px;padding:18px 0">Start</button>
+<p id="mn-msg" role="status"></p>
+<div class="row"><button id="mn-x">Close</button><button id="mn-s">Save this shot</button></div>
+</div></dialog>
 <dialog id="rp" aria-label="Replay of a shot">
 <p id="rp-t"></p>
 <div id="rp-ph"><span id="rp-l"></span><b id="rp-n"></b></div>
@@ -386,7 +394,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='15.7';
+const VER='15.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1340,6 +1348,27 @@ function analyse(x){
 /* a saved shot, played back as it happened: the recorded trace drives the chart and the
    numbers, and the cues land where they actually landed. Only the pull — the weighing
    was never recorded as a trace and inventing it would be a different thing entirely. */
+/* a shot taken by hand. No trace, so no curve — but the date, the time, the weights,
+   the grade, the notes and the photographs are as good as any other shot's. */
+let mnT=0,mnS=0,mnEl=0;
+const mnShow=()=>{$('mn-t').textContent=mnT?`Stop  ${mnEl.toFixed(0)} s`:(mnEl?`Start again  ${mnEl.toFixed(0)} s`:'Start')};
+$('mn-t').onclick=()=>{wake();
+  if(mnT){clearInterval(mnT);mnT=0;mnEl=now()-mnS;beep(880);mnShow();
+    $('mn-msg').textContent=`${mnEl.toFixed(0)} seconds. Type the yield, then save.`;return}
+  mnS=now();mnEl=0;mnT=setInterval(()=>{mnEl=now()-mnS;mnShow()},100);beep(1050,.35);mnShow();
+  $('mn-msg').textContent='Tap again when you stop the shot.'};
+$('mn-x').onclick=()=>$('mn').close();
+$('mn').onclose=()=>{clearInterval(mnT);mnT=0};
+$('mn-s').onclick=()=>{const g=+$('mn-g').value,o=+$('mn-o').value;
+  if(!(g>0)||!(o>0))return $('mn-msg').textContent='Both weights are needed before it can be saved.';
+  clearInterval(mnT);mnT=0;
+  const x={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',
+    roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:0,ground:g,out:o,
+    time:Math.max(1,Math.round(mnEl)),pre:cfg.pre,gflow:cfg.gflow,typed:'by hand',drip:null,rate:0,note:'',fav:false,tr:[]};
+  openF.add(x.name);shots.unshift(x);put(x);list();
+  $('mn').close();mnEl=0;$('mn-g').value='';$('mn-o').value='';mnShow();show(x)};
+$('noscale').onclick=()=>{wake();mnEl=0;mnShow();$('mn-msg').textContent='';
+  $('mn-g').value=$('mn-o').value='';$('mn').showModal();$('mn-g').focus()};
 let rpT=0,rpX=null;
 function rpStop(){clearInterval(rpT);rpT=0}
 function replay(x){const tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]).filter(p=>isFinite(p[0]));
@@ -1370,7 +1399,7 @@ $('rp-go').onclick=()=>{if(rpX)replay(rpX)};
 $('rp-x').onclick=()=>$('rp').close();
 $('rp').onclose=()=>{rpStop();rpX=null};
 $('rp').onclick=e=>{if(e.target===$('rp'))$('rp').close()};
-function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
+function dplot(){if(!D)return;const has=(D.tr||[]).length>1;$('dchart').hidden=!has;if(!has){$('d-vs').textContent='';return}const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(x.roast?`. Roasted ${new Date(x.roast).toLocaleDateString('en-GB',{day:'numeric',month:'long',...(new Date(x.roast).getFullYear()===new Date(+x.id).getFullYear()?{}:{year:'numeric'})})}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
