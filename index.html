@@ -345,7 +345,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='14.2';
+const VER='14.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -958,7 +958,7 @@ function paint(){
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';$('again').hidden=s!=='done'||demo;if(s==='done'&&document.activeElement!==$('a-note'))$('a-note').value=M.rec.note||'';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
   if(fresh)offerUpdate();
-  $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=s!=='shot';$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
+  $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=!(s==='shot'||s==='pre');$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
   const i=order.indexOf(s),st=[['Coffee',i>3?M.ground.toFixed(1)+' g':'',i<4,i>3],['Yield',i>8?M.rec.out.toFixed(1)+' g':i>3&&M.ground?'aim '+(M.ground*RT()).toFixed(0)+' g':'',i===4,i>4],['Shot',i>8?'1:'+(M.rec.out/M.rec.ground).toFixed(1):'',i>5&&i<9,i>8]];
   $('steps').innerHTML=st.map(([n,v,on,ok])=>`<li class="${ok?'ok':on?'on':''}">${n}<b>${v}</b></li>`).join('');
   $('bname').textContent=demo?'':cfg.name||'Tap to name your coffee';
@@ -1384,6 +1384,7 @@ let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
   if(demo&&paused){M.t0+=dt;M.since+=dt;autoT+=dt;if(M.quiet)M.quiet+=dt;if(M.lift)M.lift+=dt;if(M.prev)M.prev+=dt;return}
+  if(M.s==='pre'&&M.t0&&now()-M.t0>=cfg.pre+.6){beep(1250,.3,2);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();

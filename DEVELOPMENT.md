@@ -1,6 +1,27 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.2
+## State of play, 22 December 2026: version 14.3
+
+**14.3 — pre-infusion could not be escaped, and could not end**
+Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
+with no way to reach anything else on the screen. Two separate faults.
+- **No exit.** `back` is hidden during `cup`, `pre` and `shot`, and `fin` only
+  showed in `shot`. So `pre` had no control at all: if the state stalls there,
+  the only way out is reloading the page. Finish and save now shows during
+  pre-infusion too.
+- **The end of pre-infusion was timed off the scale.** The transition fired
+  from `t` on the last point of the trace, and the on-screen countdown and
+  seconds read from the same point — so if the trace stopped arriving, the
+  countdown froze and pre-infusion never ended, which is exactly what the
+  screenshot showed. A watchdog in the tick now moves to full pressure from
+  the wall clock, `cfg.pre + 0.6 s` after `M.t0`, whatever the scale is doing.
+- Root cause of the stalled trace still unknown. Not reproduced here: this
+  environment's headless browser stalls the simulator earlier, at Grind, on
+  both this build and the one from before today's beep changes, so the beeps
+  are not implicated but neither are they cleared. The watchdog makes the
+  symptom survivable rather than explaining it.
+- Verified by reading, not by running: the escape is a one-line condition and
+  the watchdog could not be exercised without getting past the Grind stall.
 
 **14.2 — into the scale's register, but not its voice**
 - `BEEPX` 2 to 3. The family now runs 1560 to 3750 Hz with the common cue at
