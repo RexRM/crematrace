@@ -118,6 +118,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #rp-num b{display:block;font-size:clamp(30px,9vw,42px);line-height:1.05}
 #rp-num span{font-size:15px}
 #rp-t{margin:0;opacity:.7}
+#d-an{margin:8px 0 2px;font-weight:500}
 #chart text,#dchart text{fill:currentColor;font-size:14px;font-weight:600}
 #chart .fl,#dchart .fl{fill:var(--flow)}
 #pi,#ri{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center}
@@ -338,7 +339,7 @@ section+section h2{margin-top:0}
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
 <div class="row"><button id="d-close">Back to file</button><button id="d-star">Favourite</button></div>
 <div><div id="d-head"><button id="d-thumb" hidden aria-label="Photo of this shot"></button><h2 id="d-name" tabindex="0" role="button" title="Tap to rename this coffee"></h2></div><p id="d-when"></p></div>
-<svg id="dchart" role="img" aria-label="Weight and flow for this shot"></svg><p id="d-vs"></p>
+<svg id="dchart" role="img" aria-label="Weight and flow for this shot"></svg><p id="d-an"></p><p id="d-vs"></p>
 <dl id="d-facts"></dl>
 <div><p style="margin-bottom:6px">Taste</p><div id="d-rate"></div></div>
 <div id="d-won" class="won" hidden></div><label for="d-note">Notes<textarea id="d-note" rows="3" placeholder="Sour, bitter, what to change next time"></textarea></label>
@@ -372,7 +373,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='15.2';
+const VER='15.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1289,6 +1290,40 @@ $('d-share').onclick=async()=>{if(!D)return;const b=$('d-share');const was=b.tex
     else dl(f.name,png,'image/png')}
   catch(e){if(e.name!=='AbortError')say('Could not share this shot: '+e.message)}
   b.textContent=was};
+/* What the trace will honestly support, and no more. The strongest reading is against
+   his own shots of the same coffee at the same grind, because that needs no physics:
+   it only needs enough of them. Everything else is description, and where the arm and
+   the puck cannot be told apart without a pressure reading, it says so. */
+const med=a=>{if(!a.length)return null;const b=[...a].sort((p,q)=>p-q),h=b.length>>1;
+  return b.length%2?b[h]:(b[h-1]+b[h])/2};
+function analyse(x){
+  const out=[],tgt=x.ground*(x.ratio||2),tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]),pre=+x.pre||0;
+  const off=+x.out-tgt;
+  out.push(Math.abs(off)<=.8?`Landed on target, ${(+x.out).toFixed(1)} g.`
+    :`${Math.abs(off).toFixed(1)} g ${off>0?'over':'under'} the ${tgt.toFixed(1)} g target.`);
+  /* against his own, which is the only comparison that does not need a theory */
+  const peers=shots.filter(y=>y!==x&&!y.sample&&y.name===x.name&&y.grind===x.grind&&+y.time>0);
+  if(peers.length>=3){
+    const mt=med(peers.map(y=>+y.time)),md=med(peers.filter(y=>y.drip!=null).map(y=>+y.drip));
+    const dt=+x.time-mt;
+    out.push(Math.abs(dt)<2?`In line with your other ${peers.length} at this grind.`
+      :`${Math.abs(dt).toFixed(0)} s ${dt>0?'slower':'faster'} than your usual ${mt.toFixed(0)} s at this grind.`);
+    if(md!=null&&x.drip!=null&&Math.abs(x.drip-md)>=2)
+      out.push(`First drips at ${(+x.drip).toFixed(0)} s against your usual ${md.toFixed(0)}: the puck ran ${x.drip<md?'looser':'tighter'} than normal.`);
+  } else out.push(peers.length?`Only ${peers.length} other shot${peers.length===1?'':'s'} of this coffee at this grind, so there is not enough to compare it with yet.`
+    :'Your first shot of this coffee at this grind, so there is nothing yet to compare it with.');
+  /* the shape of the pour, described rather than diagnosed */
+  const main=tr.filter(p=>p[0]>pre+2&&p[2]>.2);
+  if(main.length>=8){
+    const h=main.length>>1,m1=main.slice(0,h),m2=main.slice(h),
+      av=a=>a.reduce((s,p)=>s+p[2],0)/a.length,f1=av(m1),f2=av(m2),all=av(main),
+      sd=Math.sqrt(main.reduce((s,p)=>s+(p[2]-all)**2,0)/main.length);
+    out.push(f2>f1*1.18?'Flow kept climbing through the shot, which is the bed opening up.'
+      :f2<f1*.82?'Flow fell away towards the end, which is the bed tightening — or your arm easing.'
+      :'Flow held steady once it was running.');
+    if(sd/Math.max(.2,all)>.28)out.push('It was an unsteady pour. On a lever that is as likely to be the hand as the coffee, and without a pressure reading the two cannot be separated.');
+  }
+  return out.join(' ')}
 /* a saved shot, played back as it happened: the recorded trace drives the chart and the
    numbers, and the cues land where they actually landed. Only the pull — the weighing
    was never recorded as a trace and inventing it would be a different thing entirely. */
@@ -1327,6 +1362,7 @@ function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(x.roast?`. Roasted ${new Date(x.roast).toLocaleDateString('en-GB',{day:'numeric',month:'long',...(new Date(x.roast).getFullYear()===new Date(+x.id).getFullYear()?{}:{year:'numeric'})})}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
   $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('d-an').textContent=analyse(x);
   $('d-rate').innerHTML=grades(x.rate,'dr');won($('d-won'),x);
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
   $('d-ghost').setAttribute('aria-pressed',x.id===ghost);$('d-ghost').textContent=x.id===ghost?'On the graph next time':'Draw behind next shot';$('d-use').textContent='Use this recipe';}

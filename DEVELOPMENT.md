@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.2
+## State of play, 22 December 2026: version 15.3
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,13 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.3 — shot analysis**
+A line under the chart in a shot's dialog, reading the trace and this coffee's
+own history. See the Shot analysis section below for what it will and will not
+say. Checked against seven contrived shots: four ordinary ones, a fast loose
+one over target with early drips and a climbing flow, an unsteady pour, and a
+lone shot at its own grind. Each drew the right remark.
 
 **15.2 — watch a saved shot again**
 "Watch it again" in a shot's dialog replays that shot from its stored trace:
@@ -323,8 +330,25 @@ resistance is the only honest basis for saying ease off or push harder
 while the shot is still running.
 
 ## Shot analysis
-Comment on a finished shot against its target, with a store of remarks
-for the bad ones.
+Built in 15.3. A line of plain English under a shot's chart, in its dialog.
+What it says, in the order it says it:
+- **Against the target.** On target within 0.8 g, or how far over or under.
+- **Against his own shots of the same coffee at the same grind**, once there
+  are three or more: how far the time sits from the median, and first drips
+  against their median when they differ by 2 s or more. This is the strongest
+  reading in the function because it needs no theory — only enough shots. With
+  fewer than three it says so rather than guessing.
+- **The shape of the pour**, described and not diagnosed. Mean flow in the
+  second half against the first: climbing is the bed opening, falling away is
+  the bed tightening *or the arm easing*, and it says both because without a
+  pressure reading the two cannot be separated.
+- **Steadiness.** Coefficient of variation above 0.28 earns a remark, with the
+  same caveat: on a lever an unsteady pour is as likely to be the hand.
+
+Deliberately not: a score, a verdict, or advice on what to change. The chalice
+and the goats are the fun; this is the instrument.
+
+Still wanted: the same line on the finish screen, not only in the file.
 
 ## Scales
 - Use the Timemore Dot's hardware flow rate. Parser written as
