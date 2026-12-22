@@ -1,5 +1,45 @@
 # CremaTrace — development list
 
+## State of play, 22 December 2026: version 13.4
+What changed in the bug-hunting session of 22 December (12.0 to 13.4), for
+whoever picks this up next. Rex asked for these; each was checked by replaying
+his real scale logs through the app, except where noted.
+
+**Scale and steps**
+- One tap, "Save and start next shot", ends a shot. It is already saved by
+  then. Putting the empty dosing cup back on does the same.
+- Wiping the drip tray was the root of the wrong coffee weights. A tray lifted,
+  wiped, wetted or put back while grinding, or before the glass, now resets the
+  empty reading. Still not handled: wiping while a cup or glass is on the scale.
+- "Type the weight" on the first screen goes straight to the glass. It used to
+  wait for a cup, and took the shot glass for one.
+- A glass added late at Ready is zeroed. If something was on the scale when it
+  was switched on, the hint says to lift it off and put it back.
+- Reports now log photos saved, typed weights and the Back button.
+
+**Finish screen**
+- Comments box under the grade, saved as it is typed.
+- Grades 1 to 5, then a chalice icon with no words, stored as 6.
+- The chalice plays Crema, the app's own invented goddess: golden bean, choir,
+  gong, liquid gold, slurp. A 1 plays Kaldi's goats. Ten random lines each.
+  Full screen, tap to skip, then back to the comments.
+- Finished simulated shots can be graded too, with nothing saved, so nobody has
+  to fib in their own log to see the show.
+
+**Look and sound**
+- Version and copyright on the opening screen. Silver basket with finer holes.
+  Stream leaves the spout.
+- Beeps are longer and softer. In the simulator, beans pour three times, each
+  shorter than the last, and the grinder runs twice as long.
+
+**Releasing**
+- Each release bumps VER in index.html and the cache name in sw.js together.
+
+**Not yet confirmed on the real phone and scale**
+- The tray fix, and how the new sounds actually sound.
+
+---
+
 Ideas noted but not built, roughly in order of appeal.
 
 ## Bean labels with recipes
