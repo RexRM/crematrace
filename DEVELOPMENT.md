@@ -329,6 +329,14 @@ to a machine that acts on it. On a lever the human is the pump, so
 resistance is the only honest basis for saying ease off or push harder
 while the shot is still running.
 
+## Goats and Gods
+A name for the grading, from Rex. Better than anything in the app: two words,
+the whole range of outcomes, and the joke sits in the "and". Worth using if
+the chalice and the goats are ever written up, or if the app gains a page
+explaining itself — a short illustrated piece on why a shot logger has a
+goddess and a herd of goats in it would do more for the app than another
+feature would.
+
 ## Shot analysis
 Built in 15.3. A line of plain English under a shot's chart, in its dialog.
 What it says, in the order it says it:
