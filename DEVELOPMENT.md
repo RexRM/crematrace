@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.7
+## State of play, 22 December 2026: version 16.8
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,29 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.8 — four corrections**
+- **The goat's cup was in pieces from the first frame.** The shard group runs
+  with `animation-fill-mode: both` and a 16.75 s delay, so the backwards fill
+  painted its 0% keyframe - `opacity:1` - for the whole wait, straight over the
+  intact cup. The CSS `opacity:0` on the class never stood a chance against it.
+  0% is now `opacity:0` with a step to 1 at 0.1%. The cup is whole until the
+  shards are thrown, and the cracks draw in as they always did.
+- **The bean lies on its side and looks ill.** Redrawn horizontal, on a lumpy
+  outline rather than a clean ellipse, with olive and khaki blotches, four dark
+  specks and a wavering crease. Scaled up by a third so the crease reads as a
+  bean rather than a blob, with the halo widened to match.
+- **The pour stopped before the shot did.** `loopSnd` passed `k!=='pour'`, so
+  the pour was the one looping sound not allowed to loop, and the clip is 38.0 s
+  against shots that run longer. It now loops like the others; `loopSnd(null)`
+  and `stopAllSnd` already stop it.
+- **The drops land on the yellow prompt.** The fall distance is now measured
+  from the basket's bottom to the top of `#phase` at spawn time, and the run is
+  a fraction of the prompt's own height, so each drop lands on it and streaks
+  down it rather than past it. They also hold off until the last 3.2 s of
+  pre-infusion instead of starting at the first trace of liquid.
+  Measured: prompt spans y 333-399, first drop with 4 s left on the clock, and
+  10 of 15 sampled positions on the prompt itself.
 
 **16.7 — the first drops leave the drawing**
 In the simulator's pre-infusion, drops now fall out of the bottom of the basket,

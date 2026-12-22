@@ -312,7 +312,7 @@ section+section h2{margin-top:0}
 #god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.4s infinite both}
 #god .stain{animation:gsn 3.2s ease-out 4.7s both}
 @keyframes gcp{from{opacity:1}to{opacity:0}}
-@keyframes gsd{0%{opacity:1;transform:translate(0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes grv{0%{opacity:0;transform:scale(.25)}100%{opacity:1;transform:scale(1)}}
 @keyframes gbn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes gsn{0%{opacity:0;transform:translateY(-10px)}30%{opacity:.35}100%{opacity:.62;transform:none}}
@@ -422,7 +422,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.7';
+const VER='16.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -628,7 +628,7 @@ function pauseSnd(p){for(const k in AU){const a=AU[k];
   if(p){if(!a.paused){a._was=true;a.pause()}}else if(a._was){a._was=false;const q=a.play();q&&q.catch(()=>{})}}}
 /* one looping sound at a time, chosen by whatever picture is on screen */
 function loopSnd(k){if(curLoop===k)return;if(curLoop)stopSnd(curLoop);
-  curLoop=k;if(k)playSnd(k,k!=='pour')}
+  curLoop=k;if(k)playSnd(k,true)}
 let ac;
 /* rounded and held rather than struck: a soft start, a steady middle, a gentle finish */
 /* every beep was pitched where a small speaker is weakest. One number moves them all
@@ -756,7 +756,7 @@ function sample(raw){
     if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
     /* the very first liquid, long before the 0.5 g that counts as first drips:
        in the simulator those drops leave the drawing and fall down the screen */
-    if(demo&&s==='pre'&&(g>0||f>0)){rainF=f;rainStart()}
+    if(demo&&s==='pre'&&t>=cfg.pre-3.2){rainF=Math.max(f,.5);rainStart()}
     if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);M.quiet=t;go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(523,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
@@ -902,7 +902,7 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 <g class="cupg"><path d="M124 456L140 536Q142 546 154 546H252Q264 546 266 536L282 456Z" fill="#b8a78c" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M280 474Q318 470 312 500Q306 522 270 518" fill="none" stroke="#2c2016" stroke-width="8"/><ellipse cx="203" cy="456" rx="79" ry="11" fill="#4b4a26" stroke="#2c2016" stroke-width="5"/><g class="stain" fill="#5b4a26"><path d="M166 462q7 24 3 48q-3 7 -7 1q-6 -26 -2 -49z"/><path d="M216 462q-6 32 2 66q4 8 8 1q6 -36 -2 -67z"/><path d="M252 462q7 18 3 34q-3 6 -7 1q-5 -18 -2 -35z"/><ellipse cx="190" cy="528" rx="15" ry="8"/><ellipse cx="243" cy="514" rx="11" ry="6"/></g>
 <path class="crk" d="M160 466l12 20l-10 14l16 18" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
 <path class="crk crk2" d="M236 470l-9 24l12 16l-7 22" fill="none" stroke="#2c2016" stroke-width="3.4" stroke-linejoin="round"/></g>
-<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g class="rev"><circle cx="203" cy="512" r="58" fill="#a8bf6e" opacity=".16"/><g class="bn2"><ellipse cx="203" cy="512" rx="30" ry="41" fill="#a8bf6e" stroke="#44521f" stroke-width="4"/><path d="M203 473Q191 492 197 512Q203 532 203 551" fill="none" stroke="#44521f" stroke-width="4.5" stroke-linecap="round"/><path d="M186 487Q178 503 182 519" fill="none" stroke="#cfe09b" stroke-width="4" stroke-linecap="round" opacity=".75"/></g></g></svg>`;
+<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g class="rev"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><g transform="translate(203 512) scale(1.32) translate(-203 -512)"><g class="bn2"><path d="M161 513Q162 489 180 482Q197 476 212 480Q234 484 244 500Q249 511 243 524Q233 541 211 545Q192 549 177 540Q162 532 161 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".85"><ellipse cx="185" cy="497" rx="13" ry="9" fill="#6f7c38" transform="rotate(-18 185 497)"/><ellipse cx="226" cy="527" rx="11" ry="8" fill="#6f7c38" transform="rotate(14 226 527)"/><ellipse cx="230" cy="495" rx="8" ry="6" fill="#8d8248" transform="rotate(-24 230 495)"/><ellipse cx="190" cy="534" rx="7" ry="5" fill="#8d8248"/></g><g fill="#4a4420"><circle cx="207" cy="492" r="3.4"/><circle cx="216" cy="536" r="2.8"/><circle cx="173" cy="519" r="2.6"/><circle cx="236" cy="512" r="2.2"/></g><path d="M166 510Q183 521 203 514Q223 507 241 517" fill="none" stroke="#44521f" stroke-width="4.5" stroke-linecap="round"/><path d="M179 492Q192 486 206 488" fill="none" stroke="#c6d79a" stroke-width="3.6" stroke-linecap="round" opacity=".6"/></g></g></g></svg>`;
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
 $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */
@@ -1103,7 +1103,9 @@ function rainDrop(){const r=$('rain');if(!r||M.s!=='pre')return rainStop();
   const pf=$('pf'),bx=pf&&!pf.hidden?pf.getBoundingClientRect():null,
     b=bx?bx.bottom-8:innerHeight*.26,cx=bx?bx.left+bx.width/2:innerWidth/2,sp=bx?bx.width*.3:26;
   const i=document.createElement('i');
-  const fall=(44+Math.random()*78)|0,run=(110+Math.random()*150)|0,d=(2.1+Math.random()*1.3).toFixed(2);
+  const ph=$('phase'),py=ph&&!ph.hidden?ph.getBoundingClientRect():null;
+  const land=py?py.top+6-b:92,deep=py?py.height-16:52;
+  const fall=(land+Math.random()*10)|0,run=(deep*(.55+Math.random()*.45))|0,d=(1.5+Math.random()*.7).toFixed(2);
   i.style.cssText=`left:${(cx+(Math.random()*2-1)*sp)|0}px;top:${b|0}px;--fall:${fall}px;--run:${run}px;--d:${d}s`;
   r.appendChild(i);setTimeout(()=>i.remove(),(+d+1)*1000)}
 function rainStart(){if(rainT||!$('rain'))return;rainDrop();
