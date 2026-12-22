@@ -1,6 +1,24 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.8
+## State of play, 22 December 2026: version 13.9
+
+**13.9 — beeps, and the goddess**
+- **Every beep is an octave up.** They sat where a phone speaker is weakest. One
+  constant, `BEEPX`, scales them all, so the intervals between them are
+  unchanged; set it to 4 for two octaves. The scales' own beep frequency is not
+  published by Acaia or Bookoo and nobody appears to have measured it — worth
+  recording one and matching it, so the app and the hardware agree.
+- **The goddess no longer ends in a slurp.** It ends in light: a long run of
+  high twinkles and a last soft gong.
+- **The gold pours for longer and sparkles as it falls.** Stream and chalice
+  animations run 10.4 s rather than 7.6, the stream holds to 86% instead of
+  79%, and six new sparks come up over the falling stream and the pool between
+  5.4 and 7.4 s. The dialog now closes at 11.2 s.
+- **The chalice arrives rather than appears.** It fades up from 72% scale at
+  almost triple brightness, overshoots very slightly, and settles.
+- **The six is dull until it is won.** It had a gold gradient, which gave the
+  surprise away before anyone pressed it. Now it looks like the other grades,
+  with the chalice at 40% opacity, and only lights up once chosen.
 
 **13.8 — photos become findable**
 - **Photo wall.** A fifth arrangement in the file's group selector, beside By
