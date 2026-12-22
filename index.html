@@ -287,7 +287,7 @@ section+section h2{margin-top:0}
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
-<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
+<div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
@@ -301,6 +301,7 @@ section+section h2{margin-top:0}
 <p class="pt">Grinder performance</p>
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
+<button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
 <p class="pt">Version</p>
 <p id="vmsg" class="hint" style="margin:0 0 8px"></p>
 <button id="chk" style="width:100%">Check for an update</button>
@@ -340,7 +341,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='13.6';
+const VER='13.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -672,7 +673,7 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10)cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){if($('god').open)$('god').close();M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
@@ -681,7 +682,7 @@ function restart(){if($('god').open)$('god').close();M.tare=0;M.typedD=M.typedG=
 let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
 const file=()=>shots;
 /* a shot nobody has graded yet keeps its place on the page until it is graded, kept or binned,
    because the tasting often happens an hour after the pulling */
@@ -1075,19 +1076,30 @@ ${dots}<circle cx="${BX(h[1])}" cy="${BY(h[0])}" r="4.4" fill="none" stroke="cur
 <circle cx="${BX(h[1])}" cy="${BY(h[0])}" r="2.9" fill="currentColor"/></svg>`}
 /* beans in against grounds out, as a percentage of the beans. Only shots where both were really
    weighed count, and anything over a tenth adrift is a mis-weigh, not a grinder */
-function grindStats(){const all=shots.filter(x=>!x.sample&&!x.typed&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
+let grB=null;
+const bare=()=>shots.filter(x=>!x.sample&&!x.grinder);
+/* offered only once a grinder is named and there are blank shots to label; undo touches only those */
+function grBtn(){const g=String(cfg.grinder||'').trim(),n=bare().length;$('gr-b').hidden=!grB&&!(g&&n);
+  $('gr-b').textContent=grB?`Undo: ${grB.ids.length} shot${grB.ids.length>1?'s':''} marked as ${grB.g}`:`Mark ${n} earlier shot${n>1?'s':''} as ${g}`}
+$('gr-b').onclick=()=>{if(grB){shots.forEach(x=>{if(grB.ids.includes(x.id)&&x.grinder===grB.g)x.grinder=''});grB=null}
+  else{const g=String(cfg.grinder||'').trim(),a=bare();if(!g||!a.length)return;a.forEach(x=>x.grinder=g);grB={g,ids:a.map(x=>x.id)}}
+  cache();list()};
+function grindStats(){grBtn();
+  /* with no grinder named, or only one ever used, every shot counts. Once there are two, only the one in use */
+  const key=v=>String(v||'').trim().toLowerCase(),me=key(cfg.grinder),only=me&&shots.some(x=>x.grinder&&key(x.grinder)!==me);
+  const all=shots.filter(x=>(!only||key(x.grinder)===me)&&!x.sample&&!x.typed&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
     ok=all.filter(x=>Math.abs(e(x))<=10),odd=all.length-ok.length,n=ok.length,sg=v=>{const t=Math.abs(v).toFixed(1);return(t==='0.0'?'':v<0?'\u2212':'+')+t};
   $('gr-n').hidden=!n;if(!n){$('gr-t').textContent='Nothing to go on yet. It needs shots where the beans and the grounds were both weighed.';return}
   const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),avg=a=>sum(a,x=>x.ground-x.dose)/sum(a,x=>x.dose)*100,g=sum(ok,x=>x.ground-x.dose)/n,v=ok.map(e),last=[...ok].sort((a,b)=>b.id-a.id);
   $('gr-a').textContent=sg(avg(ok))+'%';$('gr-l').textContent=sg(e(last[0]))+'%';
-  $('gr-t').textContent=`From ${n} shot${n>1?'s':''} with both weighed, ${Math.abs(g)<.05?'the same comes out as goes in, to within 0.05 g':`${Math.abs(g).toFixed(1)} g ${g<0?'less':'more'} comes out than goes in`} on average.`
+  $('gr-t').textContent=`From ${n} ${only?cfg.grinder.trim()+' ':''}shot${n>1?'s':''} with both weighed, ${Math.abs(g)<.05?'the same comes out as goes in, to within 0.05 g':`${Math.abs(g).toFixed(1)} g ${g<0?'less':'more'} comes out than goes in`} on average.`
     +(n>1?` Shots ranged from ${sg(Math.min(...v))}% to ${sg(Math.max(...v))}%.`:'')+(n>=20?` Last ten: ${sg(avg(last.slice(0,10)))}%.`:'')
     +(n<10?' Early days: the scale reads to 0.1 g, about half a percent, so one shot means little.':'')
     +(odd?` ${odd} left out as mis-weighed, more than 10% adrift.`:'')}
 function list(){
   pend();grindStats();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
-  const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.roaster,x.country,x.grind,x.note].join(' ').toLowerCase().includes(q)));
+  const hit=file().filter(x=>(!favOnly||x.fav)&&(!q||[x.name,x.roaster,x.country,x.grind,x.grinder,x.note].join(' ').toLowerCase().includes(q)));
   const gb=$('group').value;
   /* the file is arranged by whatever is being thought about: the coffee, where it grew,
      who roasted it, or simply when it was drunk */
@@ -1105,6 +1117,7 @@ function list(){
     file().forEach(x=>{const v=(x[f]||'').trim();if(v&&!m.has(v.toLowerCase()))m.set(v.toLowerCase(),v)});
     return [...m.values()].sort((a,b)=>a.localeCompare(b))};
   $('l-country').innerHTML=had('country').map(v=>`<option value="${esc(v)}">`).join('');
+  $('l-grinder').innerHTML=had('grinder').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
   $('log').innerHTML=[...by].map(([n,a])=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
     if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:r.out/r.ground-p.out/p.ground);
@@ -1138,8 +1151,9 @@ function setField(f,v){
   $('d-pmsg').textContent=`${f==='country'?'Country':'Roaster'} set for ${n.length>1?`all ${n.length} `:'the '}${esc(D.name)} shot${n.length>1?'s':''}.`}
 $('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
   const f=d.dataset.f,was=D[f]||'';
-  askIn(d.querySelector('dd'),was,f==='country'?'Where it grew':'Who roasted it',
-    v=>{if(v!==was)setField(f,v)})};
+  askIn(d.querySelector('dd'),was,f==='country'?'Where it grew':f==='grinder'?'Which grinder':'Who roasted it',
+    /* a coffee has one roaster, but may meet several grinders, so that one is set shot by shot */
+    v=>{if(v===was)return;if(f==='grinder'){D.grinder=v;put(D);detail()}else setField(f,v)})};
 $('d-name').onclick=()=>{const x=D;if(!x)return;
   askIn($('d-name'),x.name,'Coffee name',nm=>{
     if(!nm||nm===x.name)return;
@@ -1212,7 +1226,7 @@ function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
-  $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-rate').innerHTML=grades(x.rate,'dr');won($('d-won'),x);
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
   $('d-ghost').setAttribute('aria-pressed',x.id===ghost);$('d-ghost').textContent=x.id===ghost?'On the graph next time':'Draw behind next shot';$('d-use').textContent='Use this recipe';}
@@ -1222,7 +1236,7 @@ $('d-note').onchange=e=>{if(D&&e.target.value!==(D.note||'')){D.note=e.target.va
 $('d-star').onclick=()=>{D.fav=!D.fav;put(D);detail()};
 $('d-rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r;if(r){D.rate=D.rate===r?0:r;put(D);detail();verdict(D)}};
 $('d-ghost').onclick=()=>{ghost=ghost===D.id?null:D.id;save('shot-ghost',ghost);detail();dplot();list()};
-$('d-use').onclick=()=>{Object.assign(cfg,{name:D.name,grind:D.grind,pre:+D.pre,ratio:D.ratio||2,date:D.roast||cfg.date});save('shot-cfg',cfg);fill();paint();detail();dplot();list();$('d-use').textContent='Recipe set for next shot'};
+$('d-use').onclick=()=>{Object.assign(cfg,{name:D.name,grind:D.grind,grinder:D.grinder||cfg.grinder||'',pre:+D.pre,ratio:D.ratio||2,date:D.roast||cfg.date});save('shot-cfg',cfg);fill();paint();detail();dplot();list();$('d-use').textContent='Recipe set for next shot'};
 let last=null,ut;
 function bin(x){last=x;shots=shots.filter(y=>y!==x);if(ghost===x.id)pickGhost();cache();save('shot-trash',[...load('shot-trash',[]),x.id]);
   if(M.s==='done'&&M.rec===x){restart();M.arm=M.raw<5}list();$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undo').hidden=true;dropPics(x.id)},10000)}
@@ -1240,7 +1254,7 @@ const say=t=>$('csvmsg').textContent=t;
 /* the sound test and the scale report live in the control panel, so they answer there */
 const psay=t=>$('panmsg').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Time','Coffee','Roasted','Grind','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note])];
+  const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
 $('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"photos":['];let n=0;
   for(const x of shots)for(const p of pics(x.id)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(p.blob)});part.push((n++?',':'')+JSON.stringify({id:p.id,shot:p.shot,at:p.at,data}))}
@@ -1317,13 +1331,13 @@ $('again').onclick=()=>{wake();if(M.s!=='done'||demo)return;if(M.rec){M.rec.note
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 $('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||!x)return;x.rate=r;put(x);if(demo)clearTimeout(loopT);paint();verdict(x);if(demo&&!$('god').open)again()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
-const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
+const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['grinder','s-grinder'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
-FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
+FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}if(k==='grinder'){grB=null;grindStats()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};

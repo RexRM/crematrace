@@ -1,7 +1,7 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.6
-What changed in the bug-hunting session of 22 December (12.0 to 13.6), for
+## State of play, 22 December 2026: version 13.7
+What changed in the bug-hunting session of 22 December (12.0 to 13.7), for
 whoever picks this up next. Rex asked for these; each was checked by replaying
 his real scale logs through the app, except where noted.
 
@@ -37,7 +37,7 @@ his real scale logs through the app, except where noted.
 **Control panel**
 - Grinder performance: grounds out against beans in, as a percentage, from every
   shot where both were weighed. Typed weights and anything over 10% adrift are
-  left out.
+  left out. With two or more named grinders it covers only the one in use.
 
 **Releasing**
 - Each release bumps VER in index.html and the cache name in sw.js together.
@@ -104,8 +104,10 @@ OCR of a roaster's own printed bag stays a separate, harder problem.
 ## Comparing grinders
 Once there is enough data, set shots from different grinders side by side:
 retention, how much it varies, and how the shots flowed and tasted.
-Needs each shot to record which grinder made it. It does not yet, so shots
-pulled before that is added cannot be told apart later.
+From 13.7 each shot records its grinder, from an optional box beside the grind
+setting. Blank is fine and must stay fine: no prompts, no warnings. Older shots
+are blank: set one from its own page, or all the blank ones at once from the
+Control panel, which has an undo. Shots already labelled are never changed.
 
 ## Roast presets
 Light, medium and dark keys setting the ratio and pre-infusion defaults.
