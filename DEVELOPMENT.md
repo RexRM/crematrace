@@ -329,13 +329,18 @@ to a machine that acts on it. On a lever the human is the pump, so
 resistance is the only honest basis for saying ease off or push harder
 while the shot is still running.
 
-## Goats and Gods
-A name for the grading, from Rex. Better than anything in the app: two words,
-the whole range of outcomes, and the joke sits in the "and". Worth using if
-the chalice and the goats are ever written up, or if the app gains a page
-explaining itself — a short illustrated piece on why a shot logger has a
-goddess and a herd of goats in it would do more for the app than another
-feature would.
+## Names
+Rex's, and better than what was there.
+- **Goats and Goddesses** — the grading, both ends of it. The contrast carries
+  the joke, and it is accurate: there are no gods in the app, there is
+  Cremaria. ("Goats and Gods" was the first try and rattles; this alliterates
+  on the hard Go- and has some swing to it.) Worth using if the chalice and
+  the goats are ever written up, or if the app gains a page explaining itself.
+- **The Crema Trace** — the chart itself, weight and flow on one set of axes
+  with the numbers above it. Names the app's central artefact after the app,
+  or the other way about.
+- **Goddess Cremaria** — her full style, where she is being introduced rather
+  than delivering a verdict. In the app she stays plain Cremaria.
 
 ## Shot analysis
 Built in 15.3. A line of plain English under a shot's chart, in its dialog.
