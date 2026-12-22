@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.5
+## State of play, 22 December 2026: version 14.6
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,15 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**14.6 — bean age said as bean age**
+"Roasted 11 days before" read as a statement about the pull rather than about
+the coffee. Both places now say it as the age of the beans: a shot reads
+"Beans 11 days off roast", or "Beans roasted that day" at nought, and the bag
+button reads "11 days off roast, grind 4", or "roasted today". Singular where
+it should be. The two numbers remain different things and should: the bag
+button counts from the roast date to today and moves with it, while the one on
+a shot is how old the beans were at that shot and is history.
 
 **14.5 — a photo beside the name**
 - The newest photo of a shot now shows as a 72 px thumbnail floated to the

@@ -349,7 +349,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='14.5';
+const VER='14.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -976,7 +976,7 @@ function paint(){
   $('loopb').hidden=!(demo&&s==='done');
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing is saved here.';
-  const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?`${d} days old, `:'')+`grind ${cfg.grind||'?'}`;
+  const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?(d===0?'roasted today, ':`${d} day${d===1?'':'s'} off roast, `):'')+`grind ${cfg.grind||'?'}`;
   $('after').classList.toggle('sim',demo);$('a-q').textContent=demo?'Try a grade. Nothing is saved here.':'How did it taste?';if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done'){$('rate').innerHTML=grades(M.rec.rate,'r');won($('a-won'),M.rec);godG()};
   live_();status();
@@ -1267,7 +1267,7 @@ $('d-share').onclick=async()=>{if(!D)return;const b=$('d-share');const was=b.tex
 function dplot(){if(!D)return;const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
-  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. Roasted ${age} days before`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
+  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(age>=0?`. ${age===0?'Beans roasted that day':`Beans ${age} day${age===1?'':'s'} off roast`}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
   $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-rate').innerHTML=grades(x.rate,'dr');won($('d-won'),x);
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'Favourite, saved':'Favourite';
