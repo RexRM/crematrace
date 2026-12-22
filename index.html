@@ -310,11 +310,19 @@ section+section h2{margin-top:0}
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
 #god .rev{transform-box:fill-box;transform-origin:center;animation:grv 1s cubic-bezier(.2,1.5,.4,1) 17.3s both}
 #god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.4s infinite both}
+#god .dp{fill:#c3cf4a;stroke:#7d8b2e;stroke-width:1.6;transform-box:fill-box;transform-origin:center top;opacity:0;animation:gdp 2.8s ease-in 18s infinite both}
+#god .d2{animation-delay:19s}
+#god .d3{animation-delay:19.9s}
 #god .stain{animation:gsn 3.2s ease-out 4.7s both}
 @keyframes gcp{from{opacity:1}to{opacity:0}}
 @keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes grv{0%{opacity:0;transform:scale(.25)}100%{opacity:1;transform:scale(1)}}
 @keyframes gbn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes gdp{0%{opacity:0;transform:translateY(-5px) scale(.25,.35)}
+ 16%{opacity:.95;transform:translateY(0) scale(1,1)}
+ 30%{transform:translateY(2px) scale(.8,1.4)}
+ 70%{opacity:.9;transform:translateY(13px) scale(.75,1.15)}
+ 100%{opacity:0;transform:translateY(19px) scale(1.2,.4)}}
 @keyframes gsn{0%{opacity:0;transform:translateY(-10px)}30%{opacity:.35}100%{opacity:.62;transform:none}}
 #god .stain{transform-box:fill-box;transform-origin:center top}@keyframes gsa{0%{opacity:0}20%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #god .stk{animation:gsm 1.6s ease-in-out infinite alternate}@keyframes gsm{from{transform:translateY(6px);opacity:.35}to{transform:translateY(-6px);opacity:.95}}
@@ -422,7 +430,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.1';
+const VER='17.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -656,17 +664,21 @@ let ac;
    little second harmonic rather than the square wave a buzzer makes: the app has things
    to say that the scale does not, and the ear should know which box is talking. */
 const BEEPX=3,BEEPD=.55,BEEPV=.1;
-const beep=(f0,d=.12,n=1)=>{if(!ac||!cfg.snd)return;const f=f0*BEEPX;d=Math.max(.045,d*BEEPD);
+const beep=(f0,d=.12,n=1,soft=false)=>{if(!ac||!cfg.snd)return;const f=f0*(soft?1.08:BEEPX);d=Math.max(soft?.14:.045,d*BEEPD*(soft?1.9:1));
   /* the rise has to shorten with the beep or a short one is all rise and no note */
-  const up=Math.min(.012,d*.28);
+  const up=soft?Math.min(.05,d*.35):Math.min(.012,d*.28);
+  let lp=null;if(soft){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=f*1.7;lp.Q.value=.6;lp.connect(ac.destination);
+    setTimeout(()=>{try{lp.disconnect()}catch{}},(n*(d+.07)+1.8)*1000)}
   /* a short pip on its own sounds like a fault; a little room behind it sounds like a signal */
   const dl=ac.createDelay(.5),fb=ac.createGain(),wet=ac.createGain();
   dl.delayTime.value=.07;fb.gain.value=.26;wet.gain.value=.3;
   dl.connect(fb).connect(dl);dl.connect(wet).connect(ac.destination);
   setTimeout(()=>{try{dl.disconnect();fb.disconnect();wet.disconnect()}catch{}},(n*(d+.07)+1.6)*1000);
   for(let i=0;i<n;i++){const t=ac.currentTime+.01+i*(d+.07),g=ac.createGain();
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(BEEPV,t+up);g.gain.setValueAtTime(BEEPV,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);
-    g.connect(ac.destination);g.connect(dl);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(soft?BEEPV*.85:BEEPV,t+up);
+    g.gain.setValueAtTime(soft?BEEPV*.85:BEEPV,t+d*(soft?.45:.6));
+    soft?g.gain.setTargetAtTime(0,t+d*.45,d*.3):g.gain.linearRampToValueAtTime(0,t+d);
+    g.connect(lp||ac.destination);g.connect(dl);
     for(const[k,v]of[[1,1],[2,.12]]){const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f*k;h.gain.value=v;o.connect(h).connect(g);o.start(t);o.stop(t+d+.02)}}};
 
 /* Guide tone. */
@@ -775,7 +787,7 @@ function sample(raw){
     /* the very first liquid, long before the 0.5 g that counts as first drips:
        in the simulator those drops leave the drawing and fall down the screen */
     if(demo&&s==='pre'&&t>=cfg.pre-3.2){rainF=Math.max(f,.5);rainStart()}
-    if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);M.quiet=t;go('shot')}
+    if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2,true);M.quiet=t;go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(523,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
     if(g>M.top+.3){M.top=g;M.quiet=t}
@@ -891,7 +903,7 @@ function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;wake();hus
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
   gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:21000);
-  if(cfg.snd&&ac)try{gdOut=bus(ac);(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
+  if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.8;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const x=M.rec,on=!!x&&ghost===x.id;$('god-g').hidden=demo||!x||x.rate!==6;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const ICON={6:'<svg class="gc" viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg>',1:'<svg class="gc" viewBox="50 34 300 396" aria-hidden="true"><use href="#goath"/></svg>'};
 /* a small stamp beside the notes of a real shot that earned the goddess or the goats; it is worked
@@ -920,7 +932,7 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 <g class="cupg"><path d="M124 456L140 536Q142 546 154 546H252Q264 546 266 536L282 456Z" fill="#b8a78c" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M280 474Q318 470 312 500Q306 522 270 518" fill="none" stroke="#2c2016" stroke-width="8"/><ellipse cx="203" cy="456" rx="79" ry="11" fill="#4b4a26" stroke="#2c2016" stroke-width="5"/><g class="stain" fill="#5b4a26"><path d="M166 462q7 24 3 48q-3 7 -7 1q-6 -26 -2 -49z"/><path d="M216 462q-6 32 2 66q4 8 8 1q6 -36 -2 -67z"/><path d="M252 462q7 18 3 34q-3 6 -7 1q-5 -18 -2 -35z"/><ellipse cx="190" cy="528" rx="15" ry="8"/><ellipse cx="243" cy="514" rx="11" ry="6"/></g>
 <path class="crk" d="M160 466l12 20l-10 14l16 18" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
 <path class="crk crk2" d="M236 470l-9 24l12 16l-7 22" fill="none" stroke="#2c2016" stroke-width="3.4" stroke-linejoin="round"/></g>
-<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g class="rev"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><ellipse cx="205" cy="560" rx="52" ry="10" fill="#5b6b2e" opacity=".45"/><path d="M224 553q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g transform="translate(203 512) scale(1.32) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".8"><ellipse cx="180" cy="498" rx="13" ry="8" fill="#6f7c38" transform="rotate(-14 180 498)"/><ellipse cx="200" cy="532" rx="13" ry="7" fill="#6f7c38" transform="rotate(8 200 532)"/><ellipse cx="206" cy="492" rx="8" ry="5" fill="#8d8248" transform="rotate(-18 206 492)"/></g><g fill="#4a4420"><circle cx="192" cy="494" r="3"/><circle cx="183" cy="534" r="2.5"/><circle cx="168" cy="517" r="2.3"/></g><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="5" stroke-linecap="round"/><path d="M171 494q7 6 2 12" fill="none" stroke="#44521f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M176 491Q190 484 203 488" fill="none" stroke="#dcecb4" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g></g></g></svg>`;
+<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g class="rev"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><ellipse cx="205" cy="560" rx="52" ry="10" fill="#5b6b2e" opacity=".45"/><path d="M224 553q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g><g transform="translate(203 512) scale(1.18) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".8"><ellipse cx="180" cy="498" rx="13" ry="8" fill="#6f7c38" transform="rotate(-14 180 498)"/><ellipse cx="200" cy="532" rx="13" ry="7" fill="#6f7c38" transform="rotate(8 200 532)"/><ellipse cx="206" cy="492" rx="8" ry="5" fill="#8d8248" transform="rotate(-18 206 492)"/></g><g fill="#4a4420"><circle cx="192" cy="494" r="3"/><circle cx="183" cy="534" r="2.5"/><circle cx="168" cy="517" r="2.3"/></g><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="5" stroke-linecap="round"/><path d="M171 494q7 6 2 12" fill="none" stroke="#44521f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M176 491Q190 484 203 488" fill="none" stroke="#dcecb4" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g></g></g></svg>`;
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
 $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */
@@ -1704,7 +1716,7 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   if(M.s==='pre'&&M.t0&&now()-M.t0>=cfg.pre+.6){
     const lastT=M.trace.at(-1)?.t;
     note(`watchdog ended pre-infusion: clock ${(now()-M.t0).toFixed(2)} s, last trace point ${lastT==null?'none':lastT.toFixed(2)+' s'}, ${M.trace.length} points, demo ${demo}`);
-    beep(1250,.3,2);M.quiet=now()-M.t0;go('shot')}
+    beep(1250,.3,2,true);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();

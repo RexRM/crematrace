@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.1
+## State of play, 22 December 2026: version 17.2
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,23 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.2 — smaller bean, drips, quieter goats, a softer cue**
+- **Bean down from 1.32 to 1.18 scale**, and three yellow-green drops now form
+  on its underside, swell, stretch and fall into the puddle, staggered about a
+  second apart on a 2.8 s loop. They sit outside the `.bn2` group so they do not
+  rock with the bean.
+- **The goat run is a fifth quieter.** Its output bus gain is multiplied by 0.8
+  at the point the show starts; the goddess is untouched, since they share
+  `bus()` and only the goat branch is scaled.
+- **The end-of-pre-infusion cue is no longer piercing.** `BEEPX` multiplies every
+  beep by three to get above a phone speaker's weak end, which put that cue at
+  **3750 Hz** - squarely where a beep hurts. `beep()` now takes a `soft` flag:
+  the pitch multiplier drops to 1.08, so the same call lands at **1350 Hz**; the
+  attack lengthens from 12 ms to 50 ms, the tail becomes an exponential decay
+  rather than a hard ramp, the level drops to 85%, and the whole thing goes
+  through a low-pass at 1.7 times the fundamental. Applied to the real cue and
+  to the watchdog that stands in for it. Every other beep is unchanged.
 
 **17.1 — the goddess works the levers**
 Both of her arms, with the coffee branch in each hand, now rise and fall about
