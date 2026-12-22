@@ -239,7 +239,7 @@ section+section h2{margin-top:0}
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="tn" aria-pressed="false">Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
+<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
@@ -279,7 +279,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.8';
+const VER='11.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -486,7 +486,26 @@ let ac,beansOn=false;
 const beep=(f,d=.12,n=1)=>{
 
   if(!ac||!cfg.snd)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d+.07);o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}};
-/* Guide tone. */
+/* The guide tone: the shot read by ear.
+   Both hands are on the levers and the eyes belong on the machine, which is the
+   same problem a glider pilot has, and the variometer is the answer the pilots
+   settled on: pitch for how far off you are, silence for the state you do not
+   need telling about, and a quickening blip for the thing that is approaching.
+   A tone that never stops is a tone nobody hears.
+   The flow figure is bumpy — it twitches with every movement of the hand — so
+   pitch follows a slow average rather than the figure itself. It reports a trend
+   you have a second or two to act on, and a warbling tone would report nothing. */
+/* Two tones, not one. A fixed reference sits at the flow you asked for and a second
+   tone moves with the flow you are getting: in unison you are right, below it you are
+   pushing too gently, above it too hard. Nobody can name a pitch, but almost anyone
+   hears two notes pull apart, which is why instruments are tuned by ear and not by
+   meter. The same idea flew aircraft for thirty years as the A/N radio range.
+   The interval is counted in semitones and deliberately coarse. Fine pitch is exactly
+   what tone deafness takes away — the deficit is for differences of a quarter of a
+   semitone — so the useful part of this scale is far wider than that, and the pulse
+   that carries the approaching target is rhythm, which amusia mostly spares. */
+let tnOK=load('shot-tn',false);
+try{if(new URLSearchParams(location.search).has('tone')){tnOK=true;save('shot-tn',true)}}catch{}
 const TONE={band:.18,semi:8,max:10,ref:440,vol:.085,tau:1.6};
 var TN={a:null,b:null,gate:null,sl:0,seen:false,t:0,last:-9,semi:0,iv:0,quiet:true};
 function toneOff(){const a=TN.a,b=TN.b;if(!a)return;TN.a=TN.b=null;
@@ -502,17 +521,23 @@ function toneOn(){if(TN.a||!ac)return;
     a.connect(ga).connect(gate);b.connect(gb).connect(gate);a.start();b.start();
     TN.a=a;TN.b=b;TN.gate=gate;TN.sl=0;TN.seen=false;TN.last=-9}catch{}}
 function tone(f,w,target,t){
-  if(!cfg.tone||!ac){toneOff();return}
+  if(!cfg.tone||!tnOK||!ac){toneOff();return}
   if(!TN.a)toneOn(); if(!TN.a)return;
+  /* the flow figure twitches with every movement of the hand, so the moving tone
+     follows a slow average: one bump barely shifts it, a real drift is tracked */
   const dt=Math.max(0,Math.min(1,t-TN.t));TN.t=t;
   const k=TN.seen?1-Math.exp(-dt/TONE.tau):1;TN.seen=true;TN.sl+=(f-TN.sl)*k;
   const gf=+cfg.gflow||1,d=TN.sl-gf,at=ac.currentTime;
+  /* close enough is right: inside the band the second tone locks to unison, so the
+     reward for being correct is one clean note rather than a sound you must judge */
   const semi=Math.abs(d)<=TONE.band?0
     :Math.max(-TONE.max,Math.min(TONE.max,(d-Math.sign(d)*TONE.band)*TONE.semi));
   TN.semi=semi;
   try{TN.b.frequency.setTargetAtTime(TONE.ref*Math.pow(2,semi/12),at,.09)}catch{}
   const quiet=f<.3;TN.quiet=quiet;
   if(quiet){try{TN.gate.gain.setTargetAtTime(0,at,.05)}catch{}return}
+  /* the pulse carries the other question — how near the target weight is — so the
+     moment to stop arrives in the ear and nobody has to look down for it */
   const p=target>0?Math.min(1,Math.max(0,(w-target*.7)/(target*.3))):0,
         iv=1.3-1.05*p;TN.iv=iv;
   if(t-TN.last>=iv){TN.last=t;
@@ -1118,13 +1143,14 @@ const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['da
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
-  $('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';$('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone)toneOff()};
+  $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
+  $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 $('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
-  psay(cfg.tone?'Guide tone on.':'Guide tone off.')};
+  psay(cfg.tone?'Guide tone on. Two notes during the shot: in tune means the flow is right, flat means too gentle, sharp means too hard. The pulse quickens as the target nears.':'Guide tone off.')};
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
