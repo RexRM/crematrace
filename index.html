@@ -345,7 +345,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='14.3';
+const VER='14.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1384,7 +1384,13 @@ let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
   if(demo&&paused){M.t0+=dt;M.since+=dt;autoT+=dt;if(M.quiet)M.quiet+=dt;if(M.lift)M.lift+=dt;if(M.prev)M.prev+=dt;return}
-  if(M.s==='pre'&&M.t0&&now()-M.t0>=cfg.pre+.6){beep(1250,.3,2);M.quiet=now()-M.t0;go('shot')}
+  /* if this ever fires, the trace had stopped arriving and pre-infusion would otherwise
+     have run for ever. Worth saying so in the report, because it is the only footprint
+     the fault leaves once the watchdog has covered it up */
+  if(M.s==='pre'&&M.t0&&now()-M.t0>=cfg.pre+.6){
+    const lastT=M.trace.at(-1)?.t;
+    note(`watchdog ended pre-infusion: clock ${(now()-M.t0).toFixed(2)} s, last trace point ${lastT==null?'none':lastT.toFixed(2)+' s'}, ${M.trace.length} points, demo ${demo}`);
+    beep(1250,.3,2);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
   else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();

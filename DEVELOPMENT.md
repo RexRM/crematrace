@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.3
+## State of play, 22 December 2026: version 14.4
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,14 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**14.4 — the watchdog says when it fired**
+Rex ran the simulator again and it completed. That is consistent with the
+stall not recurring and equally consistent with 14.3's watchdog quietly
+covering it, and there was no way to tell which. The watchdog now writes a
+line into the scale report when it fires: the wall clock, the timestamp of
+the last trace point, how many points there were, and whether it was a
+simulation. If the stall is still happening, that line is its footprint.
 
 **14.2 — into the scale's register, but not its voice**
 - `BEEPX` 2 to 3. The family now runs 1560 to 3750 Hz with the common cue at
