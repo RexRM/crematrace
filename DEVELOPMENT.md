@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 16.6
+## State of play, 22 December 2026: version 16.7
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,29 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.7 — the first drops leave the drawing**
+In the simulator's pre-infusion, drops now fall out of the bottom of the basket,
+land on the banner and the numbers below it, flatten, and run down the screen
+before fading. They are real DOM elements over the page, not part of the SVG,
+which is what lets them cross onto the interface.
+- Spawn point is read from `#pf`'s own rectangle each time, so they leave the
+  basket wherever it sits, not a hard-coded position.
+- **Rate follows the simulated flow**: chance per 300 ms tick is
+  `0.07 + flow x 0.85`, capped at 0.72, with at most six on screen. One bead at
+  first, a patter by the end.
+- Simulator only (`demo`). On a real shot the instruction is hands on the levers
+  and listen, so there is nothing to be gained by giving the eye something to
+  watch.
+- Stopped and cleared by `go()` on any step that is not `pre`, and by the
+  spawner itself if the step changes under it.
+- **Two wrong hooks before the right one.** First attached to `M.drip`, which
+  needs 0.5 g: simulated pre-infusion only reaches about 0.1 g, so it never
+  fired at all. Then attached to any liquid with a flat 78% chance: nine drops
+  at once, a downpour rather than first drips. The flow-proportional rate is
+  the third attempt, measured at one to two on screen through pre-infusion.
+- Measured positions: drops leave the basket at y=246 with its bottom at 254,
+  and were seen at 311, 405 and 438 - the gap, the banner, and the numbers.
 
 **16.6 — the cup shatters, and the bean was never roasted**
 At the end of the goat show the cup breaks apart and a single **green,

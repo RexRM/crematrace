@@ -197,6 +197,17 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #file input{grid-column:1/-1}
 #file input,#file select,#d-note{width:100%;min-height:48px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;color:#12201f;font-size:18px}
 #cred{margin-top:26px;padding-top:14px;border-top:2px solid #c5cfce;font-size:15px;opacity:.75}
+#rain{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+#rain i{position:absolute;width:10px;height:14px;margin-left:-5px;border-radius:52% 52% 60% 60%/38% 38% 72% 72%;background:radial-gradient(circle at 34% 28%,#a06b3a,#45270f 72%);box-shadow:0 1px 3px rgba(0,0,0,.45),inset 0 -2px 3px rgba(255,255,255,.18);transform-origin:center top;animation:dkf var(--d) cubic-bezier(.45,0,.9,.55) both}
+#rain i::after{content:'';position:absolute;left:50%;top:40%;width:3px;margin-left:-1.5px;height:0;border-radius:2px;background:linear-gradient(rgba(74,42,16,.75),rgba(74,42,16,0));animation:dkt var(--d) linear both}
+@keyframes dkf{0%{transform:translateY(0) scale(.6,.8);opacity:0}
+ 5%{opacity:.92}
+ 30%{transform:translateY(var(--fall)) scale(.85,1.35)}
+ 36%{transform:translateY(var(--fall)) scale(1.4,.55)}
+ 44%{transform:translateY(var(--fall)) scale(.95,1.05)}
+ 88%{opacity:.7}
+ 100%{transform:translateY(calc(var(--fall) + var(--run))) scale(.8,1.1);opacity:0}}
+@keyframes dkt{0%,36%{height:0;opacity:0}44%{height:0;opacity:.6}100%{height:var(--run);opacity:0}}
 .ff{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none;border:0;padding:0}
 #log details details{border-top-width:1px;border-color:#24322f;margin-left:10px}
 #log details details summary{padding-left:4px;font-size:.95em}
@@ -405,12 +416,13 @@ section+section h2{margin-top:0}
 <p id="dq-p">Paused. Nothing is saved here.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
+<div id="rain" aria-hidden="true"></div>
 <dialog id="cam" aria-label="Camera"><video id="cam-v" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover"></video><p id="cam-msg" role="status" style="margin:.5em 0"></p><div class="row"><button id="cam-x">Close</button><button id="cam-go" style="flex:2">Take the picture</button></div></dialog>
 <dialog id="pv" aria-label="Photo"><img id="pv-i" alt=""><p id="pv-t"></p><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='16.6';
+const VER='16.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -575,7 +587,7 @@ const settled=n=>{const b=M.buf.slice(-n);return b.length>=n&&Math.max(...b)-Mat
    Nothing is believed until it has been still for a while after the handling stops. */
 const moving=()=>{const b=M.buf.slice(-20);return b.length>=10&&Math.max(...b)-Math.min(...b)>25};
 let loopT=0;
-const go=s=>{note('step '+s+' load '+M.raw.toFixed(1)+' tare '+M.tare.toFixed(1));M.low=0;M.zeroing=false;M.s=s;M.since=now();M.last=null;M.buf=[];
+const go=s=>{if(s!=='pre')rainStop();note('step '+s+' load '+M.raw.toFixed(1)+' tare '+M.tare.toFixed(1));M.low=0;M.zeroing=false;M.s=s;M.since=now();M.last=null;M.buf=[];
   if(demo&&s==='glass')dialTo();
   /* leave the finished shot up long enough to read, then pull another */
   clearTimeout(loopT);
@@ -742,6 +754,9 @@ function sample(raw){
     const a=M.trace.find(p=>p.t>t-1.1),rw=a&&t>a.t?Math.max(0,(g-a.w)/(t-a.t)):0,prev=M.trace.at(-1)?.f??0,f=g<.4?0:Math.min(12,prev+(rw-prev)*.35);
     M.trace.push({t,w:Math.max(0,g),f});
     if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
+    /* the very first liquid, long before the 0.5 g that counts as first drips:
+       in the simulator those drops leave the drawing and fall down the screen */
+    if(demo&&s==='pre'&&(g>0||f>0)){rainF=f;rainStart()}
     if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2);M.quiet=t;go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(523,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
@@ -1081,6 +1096,19 @@ function basket(){const s=M.s;$('pf').toggleAttribute('hidden',s!=='pre');if(s!=
     return`<circle class="bd" cx="${b.x}" cy="${b.y}" r="${r.toFixed(1)}" fill="#6b3414"/><circle cx="${(b.x-r*.3).toFixed(1)}" cy="${(b.y-r*.3).toFixed(1)}" r="${(r*.3).toFixed(1)}" fill="#c98544" opacity=".8"/>`}).join('')
     +(wet?`<circle class="drop" cx="60" cy="104" r="4.6" fill="#6b3414"/>`:'')}
 /* the little shot glass: level follows the weight, crema settles on top when the flow stops */
+let rainT=0,rainF=0;
+function rainStop(){clearInterval(rainT);rainT=0;const r=$('rain');if(r)r.innerHTML=''}
+function rainDrop(){const r=$('rain');if(!r||M.s!=='pre')return rainStop();
+  if(r.childElementCount>5)return;
+  const pf=$('pf'),bx=pf&&!pf.hidden?pf.getBoundingClientRect():null,
+    b=bx?bx.bottom-8:innerHeight*.26,cx=bx?bx.left+bx.width/2:innerWidth/2,sp=bx?bx.width*.3:26;
+  const i=document.createElement('i');
+  const fall=(44+Math.random()*78)|0,run=(110+Math.random()*150)|0,d=(2.1+Math.random()*1.3).toFixed(2);
+  i.style.cssText=`left:${(cx+(Math.random()*2-1)*sp)|0}px;top:${b|0}px;--fall:${fall}px;--run:${run}px;--d:${d}s`;
+  r.appendChild(i);setTimeout(()=>i.remove(),(+d+1)*1000)}
+function rainStart(){if(rainT||!$('rain'))return;rainDrop();
+  rainT=setInterval(()=>{if(M.s!=='pre')return rainStop();
+    if(Math.random()<Math.min(.72,.07+rainF*.85))rainDrop()},300)}
 function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT(),y=92-Math.min(1.12,p.w/full)*66;
   /* levers start 30 degrees off vertical and sweep 120 degrees down, in time with the yield */
