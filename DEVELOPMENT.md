@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.4
+## State of play, 22 December 2026: version 14.5
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,18 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**14.5 — a photo beside the name**
+- The newest photo of a shot now shows as a 72 px thumbnail floated to the
+  right of the coffee name in its dialog, so a shot is recognised by its puck
+  rather than read. Tapping it opens the viewer. Floated rather than in a flex
+  row, so a long name wraps around it instead of every line being narrowed.
+- `Add photos` becomes `Remove photo` when the shot has one, with the same
+  tap-again confirmation the viewer's delete uses. It removes the newest.
+- Known consequence, worth a decision: with a photo present there is no longer
+  an add button in that dialog, so a second photo can only be added from the
+  finish screen. Fine if a shot usually has one picture; wrong if it does not.
+- Checked by adding a real file through the chooser and removing it again.
 
 **14.4 — the watchdog says when it fired**
 Rex ran the simulator again and it completed. That is consistent with the
