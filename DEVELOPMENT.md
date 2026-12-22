@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.3
+## State of play, 22 December 2026: version 17.4
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,17 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.4 — the slime runs**
+- **Goats quieter again**: bus gain 0.53 to 0.35, roughly a third of the
+  original.
+- **The drips run more than twice as far**, 19 px to 42 px, and stretch while
+  they do it: the keyframes now pull them to two and a third times their height
+  on the way down and let them flatten as they land, which is what makes it read
+  as slime rather than water. The whole reveal is lifted 30 units so there is
+  frame to run into, and the pool below it moved down with it and widened.
+- Checked that nothing is cut off: the slime reaches screen y 611 against a
+  frame bottom at y 719, 108 px clear.
 
 **17.3 — the pour stops when the flow does**
 - **The pour was never allowed to go quiet.** Its level was
