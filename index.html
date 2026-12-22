@@ -274,7 +274,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.1';
+const VER='11.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -697,6 +697,11 @@ function paint(){
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
+  /* stepping back with something still on the pan disarms the zero on purpose, so that the
+     same object is not read straight back in. Without saying so it looks broken. */
+  if(!demo&&!M.arm&&M.raw>=5&&['cup','glass','beans','grounds'].includes(s)){
+    $('hint').textContent='Lift everything off the scale, then set it back on to zero.';
+    $('hint').classList.remove('vh')}
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
