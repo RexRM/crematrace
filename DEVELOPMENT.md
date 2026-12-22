@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.7
+## State of play, 22 December 2026: version 17.8
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,39 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**17.8 — Restore was destroying every photograph**
+Found by an outside review, confirmed here before changing anything.
+
+`pickGhost()` was deleted when ghosting became opt-only. **Three calls to it
+survived and it is defined nowhere**, so each one threw a `ReferenceError`.
+- The worst is `$('rsf').onchange`, **Restore**. The throw landed between
+  `cache()` and the loop that reads photographs out of the backup. So shots were
+  written to storage, the screen never redrew, no message appeared, and **every
+  photograph in the backup was silently discarded**. `$('bk')` base64s each one
+  into the file; restore never reached them. The backup was honest and the
+  restore threw them away, on the one path a user only reaches when something
+  has already gone wrong.
+- The same throw fired on `bin()` when deleting the shot currently ghosted, and
+  on simply typing a coffee name into Beans and recipe, which skipped `list()`.
+- Fixed by removing all three calls, since the behaviour they served was
+  deliberately retired; the `bin()` site now clears the ghost directly.
+- Proved by running it: wiped `localStorage` and deleted the IndexedDB store,
+  restored a backup holding 2 shots and 1 photograph, and got "Restored 2 shots
+  and 1 photo", two cards, the picture back in the database and back on its shot,
+  with no page errors.
+
+**Finish and save during pre-infusion**, written up as done in 14.3 and never
+done. The visibility changed; `$('fin').onclick` still read `if(M.s==='shot')`.
+Now `'shot'||'pre'`. Verified by reading, not by running: exercising it needs the
+real scale path. Note that with under 2 g in the glass `finish()` returns to the
+glass step rather than saving, which is the sensible outcome but is not what the
+button says.
+
+The lesson both of these share: a line in this file saying something was fixed is
+not evidence that it was. 14.3 recorded a fix that was half-applied, and nine
+versions shipped over a `ReferenceError` on the recovery path because the testing
+was all in the simulator and none of it in the file.
 
 **17.7 — a halo you can actually see**
 17.6's halo was invisible on the phone, confirmed on 17.6 rather than a stale

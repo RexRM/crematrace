@@ -441,7 +441,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.7';
+const VER='17.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1557,7 +1557,7 @@ $('d-rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r;if(r){D
 $('d-ghost').onclick=()=>{ghost=ghost===D.id?null:D.id;save('shot-ghost',ghost);detail();dplot();list()};
 $('d-use').onclick=()=>{Object.assign(cfg,{name:D.name,grind:D.grind,grinder:D.grinder||cfg.grinder||'',pre:+D.pre,ratio:D.ratio||2,date:D.roast||cfg.date});save('shot-cfg',cfg);fill();paint();detail();dplot();list();$('d-use').textContent='Recipe set for next shot'};
 let last=null,ut;
-function bin(x){last=x;shots=shots.filter(y=>y!==x);if(ghost===x.id)pickGhost();cache();save('shot-trash',[...load('shot-trash',[]),x.id]);
+function bin(x){last=x;shots=shots.filter(y=>y!==x);if(ghost===x.id){ghost=null;save('shot-ghost',null)}cache();save('shot-trash',[...load('shot-trash',[]),x.id]);
   if(M.s==='done'&&M.rec===x){restart();M.arm=M.raw<5}list();$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undo').hidden=true;dropPics(x.id)},10000)}
 $('d-del').onclick=()=>{const x=D;x.note=$('d-note').value;D=null;$('dlg').close();bin(x)};
 $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
@@ -1636,7 +1636,7 @@ $('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const par
   dl(`crematrace-backup-${iso(new Date())}.json`,new Blob([...part,']}']),'application/json');cfg.backup=Date.now();save('shot-cfg',cfg);where();say(`Backed up ${shots.length} shot${shots.length===1?'':'s'} and ${n} photo${n===1?'':'s'} to your downloads.`)}catch{say('The backup did not work. Please try again.')}};
 $('rs').onclick=()=>$('rsf').click();
 $('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.shots))throw 0}catch{return say('That is not a CremaTrace backup file.')}
-  const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));shots=[...shots,...add].sort((p,q)=>q.id-p.id);cache();pickGhost();await openPics;let n=0,bad=0;
+  const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));shots=[...shots,...add].sort((p,q)=>q.id-p.id);cache();await openPics;let n=0,bad=0;
   for(const p of Array.isArray(j.photos)?j.photos:[]){const id=String(p?.id||''),shot=String(p?.shot||'');if(!id||!shots.some(x=>x.id===shot)||pics(shot).some(q=>q.id===id))continue;
     try{if(!/^data:image\/jpeg;base64,/.test(p.data))throw 0;const q={id,shot,at:+p.at||+shot,blob:await(await fetch(p.data)).blob()};await keep(q);hold(q);n++}catch{bad++}}
   list();where();say(`Restored ${add.length} shot${add.length===1?'':'s'} and ${n} photo${n===1?'':'s'}. Any you already had were left alone.${bad?` ${bad} photos could not be restored.`:''}`)};
@@ -1696,7 +1696,7 @@ $('md').addEventListener('close',()=>{if($('md').returnValue!=='ok')return;const
   /* the beans may still be in the cup: wait for it to be lifted before weighing grounds */
   else if(M.s==='beans'){M.dose=v;M.typedD=true;M.tare=M.cup;M.arm=M.raw<5;beep(880);go('grind')}
   else{M.ground=v;M.typedG=true;if(!M.dose)M.dose=v;beep(880);go('glass')}});
-$('fin').onclick=()=>{if(M.s==='shot')finish()};
+$('fin').onclick=()=>{if(M.s==='shot'||M.s==='pre')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;note('back pressed');if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 /* written as it is typed, so putting the cup on mid-sentence loses nothing */
 let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>{if(shots.includes(x))put(x)},400)};
@@ -1712,7 +1712,7 @@ const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
-FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){pickGhost();list()}if(k==='grinder'){grB=null;grindStats()}});
+FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
