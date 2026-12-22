@@ -67,13 +67,8 @@ five stains — three dribbles from the rim and two blotches — run down from
 4.7 s to settle at 62% opacity. Checked by screenshotting four moments: clean,
 cracking, stained, done.
 
-**14.9 — Cremaria, and two more verdicts**
-- The goddess is renamed from Crema to Cremaria, which does not collide with
-  the foam. "Lever Lovers, Trace that Crema" is untouched — that one is the
-  crema on the shot, not her. Renamed in the chalice verdicts, the stamp
-  beside a shot's notes ("Blessed by Cremaria"), and the picture's label.
-- Two new lines, Rex's: "Dale Harris, watch and learn." for a six, and "Get
-  some pods. Urgent." for a one. Eleven of each now.
+**14.9 — two more verdicts**
+- Two new lines, Rex's, one at each end of the scale.
 
 **14.6 to 14.8 — two dates, no arithmetic**
 "Roasted 11 days before" read as a statement about the pull; "Beans 11 days
