@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.2
+## State of play, 22 December 2026: version 17.3
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,22 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**17.3 — the pour stops when the flow does**
+- **The pour was never allowed to go quiet.** Its level was
+  `0.62 + flow x 0.14`, so with no flow at all it still sat at 62% - which is
+  why the pouring carried on after the shot had stopped running. It is now
+  `0.3 + flow x 0.54`, forced to zero below 0.08 g/s, and `pourVol`'s 80 ms ramp
+  takes it down rather than cutting. Measured through a simulated shot: 0.11 at
+  1.3 g/s and above, 0.051 at 0.3 g/s, 0 when the flow stops.
+- The same curve now applies to the pour under a **replay**, driven from the
+  replayed flow, so it dies with the trace instead of stopping dead.
+- **Goats quieter again**: bus gain 0.8 to 0.53, a third off what 17.2 played
+  and a little under half the original.
+- **Dripping pinned to three seconds.** The drops were on an infinite loop and
+  ran for 4.1 s until the dialog closed. The first now runs twice and the other
+  two once, from 17.8 s, all landing by 20.8 s; the show closes at 21.5 s so the
+  bean sits still for a moment at the end. Measured: 2.7 s of visible dripping.
 
 **17.2 — smaller bean, drips, quieter goats, a softer cue**
 - **Bean down from 1.32 to 1.18 scale**, and three yellow-green drops now form

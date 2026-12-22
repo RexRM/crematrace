@@ -310,9 +310,9 @@ section+section h2{margin-top:0}
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
 #god .rev{transform-box:fill-box;transform-origin:center;animation:grv 1s cubic-bezier(.2,1.5,.4,1) 17.3s both}
 #god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.4s infinite both}
-#god .dp{fill:#c3cf4a;stroke:#7d8b2e;stroke-width:1.6;transform-box:fill-box;transform-origin:center top;opacity:0;animation:gdp 2.8s ease-in 18s infinite both}
-#god .d2{animation-delay:19s}
-#god .d3{animation-delay:19.9s}
+#god .dp{fill:#c3cf4a;stroke:#7d8b2e;stroke-width:1.6;transform-box:fill-box;transform-origin:center top;opacity:0;animation:gdp 1.5s ease-in 17.8s 2 both}
+#god .d2{animation-delay:18.6s;animation-iteration-count:1}
+#god .d3{animation-delay:19.3s;animation-iteration-count:1}
 #god .stain{animation:gsn 3.2s ease-out 4.7s both}
 @keyframes gcp{from{opacity:1}to{opacity:0}}
 @keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
@@ -430,7 +430,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.2';
+const VER='17.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -902,8 +902,8 @@ function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;wake();hus
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
-  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:21000);
-  if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.8;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
+  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:21500);
+  if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.53;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const x=M.rec,on=!!x&&ghost===x.id;$('god-g').hidden=demo||!x||x.rate!==6;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const ICON={6:'<svg class="gc" viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg>',1:'<svg class="gc" viewBox="50 34 300 396" aria-hidden="true"><use href="#goath"/></svg>'};
 /* a small stamp beside the notes of a real shot that earned the goddess or the goats; it is worked
@@ -1171,7 +1171,7 @@ function live_(){
   if(demo){const art=pickArt(s);
     /* the pour is one long take, so it plays through rather than looping, and only once coffee is running */
     if(s==='shot'){loopSnd('pour');const a=AU.pour,fl=parseFloat($('lf').textContent)||0,
-        v=SNDV.pour*Math.min(1,.62+fl*.14);
+        v=fl<.08?0:SNDV.pour*Math.min(1,.3+fl*.54);
       if(a)a.volume=v;pourVol(v);
       if(pourBuf&&!pourSrc)pourWA()}
     else if(art==='grind'){if(now()-M.since>.9)loopSnd('grinder')}
@@ -1517,6 +1517,7 @@ function replay(x){const tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]).filter(p=>
     if(said<1&&t>=pre&&pre>0)said=1;
     if(said<2&&tgt>0&&p[1]>5&&p[1]+p[2]*.6>=tgt)said=2;
     if(!wet&&p[2]>.25){wet=true;rpPour(true)}
+    if(wet){const a=AU.pour;if(a&&!a.paused)try{a.volume=p[2]<.08?0:SNDV.pour*.4*Math.min(1,.3+p[2]*.54)}catch{}}
     plot($('rpchart'),cut.length?cut:[[0,0,0]],{tgt,pre,g1:x.gflow||1,dr:x.drip,xf:end+6});
     if(t>end+.8){rpStop();$('rp-l').textContent='Shot finished';$('rp-n').textContent=end.toFixed(0)+' s';
       $('rp-go').hidden=false}};
