@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.0
+## State of play, 22 December 2026: version 15.1
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,18 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.1 — the pictures catch up with the sounds**
+The grinder clip and the grind step both run 7 s since 13.4, but the picture
+was still timed for the four-second version: the burrs stopped shaking at
+4.3 s, the ground coffee finished rising at 5.1, and the falling beans
+vanished at 5.4 — so the last two seconds were a silent-looking grinder making
+a 7 s noise. Buzz now runs 58 iterations (6.96 s), the rise 6 s after its 0.9 s
+delay, and the beans fade at 6.4 to 6.9 s.
+The other way round for the beans step: the drops fell for the whole 5.6 s
+dwell while the three pours are heard over 3.95 s, so they now run six
+iterations (4.2 s) and stop. Checked by watching the grind step at 0.8, 3.3,
+5.8 and 7.0 s — the burrs are still moving at 7.0 and the beans go then.
 
 **15.0 — the goat's cup starts sound**
 The cup was drawn cracked from the first frame, which gave away the verdict
