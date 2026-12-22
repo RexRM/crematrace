@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 14.9
+## State of play, 22 December 2026: version 15.0
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,14 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.0 — the goat's cup starts sound**
+The cup was drawn cracked from the first frame, which gave away the verdict
+before the goat delivered it. It now starts whole. The crack draws itself over
+0.55 s from 4.4 s, as the spit lands, with a second shorter crack at 5 s, and
+five stains — three dribbles from the rim and two blotches — run down from
+4.7 s to settle at 62% opacity. Checked by screenshotting four moments: clean,
+cracking, stained, done.
 
 **14.9 — Cremaria, and two more verdicts**
 - The goddess is renamed from Crema to Cremaria, which does not collide with
