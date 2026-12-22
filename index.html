@@ -267,6 +267,18 @@ section+section h2{margin-top:0}
 @keyframes ghp{from{transform:translateY(5px) rotate(5deg)}to{transform:translateY(-13px) rotate(-8deg)}}
 #god .lg{transform-origin:60px 62px;animation:glg .22s ease-in-out infinite alternate}#god .lg.b{animation-direction:alternate-reverse}
 @keyframes glg{from{transform:skewX(22deg)}to{transform:skewX(-22deg)}}
+#god .sick{position:fixed;left:0;bottom:27%;width:210px;z-index:4;pointer-events:none;transform:translateX(-240px);animation:gsi 6.4s linear 10.2s both}
+@keyframes gsi{0%{transform:translateX(-240px)}22%,76%{transform:translateX(calc(50vw - 150px))}100%{transform:translateX(calc(100vw + 30px))}}
+#god .sick svg{display:block}
+#god .sick .heave{transform-origin:40% 90%;animation:ghv 6.4s ease-in-out 10.2s both}
+@keyframes ghv{0%,24%,72%,100%{transform:none}28%{transform:rotate(-7deg)}32%{transform:rotate(5deg)}36%{transform:rotate(-9deg)}40%,48%,56%,64%{transform:rotate(13deg)}44%,52%,60%{transform:rotate(8deg)}}
+#god .sick .heave>svg{animation:none}
+#god .sick .skin{animation:ggr 6.4s linear 10.2s both}@keyframes ggr{0%,20%{fill:#fbf6ea}36%,66%{fill:#8fc04a}90%,100%{fill:#dbe8bd}}
+#god .sick .lg{animation-duration:.2s}
+#god .puke{position:absolute;left:176px;top:78px;width:130px;transform-origin:4px 6px;animation:gpk 6.4s linear 10.2s both}
+@keyframes gpk{0%,39%{transform:scale(0);opacity:0}40%{opacity:1}44%,64%{transform:scale(1);opacity:1}67%,100%{transform:scale(1,.1);opacity:0}}
+#god .mess{position:absolute;left:158px;top:178px;width:130px;transform-origin:50% 60%;animation:gms 6.4s linear 10.2s both}
+@keyframes gms{0%,43%{transform:scale(0)}64%,74%{transform:scale(1);opacity:1}80%,100%{transform:scale(1);opacity:0}}
 </style>
 <section id="more"><div class="in">
 <div id="pend" hidden><p id="pend-t"></p>
@@ -318,7 +330,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='13.0';
+const VER='13.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -716,11 +728,14 @@ function bleat(c,o,t,p=1,v=1){const s=c.createOscillator(),l=c.createOscillator(
   s.type='sawtooth';s.frequency.setValueAtTime(300*p,t);s.frequency.linearRampToValueAtTime(390*p,t+.12);s.frequency.linearRampToValueAtTime(285*p,t+1);l.frequency.value=9.5;fm.gain.value=26;l.connect(fm).connect(s.frequency);
   am.gain.value=.6;lg.gain.value=.4;l.connect(lg).connect(am.gain);env(g.gain,[[t,0],[t+.06,1.1*v],[t+.8,.9*v],[t+1.02,0]]);
   for(const[f,q]of[[780,4],[1650,6],[2600,6]]){const b=c.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;s.connect(b).connect(am)}am.connect(g).connect(o);s.start(t);l.start(t);s.stop(t+1.05);l.stop(t+1.05)}
-function splat(c,o,t){const n=nz(c,.4),b=c.createBiquadFilter(),g=c.createGain(),s=c.createOscillator(),h=c.createGain();b.type='lowpass';b.frequency.setValueAtTime(2600,t);b.frequency.exponentialRampToValueAtTime(180,t+.3);
-  env(g.gain,[[t,0],[t+.01,.9],[t+.34,0]]);n.connect(b).connect(g).connect(o);n.start(t);n.stop(t+.38);s.frequency.setValueAtTime(170,t);s.frequency.exponentialRampToValueAtTime(48,t+.2);env(h.gain,[[t,0],[t+.01,.9],[t+.24,0]]);s.connect(h).connect(o);s.start(t);s.stop(t+.26)}
+function splat(c,o,t,v=1){const n=nz(c,.4),b=c.createBiquadFilter(),g=c.createGain(),s=c.createOscillator(),h=c.createGain();b.type='lowpass';b.frequency.setValueAtTime(2600,t);b.frequency.exponentialRampToValueAtTime(180,t+.3);
+  env(g.gain,[[t,0],[t+.01,.9*v],[t+.34,0]]);n.connect(b).connect(g).connect(o);n.start(t);n.stop(t+.38);s.frequency.setValueAtTime(170,t);s.frequency.exponentialRampToValueAtTime(48,t+.2);env(h.gain,[[t,0],[t+.01,.9*v],[t+.24,0]]);s.connect(h).connect(o);s.start(t);s.stop(t+.26)}
 const GODS=(c,o,t)=>{choir(c,o,t,3.6);twink(c,o,t+.5,8,.24);gong(c,o,t+2.8);twink(c,o,t+4.1,10,.17);slurp(c,o,t+6.5)},
 GOATS=(c,o,t)=>{trombone(c,o,t+.2);bleat(c,o,t+3.1);splat(c,o,t+4.35);
-  [[5,1.25],[5.7,.8],[6.3,1.5],[6.9,1.05],[7.4,.7],[8,1.35],[8.7,.9],[9.4,1.6]].forEach(([a,p])=>bleat(c,o,t+a,p,.5));hooves(c,o,t+4.8,5.6)};
+  [[5,1.25],[5.7,.8],[6.3,1.5],[6.9,1.05],[7.4,.7],[8,1.35],[8.7,.9],[9.4,1.6]].forEach(([a,p])=>bleat(c,o,t+a,p,.5));hooves(c,o,t+4.8,5.6);bleat(c,o,t+11.7,.62,.45);puke(c,o,t+12.75);bleat(c,o,t+15.3,1.15,.35)};
+function puke(c,o,t){const s=c.createOscillator(),q=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain(),am=c.createGain();s.type='sawtooth';s.frequency.setValueAtTime(95,t);s.frequency.linearRampToValueAtTime(165,t+.35);s.frequency.linearRampToValueAtTime(80,t+1.3);
+  q.type='bandpass';q.Q.value=2.5;q.frequency.setValueAtTime(420,t);q.frequency.linearRampToValueAtTime(950,t+.4);q.frequency.linearRampToValueAtTime(380,t+1.3);l.frequency.value=23;lg.gain.value=.45;am.gain.value=.55;l.connect(lg).connect(am.gain);env(g.gain,[[t,0],[t+.1,1.6],[t+1,1.2],[t+1.35,0]]);s.connect(q).connect(am).connect(g).connect(o);s.start(t);l.start(t);s.stop(t+1.4);l.stop(t+1.4);
+  for(let i=0;i<7;i++)splat(c,o,t+.3+i*.19,.45)}
 /* a herd on a kitchen floor */
 function hooves(c,o,t,d){for(let a=0;a<d;a+=.05+Math.random()*.05){const s=c.createOscillator(),g=c.createGain(),x=t+a,v=.2*Math.sin(Math.PI*Math.min(1,a/d));s.frequency.setValueAtTime(240+Math.random()*260,x);s.frequency.exponentialRampToValueAtTime(90,x+.04);
   g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.0005,x+.055);s.connect(g).connect(o);s.start(x);s.stop(x+.06)}}
@@ -729,7 +744,7 @@ function hush(){if(!gdOut)return;const o=gdOut;gdOut=null;try{o.gain.cancelSched
 function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;wake();hush();gdX=x;
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'God shot':'1 out of 5';
-  $('god-g').hidden=!good;godG();$('god-s').innerHTML=good?GODART():GOATART()+herd();if(!$('god').open)$('god').showModal();
+  $('god-g').hidden=!good;godG();$('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
   if(cfg.snd&&ac)try{gdOut=bus(ac);(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const on=!!gdX&&ghost===gdX.id;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const grades=(r,p)=>[1,2,3,4,5].map(n=>`<button id="${p}${n}" data-r="${n}" aria-pressed="${r===n}" aria-label="${n} out of 5">${n}</button>`).join('')+`<button id="${p}6" class="gs" data-r="6" aria-pressed="${r===6}"><svg viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg><span>God shot</span></button>`;
@@ -743,7 +758,10 @@ ${star(212,48,20,.2)+star(120,52,13,.9)+star(222,104,12,1.4)+star(132,118,16,.6)
 <g class="tip"><svg x="76" y="168" width="188" height="310" viewBox="56 18 188 310" overflow="visible"><use href="#chal"/><ellipse cx="150" cy="35" rx="74" ry="5.5" fill="url(#gg2)"/></svg></g></svg>`;
 /* the rest of the herd, seen from the side: [height up the screen %, size px, start s, crossing s, leftwards] */
 const HERD=[[4,120,4.8,2.6,0],[58,84,5.1,2.9,1],[30,100,5.5,2.3,0],[78,70,5.8,3.1,0],[12,130,6.2,2.5,1],[46,92,6.6,2.2,1],[68,110,7,2.6,0],[22,76,7.4,2.1,1],[2,140,7.8,2.7,1],[52,104,8.2,2.2,0],[36,82,8.5,2,1]];
-const herd=()=>HERD.map(([y,w,d,t,l],i)=>`<div class="run${l?' l':''}" style="bottom:${y}%;width:${w}px;animation-delay:${d}s;animation-duration:${t}s"><svg viewBox="0 0 130 104" style="animation-duration:${(.26+i%3*.05).toFixed(2)}s"><g stroke="#2c2016" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="${['#efe6d2','#b99a6b','#8a7a63','#fbf6ea'][i%4]}"><g class="lg a"><path d="M36 66L24 94M84 66L98 92" stroke-width="8"/></g><g class="lg b"><path d="M42 66L54 94M78 66L68 94" stroke-width="8"/></g><path d="M22 40Q10 34 10 22Q20 26 28 36Z"/><path d="M24 38Q50 28 82 36L92 20Q104 14 112 24L124 36Q124 44 114 44L104 44Q98 66 84 70H34Q18 66 24 38Z"/><path d="M96 20Q90 4 76 4Q88 10 88 24Z" fill="#5f5240"/><path d="M108 44L106 56L100 46Z"/><path d="M94 26L82 32L96 34Z"/><path d="M116 42q4 8 0 12q-5 -2 -4 -11" fill="#c96a72" stroke-width="2.5"/></g><circle cx="106" cy="29" r="4.5" fill="#fff" stroke="#2c2016" stroke-width="2"/><circle cx="107" cy="29" r="1.8" fill="#2c2016"/></svg></div>`).join('');
+const side=(fill,hop)=>`<svg viewBox="0 0 130 104" style="animation-duration:${hop}s"><g class="skin" stroke="#2c2016" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="${fill}"><g class="lg a"><path d="M36 66L24 94M84 66L98 92" stroke-width="8"/></g><g class="lg b"><path d="M42 66L54 94M78 66L68 94" stroke-width="8"/></g><path d="M22 40Q10 34 10 22Q20 26 28 36Z"/><path d="M24 38Q50 28 82 36L92 20Q104 14 112 24L124 36Q124 44 114 44L104 44Q98 66 84 70H34Q18 66 24 38Z"/><path d="M96 20Q90 4 76 4Q88 10 88 24Z" fill="#5f5240"/><path d="M108 44L106 56L100 46Z"/><path d="M94 26L82 32L96 34Z"/><path d="M116 42q4 8 0 12q-5 -2 -4 -11" fill="#c96a72" stroke-width="2.5"/></g><circle cx="106" cy="29" r="4.5" fill="#fff" stroke="#2c2016" stroke-width="2"/><circle cx="107" cy="29" r="1.8" fill="#2c2016"/></svg>`;
+/* the last one tried the coffee as well */
+const SICK=()=>`<div class="sick"><div class="heave">${side('#fbf6ea',.3)}</div><svg class="puke" viewBox="0 0 150 130"><path d="M4 6Q46 0 60 46Q66 84 64 122H34Q40 84 34 52Q26 26 4 20Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path d="M14 13Q42 16 48 54Q52 88 49 116" fill="none" stroke="#b5c04e" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" class="shim"/><g fill="#6b3414" stroke="#2c2016" stroke-width="2"><ellipse cx="40" cy="38" rx="6" ry="4"/><ellipse cx="53" cy="72" rx="6" ry="4" transform="rotate(50 53 72)"/><ellipse cx="46" cy="98" rx="6" ry="4"/></g></svg><svg class="mess" viewBox="0 0 150 30"><path d="M8 18Q14 6 36 9Q56 0 80 7Q112 2 126 11Q148 14 142 22Q110 30 70 27Q20 30 8 18Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4"/><g fill="#6b3414"><ellipse cx="52" cy="16" rx="6" ry="3.5"/><ellipse cx="92" cy="18" rx="6" ry="3.5"/></g></svg></div>`;
+const herd=()=>HERD.map(([y,w,d,t,l],i)=>`<div class="run${l?' l':''}" style="bottom:${y}%;width:${w}px;animation-delay:${d}s;animation-duration:${t}s">${side(['#efe6d2','#b99a6b','#8a7a63','#fbf6ea'][i%4],(.26+i%3*.05).toFixed(2))}</div>`).join('');
 const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted goat spitting out coffee over a cracked cup"><g class="shk"><path d="M150 128Q92 108 84 42Q112 88 168 100ZM250 128Q308 108 316 42Q288 88 232 100Z" fill="#8a7a63" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M118 104l12 -12M102 84l12 -8M282 104l-12 -12M298 84l-12 -8" stroke="#2c2016" stroke-width="3"/>
 <path d="M142 150Q92 140 58 184Q96 204 146 184ZM258 150Q308 140 342 184Q304 204 254 184Z" fill="#cfc3ad" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M176 350Q200 420 214 424Q222 390 226 350Z" fill="#a99a80" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/>
 <path d="M136 128Q160 92 200 92T264 128Q274 180 254 232Q256 300 240 334Q222 362 200 362T160 334Q144 300 146 232Q126 180 136 128Z" fill="#efe6d2" stroke="#2c2016" stroke-width="5"/><path d="M178 94Q172 128 184 142Q190 122 198 146Q206 122 214 142Q228 126 222 94Q200 84 178 94Z" fill="#8a7a63" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
