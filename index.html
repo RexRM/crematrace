@@ -205,6 +205,7 @@ dialog h2{font-size:32px;margin:0;overflow-wrap:anywhere}dialog p{margin:0}
 #d-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin:0;border-block:2px solid #c5cfce;padding-block:10px}
 #d-facts dt{font-size:15px;display:block}#d-facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#d-facts dd{margin:0;font-size:24px;font-weight:700;line-height:1.1}
 #d-name{cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid currentColor;border-radius:6px;background:var(--bg,#fff)}
 #d-facts .ed{cursor:pointer}
 #d-facts .ed dd{text-decoration:underline dotted;text-underline-offset:4px}
 #panel{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
@@ -276,7 +277,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.4';
+const VER='11.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -890,28 +891,39 @@ $('pend-go').onclick=()=>{const x=pendShot();if(x)show(x)};
 $('pend-keep').onclick=()=>{const x=pendShot();if(x){x.skip=true;put(x)}};
 $('pend-del').onclick=()=>{const x=pendShot();if(x)bin(x)};
 /* where it grew and who roasted it belong to the bean, so they are set for every shot of it */
-$('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
-  const f=d.dataset.f,was=D[f]||'';
-  const v=(prompt(f==='country'?'Where did it grow?':'Who roasted it?',was)||'').trim();
-  if(v===was)return;
+/* Chrome lets a user silence every further dialog from a page, after which prompt()
+   returns without showing anything. Editing happens in the page instead. */
+function askIn(el,val,ph,done){
+  if(el.querySelector('input'))return;
+  const prev=el.textContent,i=document.createElement('input');
+  i.className='inl';i.value=val||'';i.placeholder=ph||'';
+  el.textContent='';el.appendChild(i);i.focus();i.select();
+  const fin=ok=>{if(i.dataset.d)return;i.dataset.d='1';const v=i.value.trim();
+    el.textContent=prev;if(ok)done(v)};
+  i.onkeydown=e=>{e.stopPropagation();
+    if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};
+  i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation()}
+function setField(f,v){
   const n=shots.filter(s=>s.name===D.name);n.forEach(s=>s[f]=v);
   if((cfg.name||'')===D.name){cfg[f]=v;save('shot-cfg',cfg);fill()}
   put(D);detail();
-  $('d-pmsg').textContent=`${f==='country'?'Country':'Roaster'} set for ${n.length>1?`all ${n.length} `:'the '}${esc(D.name)} shot${n.length>1?'s':''}.`};
+  $('d-pmsg').textContent=`${f==='country'?'Country':'Roaster'} set for ${n.length>1?`all ${n.length} `:'the '}${esc(D.name)} shot${n.length>1?'s':''}.`}
+$('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
+  const f=d.dataset.f,was=D[f]||'';
+  askIn(d.querySelector('dd'),was,f==='country'?'Where it grew':'Who roasted it',
+    v=>{if(v!==was)setField(f,v)})};
 $('d-name').onclick=()=>{const x=D;if(!x)return;
-  const nm=(prompt('What is this coffee?',x.name)||'').trim();
-  if(!nm||nm===x.name)return;
-  const old=x.name,others=shots.filter(s=>s!==x&&s.name===old);
-  /* a name is corrected because the bag was mislabelled, so every shot of it is corrected too.
-     A second prompt here was easy to dismiss by reflex and left the file half right. */
-  x.name=nm;others.forEach(s=>s.name=nm);
-  $('d-pmsg').textContent=others.length
-    ?`Renamed this and the other ${others.length} shot${others.length>1?'s':''} filed under ${old}.`
-    :`Renamed from ${old}.`;
-  openF.delete(old);openF.add(nm);
-  /* the bag on the bench is the one that was misnamed, so the next shot must not repeat it */
-  if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
-  put(x);detail();dplot()};
+  askIn($('d-name'),x.name,'Coffee name',nm=>{
+    if(!nm||nm===x.name)return;
+    const old=x.name,others=shots.filter(s=>s!==x&&s.name===old);
+    /* a name is corrected because the bag was mislabelled, so every shot of it follows */
+    x.name=nm;others.forEach(s=>s.name=nm);
+    $('d-pmsg').textContent=others.length
+      ?`Renamed this and the other ${others.length} shot${others.length>1?'s':''} filed under ${old}.`
+      :`Renamed from ${old}.`;
+    openF.delete(old);openF.add(nm);
+    if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
+    put(x);detail();dplot()})};
 $('tofile').onclick=()=>{$('more').scrollIntoView({behavior:'smooth',block:'start'})};
 $('topanel').onclick=()=>{const d=$('panel');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
