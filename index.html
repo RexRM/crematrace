@@ -276,7 +276,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='11.3';
+const VER='11.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -585,7 +585,9 @@ const thumbs=(el,x)=>{el.innerHTML=x?pics(x.id).map(p=>`<button data-p="${esc(p.
 function redraw(){if(M.rec)thumbs($('a-pics'),M.rec);if(D)thumbs($('d-pics'),D);list()}
 async function addPics(files,x){let ok=0,bad=0;for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}catch{bad++}}
   redraw();const t=bad?`${bad} could not be added. ${ok?'':'It may not be a picture this phone can read, or storage may be full.'}`:'';$('d-pmsg').textContent=t;if(t&&!D)$('hint').textContent=t}
-let ghost=null;const pickGhost=()=>{const same=file().filter(x=>x.name===cfg.name&&x.rate);ghost=same.sort((a,b)=>b.rate-a.rate)[0]?.id??null};pickGhost();
+/* the comparison line is the barista's choice, never the app's: it appears only when
+   "Draw behind next shot" is pressed, and that choice is remembered */
+let ghost=load('shot-ghost',null);
 
 const T={cup:['Zero Dosing Cup','It zeroes itself when the weight settles.'],beans:['Add the beans','Lift the cup off when you are happy. That saves the dose.'],grind:['Grind','Put the cup back on when you are done.'],grounds:['Weigh ground coffee','Lift the cup off to save it.'],glass:['Load Portafilter\nZero Shot Glass','Glass on the scale when you are nearly ready.'],ready:['Ready when you are','Tap Start, then hands on the levers.'],count:['Hands on the levers','First press on the long beep.'],pre:['Pre-infuse','Hold it gentle. Double beep means full pressure.'],shot:['Full pressure','Three beeps means ease off.'],done:['Saved','']};
 /* pictures in place of words while weighing */
@@ -979,8 +981,8 @@ $('dlg').onclose=()=>{const v=$('d-note').value;if(D&&v!==(D.note||'')){D.note=v
 $('d-note').onchange=e=>{if(D&&e.target.value!==(D.note||'')){D.note=e.target.value;put(D)}};
 $('d-star').onclick=()=>{D.fav=!D.fav;put(D);detail()};
 $('d-rate').onclick=e=>{const r=+e.target.dataset.r;if(r){D.rate=D.rate===r?0:r;put(D);detail()}};
-$('d-ghost').onclick=()=>{ghost=ghost===D.id?null:D.id;detail();dplot();list()};
-$('d-use').onclick=()=>{Object.assign(cfg,{name:D.name,grind:D.grind,pre:+D.pre,ratio:D.ratio||2,date:D.roast||cfg.date});ghost=D.id;save('shot-cfg',cfg);fill();paint();detail();dplot();list();$('d-use').textContent='Recipe set for next shot'};
+$('d-ghost').onclick=()=>{ghost=ghost===D.id?null:D.id;save('shot-ghost',ghost);detail();dplot();list()};
+$('d-use').onclick=()=>{Object.assign(cfg,{name:D.name,grind:D.grind,pre:+D.pre,ratio:D.ratio||2,date:D.roast||cfg.date});save('shot-cfg',cfg);fill();paint();detail();dplot();list();$('d-use').textContent='Recipe set for next shot'};
 let last=null,ut;
 function bin(x){last=x;shots=shots.filter(y=>y!==x);if(ghost===x.id)pickGhost();cache();save('shot-trash',[...load('shot-trash',[]),x.id]);
   if(M.s==='done'&&M.rec===x){restart();M.arm=M.raw<5}list();$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undo').hidden=true;dropPics(x.id)},10000)}
@@ -1062,7 +1064,7 @@ $('md').addEventListener('close',()=>{if($('md').returnValue!=='ok')return;const
   else{M.ground=v;M.typedG=true;if(!M.dose)M.dose=v;beep(880);go('glass')}});
 $('fin').onclick=()=>{if(M.s==='shot')finish()};
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;if(b==='ready')return go(b);M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
-$('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;const top=Math.max(...shots.filter(y=>y.name===x.name).map(y=>y.rate));if(r===top)ghost=x.id;put(x);paint()};
+$('rate').onclick=e=>{const r=+e.target.dataset.r,x=M.rec;if(!r||demo)return;x.rate=r;put(x);paint()};
 $('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
