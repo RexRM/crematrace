@@ -1,7 +1,7 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 13.4
-What changed in the bug-hunting session of 22 December (12.0 to 13.4), for
+## State of play, 22 December 2026: version 13.5
+What changed in the bug-hunting session of 22 December (12.0 to 13.5), for
 whoever picks this up next. Rex asked for these; each was checked by replaying
 his real scale logs through the app, except where noted.
 
@@ -23,6 +23,8 @@ his real scale logs through the app, except where noted.
 - The chalice plays Crema, the app's own invented goddess: golden bean, choir,
   gong, liquid gold, slurp. A 1 plays Kaldi's goats. Ten random lines each.
   Full screen, tap to skip, then back to the comments.
+- A real chalice or 1 puts a stamp by the notes: icon, date, time and recipe,
+  worked out from the saved grade. The icon also shows in the shot list.
 - Finished simulated shots can be graded too, with nothing saved, so nobody has
   to fib in their own log to see the show.
 
