@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.9
+## State of play, 22 December 2026: version 16.0
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,24 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**16.0 — a library that survives three shots a day**
+Three a day is a thousand a year, so a flat month was never going to hold.
+- **By week** joins By month in the group list.
+- Both now hold **day folders**, so a month opens as "Tuesday 22 December,
+  2 shots, best 1:2.1" rather than sixty cards in a heap. The month summary
+  counts days as well as shots: "61 shots over 22 days".
+- Inside a day folder a card shows the **time** instead of the date — the date
+  is the folder it is sitting in. Everywhere else the date stays.
+- Day folders only appear under Newest first, and never during a search.
+  Asking for shots by rating and then cutting them into days is two orderings
+  fighting each other; a search wants every hit visible at once.
+- Closing a folder is now remembered (`shutF`) as well as opening one. The newest
+  month and its newest day open themselves, and before this they reopened on
+  every redraw however often you shut them.
+- Fixed with it: `#log details[open] summary i` was a descendant selector, so
+  opening a month turned the arrow on every shut day folder inside it. Now
+  `details[open] > summary i`.
 
 **15.9 — the picture is the control, and the replay pours**
 - A shot with a photograph on it no longer carries an "Add photo" button. The

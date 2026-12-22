@@ -197,11 +197,13 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #file input{grid-column:1/-1}
 #file input,#file select,#d-note{width:100%;min-height:48px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;color:#12201f;font-size:18px}
 #cred{margin-top:26px;padding-top:14px;border-top:2px solid #c5cfce;font-size:15px;opacity:.75}
+#log details details{border-top-width:1px;border-color:#24322f;margin-left:10px}
+#log details details summary{padding-left:4px;font-size:.95em}
 #log details{border-top:3px solid #12201f}
 #log summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:8px 0;cursor:pointer;font-size:21px;font-weight:700;line-height:1.15;list-style:none}
 #log summary::-webkit-details-marker{display:none}
 #log summary span{font-size:15px;font-weight:500;display:block;margin-top:2px}
-#log summary i{width:12px;height:12px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg);flex:none;margin-right:6px}#log details[open] summary i{transform:rotate(225deg)}
+#log summary i{width:12px;height:12px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg);flex:none;margin-right:6px}#log details[open] > summary i{transform:rotate(225deg)}
 #log .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}
 #log .s b{font-size:18px}#log .s span{font-size:15px;font-weight:500;display:block}
 #log .s.g{background:#ffe9a8;box-shadow:0 0 0 8px #ffe9a8;position:relative}
@@ -341,7 +343,7 @@ section+section h2{margin-top:0}
 <button id="chk" style="width:100%">Check for an update</button>
 </details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
-<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
+<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
 <p id="cred"></p>
@@ -394,7 +396,7 @@ section+section h2{margin-top:0}
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='15.9';
+const VER='16.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -747,7 +749,7 @@ function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick
 function restart(){if($('god').open)$('god').close();M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
-let openF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
+let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
   return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
@@ -1184,6 +1186,11 @@ function grindStats(){grBtn();
     +(n>1?` Shots ranged from ${sg(Math.min(...v))}% to ${sg(Math.max(...v))}%.`:'')+(n>=20?` Last ten: ${sg(avg(last.slice(0,10)))}%.`:'')
     +(n<10?' Early days: the scale reads to 0.1 g, about half a percent, so one shot means little.':'')
     +(odd?` ${odd} left out as mis-weighed, more than 10% adrift.`:'')}
+const dayOf=x=>new Date(+x.id).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const weekOf=x=>{const d=new Date(+x.id);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return 'Week of '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+const clock=x=>new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const card=(x,t)=>`<button class="s ${x.id===ghost?'g':''}" data-id="${esc(x.id)}"><div><b>${t?clock(x):when(x)}</b><span>grind ${esc(x.grind)}${pics(x.id).length?`, ${pics(x.id).length} photo${pics(x.id).length>1?'s':''}`:''}</span></div><div><b>${rt(x)}</b><span>${(+x.ground).toFixed(1)} to ${(+x.out).toFixed(1)}</span></div><div><b>${(+x.time).toFixed(0)} s</b><span>${+x.pre} s pre</span></div><div><b>${ICON[x.rate]?ICON[x.rate]:x.rate?+x.rate+' / 5':'–'}</b><span>${x.id===ghost?'on graph':x.fav?'favourite':x.rate===1?'1 / 5':'taste'}</span></div></button>`;
 function list(){
   pend();grindStats();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
@@ -1194,7 +1201,13 @@ function list(){
   const key=x=>gb==='country'?(x.country||'Country not set')
     :gb==='roaster'?(x.roaster||'Roaster not set')
     :gb==='month'?new Date(+x.id).toLocaleDateString('en-GB',{month:'long',year:'numeric'})
+    :gb==='week'?weekOf(x)
     :x.name;
+  /* three a day is a thousand a year, so a month cannot be one flat heap of shots:
+     when the file is arranged by date it holds day folders inside the month or week.
+     Only under Newest first — asking for them by rating and then cutting them into
+     days would be two orderings fighting each other. */
+  const nest=(gb==='month'||gb==='week')&&so==='new'&&!q;
   /* Ethiopia and ethiopia are the same place, so they must not become two folders */
   const by=new Map(),seen=new Map();
   [...hit].sort((a,b)=>b.id-a.id).forEach(x=>{const k=key(x).trim(),c=k.toLowerCase();
@@ -1208,14 +1221,21 @@ function list(){
   $('l-grinder').innerHTML=had('grinder').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
   if(gb==='photos'){$('log').innerHTML=wall(hit);return}
-  $('log').innerHTML=[...by].map(([n,a])=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
+  $('log').innerHTML=[...by].map(([n,a],gi)=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
     if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:r.out/r.ground-p.out/p.ground);
     /* inside a country, the roaster is the next thing that matters, then when it was roasted */
     else if(gb==='country')a=[...a].sort((p,r)=>(p.roaster||'~').localeCompare(r.roaster||'~')||String(r.roast||'').localeCompare(String(p.roast||''))||r.id-p.id);
     const strip=gb==='country'?belt(n,[...by.keys()]):'';
+    if(nest){const dm=new Map();
+      a.forEach(x=>{const k=dayOf(x);dm.set(k,[...(dm.get(k)||[]),x])});
+      const inner=[...dm].map(([dn,da],di)=>{const db=[...da].sort((p,r)=>r.rate-p.rate)[0],dk=n+' \u203a '+dn;
+        return`<details data-n="${esc(dk)}" ${openF.has(dk)||(gi===0&&di===0&&!shutF.has(dk))?'open':''}><summary><div>${esc(dn)}<span>${da.length} shot${da.length>1?'s':''}${db.rate?`, best ${rt(db)}`:''}</span></div><i></i></summary>`+
+          da.map(x=>card(x,true)).join('')+'</details>'}).join('');
+      return`<details data-n="${esc(n)}" ${favOnly||openF.has(n)||(gi===0&&!shutF.has(n))?'open':''}><summary><div>${esc(n)}<span>${a.length} shot${a.length>1?'s':''} over ${dm.size} day${dm.size>1?'s':''}${best.rate?`, best ${rt(best)}`:''}</span></div><i></i></summary>`+inner+'</details>'}
     return`<details data-n="${esc(n)}" ${q||favOnly||openF.has(n)?'open':''}><summary><div>${esc(n)}<span>${a.length} shot${a.length>1?'s':''}${best.rate?`, best ${best.grind?`at grind ${esc(best.grind)}, `:""}${rt(best)}`:', none rated yet'}</span></div><i></i></summary>`+strip+
-    a.map(x=>`<button class="s ${x.id===ghost?'g':''}" data-id="${esc(x.id)}"><div><b>${when(x)}</b><span>grind ${esc(x.grind)}${pics(x.id).length?`, ${pics(x.id).length} photo${pics(x.id).length>1?'s':''}`:''}</span></div><div><b>${rt(x)}</b><span>${(+x.ground).toFixed(1)} to ${(+x.out).toFixed(1)}</span></div><div><b>${(+x.time).toFixed(0)} s</b><span>${+x.pre} s pre</span></div><div><b>${ICON[x.rate]?ICON[x.rate]:x.rate?+x.rate+' / 5':'–'}</b><span>${x.id===ghost?'on graph':x.fav?'favourite':x.rate===1?'1 / 5':'taste'}</span></div></button>`).join('')+'</details>'}).join('')||`<p>${q?'No shots match that search.':favOnly?'No favourites yet. Open a shot and tap Favourite.':'No shots yet. Your first one will file itself here.'}</p>`}
-$('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){const n=s.parentNode.dataset.n;s.parentNode.open?openF.delete(n):openF.add(n);return}
+    a.map(x=>card(x)).join('')+'</details>'}).join('')||`<p>${q?'No shots match that search.':favOnly?'No favourites yet. Open a shot and tap Favourite.':'No shots yet. Your first one will file itself here.'}</p>`}
+$('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){const n=s.parentNode.dataset.n;
+    if(s.parentNode.open){openF.delete(n);shutF.add(n)}else{openF.add(n);shutF.delete(n)}return}
   const w=e.target.closest('[data-p]');
   if(w){const x=file().find(y=>y.id===w.dataset.shot),p=x&&pics(x.id).find(q=>q.id===w.dataset.p);if(p)view(p);return}
   const b=e.target.closest('.s');if(b)show(file().find(x=>x.id===b.dataset.id))});
