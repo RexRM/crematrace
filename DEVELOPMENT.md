@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 15.1
+## State of play, 22 December 2026: version 15.2
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -22,6 +22,23 @@ with no way to reach anything else on the screen. Two separate faults.
   symptom survivable rather than explaining it.
 - Verified by reading, not by running: the escape is a one-line condition and
   the watchdog could not be exercised without getting past the Grind stall.
+
+**15.2 — watch a saved shot again**
+"Watch it again" in a shot's dialog replays that shot from its stored trace:
+the recorded weight and flow drive the chart and the three numbers, so the
+line draws itself exactly as it did on the day. The cues land where they
+actually landed — the double beep at the end of pre-infusion, three beeps when
+the yield comes within reach of target — and the banner counts pre-infusion
+down and then the seconds up, as the live screen does.
+- Only the pull. The weighing steps were never recorded as traces and faking
+  them would be a different thing.
+- Deliberately bare: the chart at 40svh and weight, flow and ratio. No levers,
+  no basket, nothing to read but the shot.
+- `plot()` gained an `xf` option for a fixed horizontal axis, or the chart
+  would rescale under itself as the line grew.
+- At the end: "Again", beside Close.
+- Checked against a 44 s trace: countdown, phase change, numbers and ratio all
+  tracked, no page errors.
 
 **15.1 — the pictures catch up with the sounds**
 The grinder clip and the grind step both run 7 s since 13.4, but the picture
