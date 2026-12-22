@@ -15,13 +15,16 @@ with no way to reach anything else on the screen. Two separate faults.
   countdown froze and pre-infusion never ended, which is exactly what the
   screenshot showed. A watchdog in the tick now moves to full pressure from
   the wall clock, `cfg.pre + 0.6 s` after `M.t0`, whatever the scale is doing.
-- Root cause of the stalled trace still unknown. Not reproduced here: this
-  environment's headless browser stalls the simulator earlier, at Grind, on
-  both this build and the one from before today's beep changes, so the beeps
-  are not implicated but neither are they cleared. The watchdog makes the
+- Root cause of the stalled trace still unknown. The watchdog makes the
   symptom survivable rather than explaining it.
-- Verified by reading, not by running: the escape is a one-line condition and
-  the watchdog could not be exercised without getting past the Grind stall.
+- **Correction, 22 Dec, 22:55.** The claim that a headless browser stalls the
+  simulator at Grind, which stood here all day, is wrong. Headless Chromium
+  drives the simulator the whole way to Full pressure and on to a finished
+  shot; it was done repeatedly through the 16.x and 17.x work to time the
+  animations and measure the pour. An outside reviewer read this line, took it
+  at its word and read the source instead of running the app, which cost that
+  review its hands-on half. A note saying something cannot be tested has to be
+  retested before it is trusted, or it quietly decides what nobody checks.
 
 **17.7 — a halo you can actually see**
 17.6's halo was invisible on the phone, confirmed on 17.6 rather than a stale
