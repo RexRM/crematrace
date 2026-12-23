@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.5
+## State of play, 22 December 2026: version 18.6
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,29 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.6 — the spat bean grows something**
+
+The sick goat's chewed green bean lands at about 18.1 s. From 18.45 s a stunted
+coffee bush now grows out of it - yellow-green going brown at the leaf edges,
+two cherries that never ripened, dripping the same slime as the bean - and from
+20.3 s it wilts. All of it fits inside the scene's existing 22 s, so the
+animation is no longer than it was.
+
+Three passes to get it right, each caught by rendering frames rather than by
+reasoning:
+- **It grew into the goat's tongue.** The first stem reached y390 and the goat's
+  head hangs directly above. Shortened to y416, which suits "stunted" anyway.
+- **The side leaves hid behind the bean.** The bean's top edge is near y473 after
+  its 1.18 scale; leaves below that line are occluded, so the bush read as
+  sprouting from behind the bean rather than out of it. Every leaf now clears it.
+- **The wilt was a collapse.** `scaleY(.84)` with 26 degrees of leaf rotation
+  folded the whole plant flat into the bean and it disappeared. Rex asked for
+  "wilts a bit": now `scaleY(.94)` and 15 degrees, which droops and stays visible.
+
+The `both` fill-mode trap applies here as it did to the shards: the 0% frame is
+painted through the whole delay, so the bush starts at `opacity:0` and jumps
+visible at 2%.
 
 **Who hands-free is actually for** (Rex, 23 December, and it settles the build order)
 
