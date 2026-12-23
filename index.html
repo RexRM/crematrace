@@ -388,8 +388,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .sick .lg{animation-duration:.2s}
 #god .puke{position:absolute;left:193px;top:85px;width:142px;transform-origin:4px 6px;animation:gpk 6.4s linear 7.2s both}
 @keyframes gpk{0%,39%{transform:scale(0);opacity:0}40%{opacity:1}44%,64%{transform:scale(1);opacity:1}67%,100%{transform:scale(1,.1);opacity:0}}
+#god .messw{position:fixed;left:0;bottom:17%;width:230px;z-index:3;pointer-events:none;transform:translateX(calc(50vw - 150px))}
 #god .mess{position:absolute;left:173px;top:195px;width:142px;transform-origin:50% 60%;animation:gms 6.4s linear 7.2s both}
-@keyframes gms{0%,43%{transform:scale(0)}64%,74%{transform:scale(1);opacity:1}80%,100%{transform:scale(1);opacity:0}}
+@keyframes gms{0%,43%{transform:scale(0)}64%,74%{transform:scale(1);opacity:1}96%,100%{transform:scale(1);opacity:0}}
 </style>
 <section id="more"><div class="in">
 <div id="pend" hidden><p id="pend-t"></p>
@@ -474,7 +475,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='19.9';
+const VER='20.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -994,7 +995,7 @@ ${star(352,392,13,5.4)+star(327,470,10,5.9)+star(368,520,15,6.2)+star(300,541,11
 /* the rest of the herd, seen from the side: [height up the screen %, size px, start s, crossing s, leftwards] */
 const side=(fill,hop)=>`<svg viewBox="0 0 130 104" style="animation-duration:${hop}s"><g class="skin" stroke="#2c2016" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="${fill}"><g class="lg a"><path d="M36 66L24 94M84 66L98 92" stroke-width="8"/></g><g class="lg b"><path d="M42 66L54 94M78 66L68 94" stroke-width="8"/></g><path d="M22 40Q10 34 10 22Q20 26 28 36Z"/><path d="M24 38Q50 28 82 36L92 20Q104 14 112 24L124 36Q124 44 114 44L104 44Q98 66 84 70H34Q18 66 24 38Z"/><path d="M96 20Q90 4 76 4Q88 10 88 24Z" fill="#5f5240"/><path d="M108 44L106 56L100 46Z"/><path d="M94 26L82 32L96 34Z"/><path d="M116 42q4 8 0 12q-5 -2 -4 -11" fill="#c96a72" stroke-width="2.5"/></g><circle cx="106" cy="29" r="4.5" fill="#fff" stroke="#2c2016" stroke-width="2"/><circle cx="107" cy="29" r="1.8" fill="#2c2016"/></svg>`;
 /* the last one tried the coffee as well */
-const SICK=()=>`<div class="sick"><div class="heave">${side('#fbf6ea',.3)}</div><svg class="puke" viewBox="0 0 150 130"><path d="M4 6Q46 0 60 46Q66 84 64 122H34Q40 84 34 52Q26 26 4 20Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path d="M14 13Q42 16 48 54Q52 88 49 116" fill="none" stroke="#b5c04e" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" class="shim"/><g fill="#6b3414" stroke="#2c2016" stroke-width="2"><ellipse cx="40" cy="38" rx="6" ry="4"/><ellipse cx="53" cy="72" rx="6" ry="4" transform="rotate(50 53 72)"/><ellipse cx="46" cy="98" rx="6" ry="4"/></g></svg><svg class="mess" viewBox="0 0 150 30"><path d="M8 18Q14 6 36 9Q56 0 80 7Q112 2 126 11Q148 14 142 22Q110 30 70 27Q20 30 8 18Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4"/><g fill="#6b3414"><ellipse cx="52" cy="16" rx="6" ry="3.5"/><ellipse cx="92" cy="18" rx="6" ry="3.5"/></g></svg></div>`;
+const SICK=()=>`<div class="sick"><div class="heave">${side('#fbf6ea',.3)}</div><svg class="puke" viewBox="0 0 150 130"><path d="M4 6Q46 0 60 46Q66 84 64 122H34Q40 84 34 52Q26 26 4 20Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path d="M14 13Q42 16 48 54Q52 88 49 116" fill="none" stroke="#b5c04e" stroke-width="5" stroke-dasharray="10 12" stroke-linecap="round" class="shim"/><g fill="#6b3414" stroke="#2c2016" stroke-width="2"><ellipse cx="40" cy="38" rx="6" ry="4"/><ellipse cx="53" cy="72" rx="6" ry="4" transform="rotate(50 53 72)"/><ellipse cx="46" cy="98" rx="6" ry="4"/></g></svg></div><div class="messw"><svg class="mess" viewBox="0 0 150 30"><path d="M8 18Q14 6 36 9Q56 0 80 7Q112 2 126 11Q148 14 142 22Q110 30 70 27Q20 30 8 18Z" fill="#7d8b2e" stroke="#2c2016" stroke-width="4"/><g fill="#6b3414"><ellipse cx="52" cy="16" rx="6" ry="3.5"/><ellipse cx="92" cy="18" rx="6" ry="3.5"/></g></svg></div>`;
 const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted goat spitting out coffee over a cracked cup"><g class="shk"><use href="#goath"/></g>
 <path class="spit" d="M204 384q-11 16 0 24q14 -4 6 -24z" fill="#5b4a26"/><path class="spat" d="M150 452q-26 -16 -34 -34M176 446q-4 -20 -14 -32M232 446q6 -20 18 -30M256 452q24 -14 36 -34" fill="none" stroke="#5b4a26" stroke-width="7" stroke-linecap="round"/>
 <g fill="none" stroke="#8aa04a" stroke-width="5" stroke-linecap="round" class="stk"><path d="M96 440q-14 -16 0 -32t0 -32"/><path d="M310 440q-14 -16 0 -32t0 -32"/><path d="M70 452q-12 -14 0 -28t0 -28"/></g>

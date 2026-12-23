@@ -1,6 +1,32 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.9
+## State of play, 23 December 2026: version 20.0
+
+**20.0 — the vomit left with the goat**
+
+Rex: "The vomit runs off with the green goat! Thats not very good."
+
+`.mess` - the puddle on the floor - was a child of `.sick`, the goat's own
+container, which slides off screen from 76% of its animation. So the puddle
+inherited the exit and skated away with him. It had always done this; the herd
+running past made it easy to miss.
+
+The mess is now in its own fixed wrapper, `.messw`, which reproduces `.sick`'s
+resting geometry exactly (`left:0;bottom:17%;width:230px` with the goat's standing
+`translateX(calc(50vw - 150px))` applied statically and no animation). The puddle
+keeps its original `position:absolute;left:173px;top:195px`, so it lands in
+precisely the same spot and then stays there. Verified: the goat travels from
+x=45 to x=420 while the mess holds at x=218.
+
+**A second fault, created by fixing the first.** Standing still, the puddle now
+faded out at 12.6 s while the goat was still halfway through walking off - which
+only looked acceptable before because it was leaving with him. The fade was
+extended from 80% to 96% of the sequence, so it now empties as he goes rather
+than in front of him.
+
+That is Rex's own observation operating again: correcting one thing altered the
+program and created another. Caught here only because the test printed the mess's
+opacity alongside its position, rather than just checking it had stopped moving.
 
 **19.9 — the running herd is gone**
 
