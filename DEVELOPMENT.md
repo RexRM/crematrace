@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.2
+## State of play, 22 December 2026: version 18.3
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,25 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.3 — two switches the outside reviews asked for**
+- **Starts on zero.** Off by default. With it on, the countdown begins two
+  seconds after the glass is zeroed and steady, with nothing to press - the
+  only tap in the whole sequence goes. It is a choice rather than the default
+  because starting on its own takes away the moment you pick, and 14.3's note
+  records why the tap was wanted: getting from a zeroed glass to pressure takes
+  longer than the countdown.
+- **Celebrations off.** A one or a six is still recorded and still carries its
+  stamp in the file; it simply does not take the screen for twenty seconds. A
+  reviewer playing a lever manufacturer's product lead would not co-brand
+  anything that animates a drooling goat at a customer who has just rated their
+  own shot badly, and said so at length.
+- **A bug in my own first attempt**: `cfg.show` does not exist until the switch
+  is first touched, and `!undefined` is true, so the first tap turned
+  celebrations **on** rather than off. On is now anything that is not an
+  explicit `false`. Checked through a full cycle: default on and the animation
+  plays, one tap and it does not, tapped back and it does, with the grade
+  recorded every time.
 
 **18.2 — an untimed shot no longer invents a second**
 Found by an outside reviewer playing a lever manufacturer's product lead, and

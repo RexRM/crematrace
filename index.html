@@ -368,7 +368,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button></div>
+<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Press start to begin</button><button id="shw" aria-pressed="true">Celebrations on</button></div>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
@@ -443,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.2';
+const VER='18.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -786,7 +786,8 @@ function sample(raw){
           setTimeout(()=>{M.zeroing=false;go('ready');start()},1500)}else go('ready')}}}
   else if(s==='ready'){if(w<-15){if(++M.low>2)go('glass')}else M.low=0;
     /* something was zeroed before the glass arrived, so zero again with the glass on */
-    if(!demo&&w>15&&settled(12)&&!SC.pend){M.tare=raw;note('glass added at ready '+raw.toFixed(1));zero();beep(880)}}
+    if(!demo&&w>15&&settled(12)&&!SC.pend){M.tare=raw;note('glass added at ready '+raw.toFixed(1));zero();beep(880)}
+    else if(cfg.auto&&Math.abs(w)<2&&now()-M.since>2&&!SC.pend){note('auto start on zero');start()}}
   else if(s==='count'){if(w<-15){if(++M.low>2)go('glass');return}M.low=0;
     const n=Math.ceil(cfg.count-el);if(n!==tick0&&n>0){tick0=n;beep(520,.07)}
     if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.drip=null;M.r1=0;M.eased=false;M.m3=[];M.wet=0;M.top=0;M.lift=0;M.quiet=0;M.prev=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
@@ -911,7 +912,7 @@ function hooves(c,o,t,d){for(let a=0;a<d;a+=.05+Math.random()*.05){const s=c.cre
   g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.0005,x+.055);s.connect(g).connect(o);s.start(x);s.stop(x+.06)}}
 function hush(){if(!gdOut)return;const o=gdOut;gdOut=null;try{o.gain.cancelScheduledValues(ac.currentTime);o.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch{}},500)}catch{}}
 /* called from the tap on the grade itself, so the phone allows the sound */
-function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;wake();hush();
+function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.show===false)return;wake();hush();
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
@@ -1732,11 +1733,17 @@ const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['da
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
+  $('auto').textContent=cfg.auto?'Starts on zero':'Press start to begin';$('auto').setAttribute('aria-pressed',!!cfg.auto);
+  $('shw').textContent=cfg.show===false?'Celebrations off':'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
+$('auto').onclick=()=>{cfg.auto=!cfg.auto;save('shot-cfg',cfg);fill();
+  psay(cfg.auto?'The countdown starts two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for Start.')};
+$('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
+  psay(cfg.show?'A one and a six get their animation.':'Grades are recorded with no animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 $('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
   psay(cfg.tone?'Guide tone on. Two notes during the shot: in tune means the flow is right, flat means too gentle, sharp means too hard. The pulse quickens as the target nears.':'Guide tone off.')};
