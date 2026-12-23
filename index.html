@@ -317,20 +317,21 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
 #god .rev{transform-box:fill-box;transform-origin:center}
 #god .fly{transform-box:fill-box;transform-origin:center;animation:gfly 1.3s cubic-bezier(.33,0,.6,1) 16.85s both}
-#god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 3.3s ease-out 18.45s both}
+#god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 5s cubic-bezier(.3,0,.5,1) 18.45s both}
 @keyframes gbsh{0%{opacity:0;transform:scaleY(.04) rotate(0)}
- 2%{opacity:1}
- 34%{transform:scaleY(1.05) rotate(-1.5deg)}
- 44%{transform:scaleY(.99) rotate(.5deg)}
- 62%{transform:scaleY(1) rotate(0)}
- 100%{transform:scaleY(.94) rotate(4deg) translateY(2px)}}
+ 1.5%{opacity:1}
+ 22%{transform:scaleY(1.05) rotate(-1.5deg)}
+ 29%{transform:scaleY(.99) rotate(.5deg)}
+ 41%{transform:scaleY(1) rotate(0)}
+ 62%{transform:scaleY(.98) rotate(3deg) translateY(1px)}
+ 100%{transform:scaleY(.88) rotate(8deg) translateY(4px)}}
 #god .bgo{transform-box:fill-box;transform-origin:center;animation:gbgo 1.5s ease-in 18.8s both}
 @keyframes gbgo{to{opacity:0;transform:scale(.55) translateY(6px)}}
-#god .lf{transform-box:fill-box;transform-origin:left top;animation:glf 1.5s ease-in 20.3s both}
+#god .lf{transform-box:fill-box;transform-origin:left top;animation:glf 2.9s ease-in 20.5s both}
 #god .l2,#god .l3{transform-origin:right top;animation-name:glf2}
-#god .l4{animation-delay:20.55s}#god .l5{animation-delay:20.15s}
-@keyframes glf{to{transform:rotate(15deg) translateY(3px)}}
-@keyframes glf2{to{transform:rotate(-15deg) translateY(3px)}}
+#god .l4{animation-delay:20.9s}#god .l5{animation-delay:20.4s}
+@keyframes glf{to{transform:rotate(22deg) translateY(4px)}}
+@keyframes glf2{to{transform:rotate(-22deg) translateY(4px)}}
 #god .b1{animation-delay:19.2s}#god .b2{animation-delay:19.9s}
 #god .pud{animation:gpud .45s ease-out 18s both}
 #god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 18.3s infinite both}
@@ -462,7 +463,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.8';
+const VER='18.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -952,7 +953,7 @@ function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.sho
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
-  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:22000);
+  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:24000);
   if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.35;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const x=M.rec,on=!!x&&ghost===x.id;$('god-g').hidden=demo||!x||x.rate!==6;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const ICON={6:'<svg class="gc" viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg>',1:'<svg class="gc" viewBox="50 34 300 396" aria-hidden="true"><use href="#goath"/></svg>'};

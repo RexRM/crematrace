@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.8
+## State of play, 22 December 2026: version 18.9
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,22 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.9 — the plant takes its time giving up**
+
+The wilt had 1.25 s of the bush's 3.3 s, which read as a snap rather than a
+collapse. The bush animation is now 5 s: the growth keyframes were re-timed as
+percentages of the longer run so they still land at the same wall-clock moments,
+and the collapse gets 2.9 s. The leaves droop over 2.9 s instead of 1.5 s.
+
+It also bends further than before - 8 degrees and `scaleY(.88)` against 4 and
+`.94`, with the leaves at 22 degrees. That was unsafe at 18.6 because a deep
+wilt folded the plant behind the bean and it vanished; since 18.8 the bean fades
+out before the wilt starts, so there is nothing left for it to hide behind.
+
+A grade 1 scene now runs **24 s** rather than 22, because the dialog has to stay
+open long enough to see it happen. Rex: "I dont care about length pressing it is
+voluntary."
 
 **18.8 — the bean hands over to the plant, and the writing gets a clear band**
 
