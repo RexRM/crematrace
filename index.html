@@ -396,7 +396,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Press start to begin</button><button id="shw" aria-pressed="true">Celebrations on</button></div>
+<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button></div>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
@@ -471,7 +471,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='19.1';
+const VER='19.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1171,6 +1171,8 @@ function paint(){
   if(!demo&&!M.arm&&M.raw>=5&&['cup','glass','beans','grounds'].includes(s)){
     $('hint').textContent='Lift everything off the scale, then set it back on to zero.';
     $('hint').classList.remove('vh')}
+  if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent='Starting by itself. Hands on the levers.';
+  $('go').textContent=cfg.auto&&!demo?'Start now':'Start';
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
   $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';$('again').hidden=s!=='done'||demo;if(s==='done'&&document.activeElement!==$('a-note'))$('a-note').value=M.rec.note||'';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
@@ -1789,7 +1791,7 @@ const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['da
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
-  $('auto').textContent=cfg.auto?'Starts on zero':'Press start to begin';$('auto').setAttribute('aria-pressed',!!cfg.auto);
+  $('auto').textContent=cfg.auto?'Auto start: yes':'Auto start: no';$('auto').setAttribute('aria-pressed',!!cfg.auto);
   $('shw').textContent=cfg.show===false?'Celebrations off':pulls()<GATE?`Celebrations on (${pulls()}/${GATE})`:'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
@@ -1797,7 +1799,7 @@ FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undef
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;save('shot-cfg',cfg);fill();
-  psay(cfg.auto?'The countdown starts two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for Start.')};
+  psay(cfg.auto?'The countdown starts by itself two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for you to tap Start.')};
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
   psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};

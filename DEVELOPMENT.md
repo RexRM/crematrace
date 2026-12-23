@@ -1,6 +1,21 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.1
+## State of play, 23 December 2026: version 19.2
+
+**19.2 — Auto start says what it is**
+
+The 18.3 option to begin without a tap was there but hard to find: its button
+read "Press start to begin" when off, and with it on the ready screen still said
+"Tap Start". No change to how it works, and it is still off by default.
+- The control panel button now reads **Auto start: yes / no**.
+- With it on, the ready screen says "Starting by itself. Hands on the levers."
+  Start stays as **Start now**, in case the glass does not settle on nought.
+- **Tested by replay, not yet live**: two real shots from Rex's log of
+  23 December ran back to back from dosing cup to saved shot with no taps, on a
+  stand-in scale that zeroes when told. Connecting the scale is still a tap.
+- **Countdown length matters more with it on.** In both shots a small knock came
+  9 to 10 s after the glass was zeroed. If that is hands taking the levers, 8 s
+  suits better than 5 s. Two shots only, cause not confirmed.
 
 **19.1 — the black box over the graph, and two false readings**
 
