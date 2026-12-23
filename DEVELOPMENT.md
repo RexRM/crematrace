@@ -1,6 +1,34 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.7
+## State of play, 23 December 2026: version 19.8
+
+**19.8 — the sound did not move with the pictures**
+
+Rex, straight after 19.7: "the vomitting sound isnt synced to the green goat."
+
+19.7 retimed the CSS and nothing else. The goat scene's sound is scheduled
+separately, on the Web Audio clock, as absolute offsets in `GOATS()` - so every
+cue stayed where it was while the animation moved three seconds earlier. The
+vomit was the obvious one; the shake bleat, the splat and the cup smash were all
+adrift too.
+
+Each cue pairs with a CSS rule, and the pairs are now back together:
+
+| cue | picture | was | now |
+|---|---|---|---|
+| bleat | `.shk` | 3.10 | 1.80 |
+| splat | `.spat` | 4.35 | 3.05 |
+| vomit | 2.55 s into `.sick` | 12.75 | 9.75 |
+| smash | `.cupg` + 0.02 | 16.77 | 13.77 |
+
+The herd bleats moved with the opening, and the two that would have landed on
+top of the sick goat were dropped rather than shifted into his scene. The hooves
+were shortened from 5.6 s to 3.7 s so they stop when the herd does.
+
+**The lesson is the scope one again, a step further out.** 19.7 asserted that
+only `#god` CSS rules had changed, and that was true and not sufficient: the
+scene is driven by two clocks, and only one of them was in the file I checked.
+Retiming the goat scene means retiming `GOATS()` in the same change.
 
 **19.7 — three seconds out of the front of the goat scene**
 
