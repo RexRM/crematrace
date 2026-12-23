@@ -1,6 +1,31 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.4
+## State of play, 23 December 2026: version 19.5
+
+**19.5 — the bean is a seed**
+
+Rex: "the bean has to fall all the way down to the point where it cracks open and
+the coffee plant grows out of the bean through the crack... beans are seeds for
+new plants."
+
+Which is simply true, and it makes the sequence correct rather than decorative.
+
+- **It falls the whole way.** The landing moved 26 px further down, onto the
+  ground above the puddle, instead of stopping in mid-air.
+- **It splits along its own fold.** The bean is now two paths meeting at the
+  seam that was already drawn on it - the line real beans split along. At 18.5 s
+  the upper half tips up and to the left and the lower half settles; both stay.
+- **The plant comes up through the gap.** The stem starts at y548, inside the
+  lower half, so it is hidden until it rises between the two pieces. The bean no
+  longer fades out: it is the seed, so it remains.
+
+**One retime.** The plant first started at 18.95 s while the halves were still
+parting (18.5-19.7 s), and the two movements read as a single muddle - leaves
+coming through a bean that was still opening. The seed now finishes opening and
+the sprout follows at 19.65 s. Two events in sequence are legible; the same two
+overlapping are not.
+
+A grade 1 scene now runs 26.5 s.
 
 **19.4 — the brown disc flying out of the cup**
 

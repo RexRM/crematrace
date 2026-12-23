@@ -325,7 +325,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
 #god .rev{transform-box:fill-box;transform-origin:center}
 #god .fly{transform-box:fill-box;transform-origin:center;animation:gfly 1.3s cubic-bezier(.33,0,.6,1) 16.85s both}
-#god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 5s cubic-bezier(.3,0,.5,1) 18.45s both}
+#god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 5s cubic-bezier(.3,0,.5,1) 19.65s both}
 @keyframes gbsh{0%{opacity:0;transform:scaleY(.04) rotate(0)}
  1.5%{opacity:1}
  22%{transform:scaleY(1.05) rotate(-1.5deg)}
@@ -333,11 +333,14 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
  41%{transform:scaleY(1) rotate(0)}
  62%{transform:scaleY(.98) rotate(3deg) translateY(1px)}
  100%{transform:scaleY(.88) rotate(8deg) translateY(4px)}}
-#god .bgo{transform-box:fill-box;transform-origin:center;animation:gbgo 1.5s ease-in 18.8s both}
-@keyframes gbgo{to{opacity:0;transform:scale(.55) translateY(6px)}}
-#god .lf{transform-box:fill-box;transform-origin:left top;animation:glf 2.9s ease-in 20.5s both}
+#god .bha,#god .bhb{transform-box:fill-box;transform-origin:center}
+#god .bha{animation:gspa 1.2s cubic-bezier(.2,0,.3,1) 18.5s both}
+#god .bhb{animation:gspb 1.2s ease-out 18.5s both}
+@keyframes gspa{to{transform:translate(-17px,-23px) rotate(-29deg)}}
+@keyframes gspb{to{transform:translate(4px,3px) rotate(4deg)}}
+#god .lf{transform-box:fill-box;transform-origin:left top;animation:glf 2.9s ease-in 21.7s both}
 #god .l2,#god .l3{transform-origin:right top;animation-name:glf2}
-#god .l4{animation-delay:20.9s}#god .l5{animation-delay:20.4s}
+#god .l4{animation-delay:22.1s}#god .l5{animation-delay:21.6s}
 @keyframes glf{to{transform:rotate(22deg) translateY(4px)}}
 @keyframes glf2{to{transform:rotate(-22deg) translateY(4px)}}
 #god .b1{animation-delay:19.2s}#god .b2{animation-delay:19.9s}
@@ -351,10 +354,10 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 @keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 @keyframes gfly{0%{opacity:0;transform:translateY(-98px) scale(.085)}
  9%{opacity:1;transform:translateY(-95px) scale(.085)}
- 50%{opacity:1;transform:translateY(0) scale(.085)}
- 58%{transform:translateY(4px) scale(.13,.05)}
- 66%{transform:translateY(-3px) scale(.08,.12)}
- 100%{opacity:1;transform:translateY(0) scale(1)}}
+ 50%{opacity:1;transform:translateY(26px) scale(.085)}
+ 58%{transform:translateY(30px) scale(.13,.05)}
+ 66%{transform:translateY(23px) scale(.08,.12)}
+ 100%{opacity:1;transform:translateY(26px) scale(1)}}
 @keyframes gpud{from{opacity:0}to{opacity:1}}
 @keyframes gbn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes gdp{0%{opacity:0;transform:translateY(-5px) scale(.25,.35)}
@@ -471,7 +474,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='19.4';
+const VER='19.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -970,7 +973,7 @@ function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.sho
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
-  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:24000);
+  gdAt=now();clearTimeout(gdT);gdT=setTimeout(()=>$('god').close(),matchMedia('(prefers-reduced-motion:reduce)').matches?4000:good?11200:26500);
   if(cfg.snd&&ac)try{gdOut=bus(ac);if(!good)gdOut.gain.value*=.35;(good?GODS:GOATS)(ac,gdOut,ac.currentTime+.08)}catch{}}
 const godG=()=>{const x=M.rec,on=!!x&&ghost===x.id;$('god-g').hidden=demo||!x||x.rate!==6;$('god-g').setAttribute('aria-pressed',on);$('god-g').textContent=on?'On the graph next time':'Chase this one next time'};
 const ICON={6:'<svg class="gc" viewBox="56 18 188 310" aria-hidden="true"><use href="#chal"/></svg>',1:'<svg class="gc" viewBox="50 34 300 396" aria-hidden="true"><use href="#goath"/></svg>'};
@@ -1000,7 +1003,7 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 <g class="cupg"><path d="M124 456L140 536Q142 546 154 546H252Q264 546 266 536L282 456Z" fill="#b8a78c" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M280 474Q318 470 312 500Q306 522 270 518" fill="none" stroke="#2c2016" stroke-width="8"/><ellipse cx="203" cy="456" rx="79" ry="11" fill="#4b4a26" stroke="#2c2016" stroke-width="5"/><g class="stain" fill="#5b4a26"><path d="M166 462q7 24 3 48q-3 7 -7 1q-6 -26 -2 -49z"/><path d="M216 462q-5 20 1 38q3 6 7 1q4 -22 -2 -39z"/><path d="M252 462q7 18 3 34q-3 6 -7 1q-5 -18 -2 -35z"/><ellipse cx="186" cy="494" rx="13" ry="7"/><ellipse cx="245" cy="490" rx="10" ry="5.5"/></g>
 <text id="kld" class="kld" x="203" y="532" text-anchor="middle">KALDI</text><path class="crk" d="M152 466l11 18l-9 12l12 12" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
 <path class="crk crk2" d="M248 470l-8 20l10 13l-5 14" fill="none" stroke="#2c2016" stroke-width="3.4" stroke-linejoin="round"/></g>
-<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(0 -30)"><g class="rev"><g class="pud"><circle cx="203" cy="512" r="96" fill="url(#ggp)"/><ellipse cx="205" cy="582" rx="56" ry="11" fill="#5b6b2e" opacity=".45"/><path d="M228 574q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g></g><g class="bsh"><path d="M202 556Q206 520 203 492Q196 462 208 442Q215 428 205 416" fill="none" stroke="#6d7330" stroke-width="7.5" stroke-linecap="round"/><path d="M207 455q15 3 25 10" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><path d="M199 440q-15 2 -24 9" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><g class="lf l1"><path d="M231 462q29 1 40 20q-24 14 -41 1q-11 -8 1 -21Z" fill="#b9c24e" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M236 467q16 5 28 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l2"><path d="M175 447q-30 1 -40 20q25 14 42 1q11 -8 -2 -21Z" fill="#a8b344" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M171 452q-17 5 -29 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l3"><path d="M204 414q-23 -11 -38 5q17 21 38 11q11 -6 0 -16Z" fill="#c6c955" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l4"><path d="M207 418q22 -11 37 4q-16 21 -37 12q-11 -6 0 -16Z" fill="#9aa83d" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l5"><circle cx="216" cy="443" r="7.6" fill="#9d8a33" stroke="#5f5420" stroke-width="2.8"/><circle cx="190" cy="428" r="5.8" fill="#8e7b2c" stroke="#5f5420" stroke-width="2.6"/></g><ellipse class="dp b1" cx="268" cy="487" rx="4.4" ry="6.2"/><ellipse class="dp b2" cx="137" cy="472" rx="4" ry="5.6"/></g><g class="fly"><g class="bgo"><g transform="translate(203 512) scale(.66) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="5" stroke-linejoin="round"/><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="6" stroke-linecap="round"/><ellipse cx="196" cy="528" rx="14" ry="8" fill="#6f7c38" opacity=".7" transform="rotate(8 196 528)"/></g></g></g></g></g></g></svg>`;
+<g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(0 -30)"><g class="rev"><g class="pud"><circle cx="203" cy="512" r="96" fill="url(#ggp)"/><ellipse cx="205" cy="582" rx="56" ry="11" fill="#5b6b2e" opacity=".45"/><path d="M228 574q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g></g><g class="bsh"><path d="M203 548Q207 522 203 492Q196 462 208 442Q215 428 205 416" fill="none" stroke="#6d7330" stroke-width="7.5" stroke-linecap="round"/><path d="M207 455q15 3 25 10" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><path d="M199 440q-15 2 -24 9" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><g class="lf l1"><path d="M231 462q29 1 40 20q-24 14 -41 1q-11 -8 1 -21Z" fill="#b9c24e" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M236 467q16 5 28 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l2"><path d="M175 447q-30 1 -40 20q25 14 42 1q11 -8 -2 -21Z" fill="#a8b344" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M171 452q-17 5 -29 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l3"><path d="M204 414q-23 -11 -38 5q17 21 38 11q11 -6 0 -16Z" fill="#c6c955" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l4"><path d="M207 418q22 -11 37 4q-16 21 -37 12q-11 -6 0 -16Z" fill="#9aa83d" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l5"><circle cx="216" cy="443" r="7.6" fill="#9d8a33" stroke="#5f5420" stroke-width="2.8"/><circle cx="190" cy="428" r="5.8" fill="#8e7b2c" stroke="#5f5420" stroke-width="2.6"/></g><ellipse class="dp b1" cx="268" cy="487" rx="4.4" ry="6.2"/><ellipse class="dp b2" cx="137" cy="472" rx="4" ry="5.6"/></g><g class="fly"><g class="bgo"><g transform="translate(203 512) scale(.66) translate(-203 -512)"><g class="bn2"><path class="bhb" d="M156 519Q160 515 168 514Q185 527 203 518Q219 511 234 518C241 527 237 535 229 540Q209 549 186 546Q164 543 158 531Q153 524 156 519Z" fill="#9aad61" stroke="#44521f" stroke-width="5" stroke-linejoin="round"/><ellipse class="bhb" cx="196" cy="532" rx="13" ry="7" fill="#6f7c38" opacity=".7" transform="rotate(8 196 532)"/><path class="bha" d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C232 499 228 506 233 512Q218 506 203 512Q184 521 167 508Q159 510 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="5" stroke-linejoin="round"/></g></g></g></g></g></g></svg>`;
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
 $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */
