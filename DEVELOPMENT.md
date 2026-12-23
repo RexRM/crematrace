@@ -1,6 +1,28 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.6
+## State of play, 23 December 2026: version 19.7
+
+**19.7 — three seconds out of the front of the goat scene**
+
+The scene ran 26.5 s and most of the slack was at the start. Two quiet stretches
+carried nothing but the herd looping on the spot: 0 to 2.85 s before the first
+event, and **7.9 to 10.2 s, completely dead**, between the splash settling and
+the sick goat arriving.
+
+- the opening incident pulled 1.3 s earlier, so it starts at 1.55 s
+- everything from the sick goat onward pulled 3 s earlier, closing the dead
+  patch but keeping a 0.6 s breath before he appears
+- 29 delays moved; the sick goat's own 6.4 s is untouched, and so is the whole
+  cup-to-wilt sequence
+
+**26.5 s to 23.5 s, with nothing removed.**
+
+**One mistake, caught by checking rather than by luck.** The rewrite was done
+with a regex over `animation:` shorthands, and it matched the whole file rather
+than the `#god` rules - it moved `#art .fade` from 4 s to 2.7 s, which has
+nothing to do with the goat scene. Restored, and then every changed rule was
+diffed against the previous file to confirm that only `#god` selectors moved.
+A bulk edit over a stylesheet needs its scope asserted, not assumed.
 
 **19.6 — the bean sits in the puddle**
 
