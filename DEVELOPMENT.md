@@ -1,6 +1,37 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.2
+## State of play, 23 December 2026: version 20.3
+
+**20.3 — the stem extends, it does not swing**
+
+Rex: "The stem should rize up and the leaves fold out. Its stem should lengthen
+not swing upwards... plants dont swing the stem extends."
+
+Correct, and the old growth was the wrong mechanism entirely. The whole `.bsh`
+group was scaled on Y from `center bottom`, which stretches everything inside it -
+the leaves grew tall and thin and then relaxed - and carried a rotation, so the
+plant swung up like a lever arm.
+
+Now:
+- **The stem draws itself.** `pathLength="100"` on the stem and both branches
+  normalises each path, so `stroke-dasharray:100` with `stroke-dashoffset` running
+  100 to 0 extends the line from its base to its tip with no measuring. The
+  branches follow as the stem passes them.
+- **Each leaf unfolds from where it joins.** `transform-box:view-box` lets the
+  transform-origin be given in viewBox coordinates, so every leaf scales up from
+  its own attachment point rather than from its bounding box - 231,462 for the
+  right leaf, 175,447 for the left, and so on. They open in sequence from the
+  bottom up.
+- **The group keeps only the wilt.** No growth scaling at all; `gbsh` is now just
+  the droop.
+
+**One fault on the way, caught by rendering rather than by measuring.** The leaves
+carry two animations, the unfold and the droop. Both were given `both` fill, so
+during the droop's delay it painted its own from-frame - full size, no rotation -
+straight over the unfold's `scale(.04)`. Every leaf hung at full size in mid-air
+while the stem was still half drawn. The droop is now `forwards`, which applies
+nothing before it starts. Verified by leaf width: 2 px while the stem draws,
+opening progressively, full size once it arrives.
 
 **20.2 — the puddle, finally on the floor**
 
