@@ -26,6 +26,26 @@ with no way to reach anything else on the screen. Two separate faults.
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
 
+**Who hands-free is actually for** (Rex, 23 December, and it settles the build order)
+
+A **twin-arm** lever occupies **both hands** at once. That is the only common
+lever form that does. A single-post lever takes one hand, and so does a spring
+lever - the other hand is free to touch a phone.
+
+So the app's central feature is not a convenience on a twin-arm machine, it is a
+necessity: there is no hand left to tap with. On every other form the honest
+answer to "why not just tap the screen" is that you could. Both outside reviewers
+raised that objection and neither of us had this answer to it; it holds exactly
+for twin-arm and nowhere else.
+
+Two consequences:
+- The audience is narrower and much better defined than "lever users".
+- The **single-post graphic is the expensive one to draw and the least useful**,
+  because its owners need the feature least. Build the cheap twin-arm variant
+  (knobs off, arms convex outwards, silver - reuses the existing geometry and the
+  existing 120 degree sweep) and a neutral option. Defer single-post until
+  somebody asks.
+
 **18.5 — the animation is earned**
 - A one or a six shows its animation on **your own shots only after 100 logged
   shots**. The simulator shows it any time, to anyone, from the first minute.
