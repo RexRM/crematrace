@@ -58,6 +58,10 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #spb #sp-con{background:#fff;color:#12201f;border-color:#fff}
 @media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
 #sg{height:clamp(165px,54vw,290px);width:auto;flex:none;margin-right:10px;overflow:visible}
+#pl{width:100%;max-width:330px;height:auto;margin:0 auto 4px;display:block}
+#plnum{display:flex;gap:10px;text-align:center;margin:2px 0 8px}
+#plnum div{flex:1}#plnum b{display:block;font-size:30px;font-weight:700;line-height:1.05}
+#plnum span{font-size:13px;opacity:.75}
 @media (max-height:670px){#sg{height:clamp(125px,38vw,196px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
@@ -149,7 +153,9 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <path d="M33 -56q0-10 12-10t12 10v34q0 5-5 5H38q-5 0-5-5Z" fill="currentColor" fill-opacity=".9"/>
 <rect x="36" y="-19" width="18" height="9" rx="2" fill="currentColor" fill-opacity=".55"/>
 <circle cx="45" cy="-50" r="5" fill="var(--bg)"/></g><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><path id="sgs" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
+<svg id="pl" viewBox="0 0 150 180" role="img" aria-label="Plunger descending and the glass filling" hidden><defs><clipPath id="plgc"><path d="M92 44h44l-6 96q-1 8-9 8h-14q-8 0-9-8Z"/></clipPath></defs><rect x="14" y="20" width="46" height="128" rx="4" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><rect id="pl-w" x="17" y="32" width="40" height="113" fill="var(--flow)" opacity=".2"/><g id="pl-p"><rect x="30" y="-30" width="14" height="34" rx="3" fill="currentColor" fill-opacity=".65"/><rect x="15" y="2" width="44" height="10" rx="3" fill="currentColor" fill-opacity=".9"/></g><path d="M92 44h44l-6 96q-1 8-9 8h-14q-8 0-9-8Z" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><rect id="pl-l" x="90" y="148" width="48" height="0" fill="var(--flow)" opacity=".8" clip-path="url(#plgc)"/><path d="M113 150v14" stroke="currentColor" stroke-width="2" opacity=".35" fill="none"/><path d="M37 152v10" stroke="currentColor" stroke-width="2" opacity=".35" fill="none"/><path d="M30 168h14l-3 8h-8Z" fill="currentColor" fill-opacity=".45"/></svg>
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
+<div id="plnum" hidden><div><b id="pv">0</b><span>ml out</span></div><div><b id="pr">0.0</b><span>ml / second</span></div><div><b id="pq">1:0.0</b><span>ratio</span></div></div>
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
 <div id="after" hidden><div id="a-q" style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><div id="a-won" class="won" hidden></div><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><div class="row" style="margin-top:10px"><button id="a-cam">Take a photo</button><button id="a-add">From the gallery</button><button id="a-bin">Don't keep it</button></div></div>
@@ -413,7 +419,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <details id="panel"><summary>Control panel</summary>
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button></div>
+<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
@@ -488,7 +494,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.7';
+const VER='20.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -497,6 +503,10 @@ const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,s
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
+/* Cafelat Robot: 57.8 mm bore, so 1 ml of liquid moves the piston 1000/area mm.
+   Usable stroke taken as 40 mm - the basket is just under 60 mm deep and the piston
+   bottoms out around 18 mm from the bottom. */
+const BORE=57.8,MMG=1000/(Math.PI*(BORE/2)**2),STROKE=40;
 /* every demo shot is rolled fresh, so the curve, the dose and the timing all differ a little */
 const flowAt=(t,pre)=>{const drip=Math.max(3,pre*.75*sim.dr);
   return t<drip?0:t<pre?.3:.3+(sim.peak-.3)*(1-Math.exp(-(t-pre)/sim.tau))*(1+sim.wob*Math.sin(t/sim.wper))*(1-Math.max(0,t-pre-10)*sim.fade)};
@@ -1236,7 +1246,8 @@ function rainDrop(){const r=$('rain');if(!r||M.s!=='pre')return rainStop();
 function rainStart(){if(rainT||!$('rain'))return;rainDrop();
   rainT=setInterval(()=>{if(M.s!=='pre')return rainStop();
     if(Math.random()<Math.min(.72,.07+rainF*.85))rainDrop()},300)}
-function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
+function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';const pv=cfg.view==='plunger';$('sg').toggleAttribute('hidden',!on||pv);
+  $('pl').toggleAttribute('hidden',!on||!pv);$('plnum').toggleAttribute('hidden',!on||!pv);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT();
   /* Liquid does not compress, so what leaves the cylinder is what arrives in the glass:
      the piston, the arms and the level must all move with the same quantity. One fraction
@@ -1246,6 +1257,16 @@ function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big')
      stopped at 1.0, so on any overshoot the arms froze while the glass kept filling. */
   const k=Math.min(1.12,p.w/full),y=92-k*66;
   const sw=(k/1.12*120).toFixed(1);
+  /* The second view is the honest one about travel: 57.8 mm bore gives 0.3811 mm of
+     piston movement per gram, against roughly 40 mm of usable stroke, so a normal shot
+     moves the plunger about a third of the way down and the drawing says so. */
+  if(cfg.view==='plunger'){const ml=p.w,mm=ml*MMG,fr=Math.min(1,mm/STROKE),py=fr*110;
+    $('pl-p').setAttribute('transform',`translate(0 ${(20+py).toFixed(1)})`);
+    $('pl-w').setAttribute('y',(32+py).toFixed(1));$('pl-w').setAttribute('height',Math.max(0,113-py).toFixed(1));
+    const gh=Math.min(104,k/1.12*104);
+    $('pl-l').setAttribute('y',(148-gh).toFixed(1));$('pl-l').setAttribute('height',gh.toFixed(1));
+    $('pv').textContent=ml.toFixed(0);$('pr').textContent=(p.f||0).toFixed(1);
+    $('pq').textContent='1:'+(M.ground?(p.w/M.ground):0).toFixed(1)}
   $('arml').setAttribute('transform',`rotate(${-sw} 45 -50)`);
   $('armr').setAttribute('transform',`rotate(${sw} 45 -50)`);
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);
@@ -1813,6 +1834,7 @@ const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
   $('auto').textContent=cfg.auto?'Auto start: yes':'Auto start: no';$('auto').setAttribute('aria-pressed',!!cfg.auto);
+  $('vw').textContent=cfg.view==='plunger'?'View: plunger':'View: lever';$('vw').setAttribute('aria-pressed',cfg.view==='plunger');
   $('shw').textContent=cfg.show===false?'Celebrations off':pulls()<GATE?`Celebrations on (${pulls()}/${GATE})`:'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
@@ -1821,6 +1843,8 @@ $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s===
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;save('shot-cfg',cfg);fill();
   psay(cfg.auto?'The countdown starts by itself two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for you to tap Start.')};
+$('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-cfg',cfg);fill();
+  psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
   psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};

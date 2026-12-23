@@ -1,6 +1,41 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.7
+## State of play, 23 December 2026: version 20.8
+
+**20.8 — a second view: plunger and glass**
+
+Rex asked for a selectable screen that is not specific to the Robot and would suit
+any plunger: two halves, the plunger going down and the shot glass filling up, with
+millilitres, millilitres a second and the ratio.
+
+**Control panel: View: lever / plunger.** Both views are driven by the same
+`glass()` call, so whichever is chosen appears in a real shot exactly as it does in
+the simulator.
+
+**This is the view that tells the truth about travel.** The lever drawing sweeps
+its arms the full 120 degrees over one shot, which overstates the real movement
+about threefold. The plunger is scaled to the actual geometry instead: `BORE=57.8`
+gives `MMG=0.3811` mm per millilitre against `STROKE=40` mm of usable travel, so a
+34 ml shot moves it 30 per cent of the way down - measured in the run, and matching
+13 mm of 40 by hand. The water below the piston shrinks by the same amount it
+leaves, because it is the same liquid.
+
+**Already live, and not new.** `#sg` was never demo-gated: the lever graphic has
+always appeared during a real shot. It does not appear during **pre-infusion** -
+`glass()` shows it only for `shot` and `done` - which may be what Rex is missing.
+Worth confirming with him rather than changing on a guess.
+
+**Tested** through the simulator: ml 3 to 34, flow tracking, ratio 1:0.2 to 1:1.9,
+plunger 22.9 to 55.9 units, water height falling 110 to 77, glass rising 4.4 to
+55.7 - all monotonic and in step. **Not tested against a connected scale**, which
+this container cannot do.
+
+**A harness failure worth recording.** Three test runs reported the view appearing
+but every number stuck at zero, and I began looking for a fault in the feature.
+There was none: the button that starts the simulator is `#play`, and I had been
+clicking `#sim`, which does not exist. The clicks hit nothing, no shot ever ran,
+and the zeros were correct. Listing the actual visible buttons found it in one
+call. **A test that exercises nothing reports no failures.**
 
 **20.7 — the glass and the levers move together**
 
