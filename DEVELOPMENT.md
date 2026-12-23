@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.9
+## State of play, 22 December 2026: version 19.0
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,25 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**19.0 — the Ge'ez vanished after the first viewing**
+
+Rex: "The ethiopean for Kaldi has gone!" He was right, and it was mine.
+
+The goat art is injected fresh every time the dialog opens. `setKaldi` latched a
+`geezSet` flag the first time it ran, so the **first** viewing got ካልዲ and every
+later one got a brand new element that nothing ever touched - showing the Latin
+fallback. Reproduced before fixing: viewing 1 ካልዲ, viewing 3 KALDI.
+
+Now only the font test is cached, since that cannot change within a session, and
+the text is applied on every opening. Verified across repeated viewings.
+
+**This is the third bug of the same shape in this project**: `pickGhost` threw
+and left Restore silently dropping photographs; `setKaldi` first marked itself
+done before the element existed; and now a latch that assumed the element
+persists. All three were silent - nothing errored, the feature was simply absent,
+and in two of the three the first run worked, which is the worst case for
+noticing. When something is applied to injected markup, test it twice.
 
 **18.9 — the plant takes its time giving up**
 

@@ -463,7 +463,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.9';
+const VER='19.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -942,11 +942,14 @@ function hush(){if(!gdOut)return;const o=gdOut;gdOut=null;try{o.gain.cancelSched
 function geezOK(){try{const c=document.createElement('canvas').getContext('2d');
   c.font='40px serif';const w=['\u12AB','\u120D','\u12F2'].map(ch=>c.measureText(ch).width);
   return w[0]>1&&(Math.abs(w[0]-w[1])>0.5||Math.abs(w[1]-w[2])>0.5)}catch{return false}}
-let geezSet=false;
-/* the art is injected when the dialog opens, so this has to run after that, and must not
-   mark itself done on a run where the element was not there yet */
-function setKaldi(){if(geezSet)return;const e=$('kld');if(!e)return;geezSet=true;
-  if(geezOK()){e.textContent='\u12AB\u120D\u12F2';e.classList.add('ge')}}
+/* The art is injected fresh every time the dialog opens, so this has to run after that
+   AND on every opening. Latching on the element was wrong: the first viewing got the
+   Ge'ez and every later one got a brand new element that nothing ever touched. Only the
+   font test is cached, because that cannot change within a session. */
+let geezRes=null;
+function setKaldi(){const e=$('kld');if(!e)return;
+  if(geezRes===null)geezRes=geezOK();
+  if(geezRes){e.textContent='\u12AB\u120D\u12F2';e.classList.add('ge')}}
 function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.show===false)return;
   if(!x.sample&&pulls()<GATE)return;
   setKaldi();requestAnimationFrame(setKaldi);setTimeout(setKaldi,120);wake();hush();
