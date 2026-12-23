@@ -1,6 +1,18 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.4
+## State of play, 23 December 2026: version 20.5
+
+**20.5 — the bean is visibly spat out**
+
+Rex: "cant see the last bean actually leave the goats mouth. It shoud spit it out."
+
+It left at `scale(.085)` - about eight pixels on a phone - so the moment of
+ejection was a dot nobody could follow. It now leaves at `scale(.3)`, roughly
+30 px, is held at the mouth for a beat, gets kicked up and outward before it
+falls, and tumbles a full turn on the way down, landing upright so the split still
+works. It still grows to full size as it lands, which is a cartoon cheat but the
+one that lets a bean small enough to come out of a mouth become a bean big enough
+to crack open and sprout.
 
 **20.4 — the internodes elongate**
 

@@ -364,12 +364,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .stain{animation:gsn 3.2s ease-out 3.4s both}
 @keyframes gcp{from{opacity:1}to{opacity:0}}
 @keyframes gsd{0%{opacity:0;transform:translate(0,0) rotate(0)}0.1%{opacity:1}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-@keyframes gfly{0%{opacity:0;transform:translateY(-98px) scale(.085)}
- 9%{opacity:1;transform:translateY(-95px) scale(.085)}
- 50%{opacity:1;transform:translateY(42px) scale(.085)}
- 58%{transform:translateY(46px) scale(.13,.05)}
- 66%{transform:translateY(39px) scale(.08,.12)}
- 100%{opacity:1;transform:translateY(42px) scale(1)}}
+@keyframes gfly{0%{opacity:0;transform:translateY(-98px) scale(.3) rotate(0)}
+ 4%{opacity:1;transform:translateY(-98px) scale(.3) rotate(0)}
+ 13%{transform:translateY(-108px) scale(.36) rotate(-34deg)}
+ 50%{opacity:1;transform:translateY(42px) scale(.3) rotate(-320deg)}
+ 58%{transform:translateY(46px) scale(.42,.2) rotate(-360deg)}
+ 66%{transform:translateY(39px) scale(.26,.4) rotate(-360deg)}
+ 100%{opacity:1;transform:translateY(42px) scale(1) rotate(-360deg)}}
 @keyframes gpud{from{opacity:0}to{opacity:1}}
 @keyframes gbn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes gdp{0%{opacity:0;transform:translateY(-5px) scale(.25,.35)}
@@ -487,7 +488,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.4';
+const VER='20.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
