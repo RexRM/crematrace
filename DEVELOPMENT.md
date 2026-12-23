@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.4
+## State of play, 22 December 2026: version 18.5
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,24 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.5 — the animation is earned**
+- A one or a six shows its animation on **your own shots only after 100 logged
+  shots**. The simulator shows it any time, to anyone, from the first minute.
+- The count only goes up. `cfg.tot` is incremented on every real save and seeded
+  from the length of the log, so deleting shots does not undo the progress and
+  nobody already using the app is sent back to zero.
+- The switch reads `Celebrations on (37/100)` until it opens, so there is
+  something to reach. What unlocks is never named - an incentive needs a number,
+  a surprise needs the rest kept back.
+- Why it is right rather than merely cautious: a beginner grading their own early
+  shots badly never meets the goat, which was the whole of the manufacturer
+  objection, and anyone evaluating the app meets it in the simulator by choosing
+  to. It is also, in the app's own terms, about the **beans** - the sick goat
+  chews and spits a diseased green bean. A one is bad coffee, not a bad barista,
+  and the animation always depicted it that way.
+- **Tested**: 3 logged (hidden), 99 (hidden), 100 (shown), and 5 logged with a
+  carried count of 140 (shown). The simulator stays reachable with an empty log.
 
 **18.4 — what to tell an iPhone or iPad owner**
 - No browser on iOS or iPadOS has Web Bluetooth. Safari does not, and Chrome and

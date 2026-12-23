@@ -443,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.4';
+const VER='18.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -818,12 +818,15 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
-  M.clear=false;if(demo)x.sample=true;else{if(M.cup>10)cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x)}beep(880,.15,2);go('done')}
+  M.clear=false;if(demo)x.sample=true;else{if(M.cup>10)cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){if($('god').open)$('god').close();M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
+const GATE=100;
+const pulls=()=>Math.max(cfg.tot|0,shots.length);
+const bump=()=>{cfg.tot=pulls()+1;save('shot-cfg',cfg)};
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
   return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
@@ -913,7 +916,8 @@ function hooves(c,o,t,d){for(let a=0;a<d;a+=.05+Math.random()*.05){const s=c.cre
   g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.0005,x+.055);s.connect(g).connect(o);s.start(x);s.stop(x+.06)}}
 function hush(){if(!gdOut)return;const o=gdOut;gdOut=null;try{o.gain.cancelScheduledValues(ac.currentTime);o.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch{}},500)}catch{}}
 /* called from the tap on the grade itself, so the phone allows the sound */
-function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.show===false)return;wake();hush();
+function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.show===false)return;
+  if(!x.sample&&pulls()<GATE)return;wake();hush();
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
@@ -1512,7 +1516,7 @@ $('mn-s').onclick=()=>{const g=+$('mn-g').value,o=+$('mn-o').value;
   const x={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',
     roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:0,ground:g,out:o,
     time:mnEl>0?Math.round(mnEl):0,pre:cfg.pre,gflow:cfg.gflow,typed:'by hand',drip:null,rate:0,note:'',fav:false,tr:[]};
-  openF.add(x.name);shots.unshift(x);put(x);list();
+  openF.add(x.name);shots.unshift(x);put(x);bump();list();
   $('mn').close();mnEl=0;$('mn-g').value='';$('mn-o').value='';mnShow();show(x)};
 $('noscale').onclick=()=>{wake();mnEl=0;mnShow();$('mn-msg').textContent='';
   $('mn-g').value=$('mn-o').value='';$('mn').showModal();$('mn-g').focus()};
@@ -1735,7 +1739,7 @@ const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
   $('auto').textContent=cfg.auto?'Starts on zero':'Press start to begin';$('auto').setAttribute('aria-pressed',!!cfg.auto);
-  $('shw').textContent=cfg.show===false?'Celebrations off':'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
+  $('shw').textContent=cfg.show===false?'Celebrations off':pulls()<GATE?`Celebrations on (${pulls()}/${GATE})`:'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
@@ -1744,7 +1748,7 @@ $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;save('shot-cfg',cfg);fill();
   psay(cfg.auto?'The countdown starts two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for Start.')};
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
-  psay(cfg.show?'A one and a six get their animation.':'Grades are recorded with no animation.')};
+  psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 $('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
   psay(cfg.tone?'Guide tone on. Two notes during the shot: in tune means the flow is right, flat means too gentle, sharp means too hard. The pulse quickens as the target nears.':'Guide tone off.')};
