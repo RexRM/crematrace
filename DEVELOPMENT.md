@@ -63,8 +63,9 @@ set: the three characters ka-l-di. Two things about that:
   marked itself done so it never retried. It now only latches once it has found
   the element.
 
-**Not verified**: the spelling is the standard transliteration by construction,
-not checked against an Amharic source or a native reader.
+**Verified, 23 December**: an Ethiopian national read it and confirmed the
+spelling is correct, and recognised it independently - Kaldi's Coffee is a
+well known chain in Ethiopia, so the name is in everyday commercial use there.
 
 Historical note for the instructions, since the story is going there: the
 goatherd is **unnamed in the earliest account**. "Kaldi" appears to be a
