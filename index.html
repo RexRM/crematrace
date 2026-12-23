@@ -166,10 +166,11 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 
 <style>
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
+body[data-live] #sim{position:sticky;bottom:0;z-index:28;min-height:0;box-shadow:0 -10px 24px rgba(0,0,0,.45)}
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;min-height:0;padding-block:8px 10px;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
 body[data-demo=on] #ctl{gap:8px}
 body[data-demo=on] #ctl button{padding:10px 12px;font-size:15px;min-height:0}
-body[data-demo=on] #app{padding-bottom:128px}
+body[data-demo=on] #app{padding-bottom:var(--simh,260px)}
 body[data-demo=run] #sim{display:none}
 body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
@@ -441,7 +442,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.8';
+const VER='17.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1076,7 +1077,7 @@ let drawn=null;
   /* opening the app is not the same as wanting the scale: the file may be all that is wanted */
   $('sp-con').onclick=()=>bye();
   $('sp-play').onclick=()=>{bye();$('play').click()};
-  setTimeout(show,4200)})();
+  setTimeout(show,1200)})();
 /* which picture belongs to a step depends on what is actually on the scale */
 /* one step, two pictures: the heading follows whichever is on screen */
 const glassTitle=()=>{const[a,b]=T.glass[0].split('\n');
@@ -1087,8 +1088,14 @@ const pickArt=s=>{const on=M.zeroing||M.raw>10;
   if(s==='glass')return (M.zeroing||(M.raw>10&&now()-M.since>.6))?'glassz':(now()-M.since<4.5?'tamp':'glass');
   return s};
 const picture=s=>{const a=ART[s];$('art').toggleAttribute('hidden',!a);$('app').toggleAttribute('data-art',!!a);if(a&&drawn!==s){$('art').innerHTML=a[1];$('art').setAttribute('aria-label',a[0])}drawn=s;
-  const busy=s==='pre'||s==='shot';$('title').classList.toggle('vh',busy);$('hint').classList.toggle('vh',(!!a&&s!=='count'&&s!=='ready')||busy)};
+  const busy=s==='pre'||s==='shot';$('title').classList.toggle('vh',busy);$('hint').classList.toggle('vh',busy)};
 const mode=s=>({count:'count',pre:'pre',shot:'shot',done:'done'}[s]||'wait');
+/* the sticky bar's height is four rows of buttons at one width and two at another, so it
+   is measured rather than guessed, and the page reserves exactly that much */
+const simH=()=>{const b=$('sim');if(!b||!demo)return;
+  const h=Math.ceil(b.getBoundingClientRect().height);
+  if(h>0)document.documentElement.style.setProperty('--simh',(h+16)+'px')};
+addEventListener('resize',simH);
 const order=['cup','beans','grind','grounds','glass','ready','count','pre','shot','done'];
 const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'glass',count:'ready',pre:'glass',shot:'glass',done:'glass'};
 function paint(){
@@ -1118,6 +1125,10 @@ function paint(){
   $('bname').textContent=demo?'':cfg.name||'Tap to name your coffee';
   $('bean').hidden=demo;if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
+  /* while a shot is live the only control must stay on the screen, not below it */
+  document.body.toggleAttribute('data-live',!demo&&(s==='pre'||s==='shot'));
+  if(demo&&s==='done')requestAnimationFrame(()=>{simH();
+    const c=$('chart');if(c&&!c.hidden)c.scrollIntoView({block:'center',behavior:'smooth'})});
   $('loopb').hidden=!(demo&&s==='done');
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing is saved here.';

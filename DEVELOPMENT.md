@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.8
+## State of play, 22 December 2026: version 17.9
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,31 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**17.9 — the screen irritations**
+From the outside review, after its own re-examination narrowed two of them.
+- **Finish and save is on the screen during a shot.** It measured 818-866 px in
+  an 844 px viewport, so the lower half of the only control was below the edge
+  and `#back` is hidden in `pre` and `shot`. `#sim` is now sticky to the bottom
+  while a shot is live (`body[data-live]`, set in `picture()`), and the button
+  measures 648-696. This matters more since 17.8, not less: the button now
+  actually does something in pre-infusion.
+- **The splash no longer holds the way in for 4.2 s.** 1.2 s, measured at 1.6 s
+  to usable against 4.7 s before. There was nothing on screen saying a tap would
+  skip it.
+- **Every weighing step shows its own instruction again.** `picture()` hid the
+  hint on any step that had artwork, so screen one was a heading, a drawing and
+  nothing that said what to do - "It zeroes itself when the weight settles" was
+  written and never shown. The hint now hides only while the shot is running,
+  where looking at the screen is the thing to avoid. Checked across all six
+  weighing steps.
+- **The covered chart was the simulator only, and the reviewer withdrew it.**
+  `#sim` is sticky under `data-demo=on` and an ordinary static block otherwise,
+  so nothing overlaps in the real app; verified. It had been ranked 4th of 30,
+  above the undo data loss. Rex said at the time he did not think it was a
+  problem and he was right. Reserving the bar's measured height did not raise
+  the chart either, so the demo now simply scrolls to the chart when the shot
+  finishes.
 
 **17.8 — Restore was destroying every photograph**
 Found by an outside review, confirmed here before changing anything.
