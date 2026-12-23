@@ -1,6 +1,20 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.5
+## State of play, 23 December 2026: version 19.6
+
+**19.6 — the bean sits in the puddle**
+
+Rex: "the bean should be in the puddle or else its floating on air."
+
+It was landing with its underside at about y562 while the puddle's top edge is
+near y571 - a nine-unit gap, enough to read as hovering. The landing drops 16 px
+further, so the lower half rests in the pool. The stem start moved down with it,
+from y548 to y562, to stay inside the lower half and hidden until it rises
+through the split.
+
+Terminology, Rex's point and he is right: **the goat scene**, not "a grade 1
+scene" - the latter reads as though the scene carries a grade. A **1** is the
+rating on a shot.
 
 **19.5 — the bean is a seed**
 
