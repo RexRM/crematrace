@@ -1,6 +1,30 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.0
+## State of play, 23 December 2026: version 20.2
+
+**20.2 — the puddle, finally on the floor**
+
+Two further faults, both created by 20.0's fix.
+
+**20.1 — it vanished completely.** Rex: "No vomit at all on the ground." The
+`.messw` wrapper held only an absolutely-positioned child, so it collapsed to zero
+height, while `.sick` is 184 px tall from the goat image it contains. `top:195px`
+then measured from a box 184 px lower down and put the puddle at **y=896 on an
+844 px screen** - off the bottom of the phone. Fixed with `height:184px` on the
+wrapper. Measured against the previous version: should be y=713, was y=896, now
+y=712.
+
+**20.2 — it sat on the caption.** Once visible and stationary it ran 712-740 with
+"1 out of 5" starting at 727. That overlap was always there; it had simply never
+been seen, because the puddle used to slide off before anyone could look at it.
+Raised to `top:158px`, which puts it at the goat's hind feet and clear of the text.
+
+**How 20.1 got shipped.** The 20.0 test printed the puddle's x position and its
+opacity, and both were right: it had stopped travelling with the goat and it faded
+on cue. It never printed **y**, and it never rendered a picture. An element can be
+stationary, opaque and completely off the screen. The check matched the thing I had
+changed rather than the thing that mattered, which is the same fault as 19.7's
+scope and 18.8's single frame.
 
 **20.0 — the vomit left with the goat**
 

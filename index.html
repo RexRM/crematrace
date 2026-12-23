@@ -388,8 +388,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .sick .lg{animation-duration:.2s}
 #god .puke{position:absolute;left:193px;top:85px;width:142px;transform-origin:4px 6px;animation:gpk 6.4s linear 7.2s both}
 @keyframes gpk{0%,39%{transform:scale(0);opacity:0}40%{opacity:1}44%,64%{transform:scale(1);opacity:1}67%,100%{transform:scale(1,.1);opacity:0}}
-#god .messw{position:fixed;left:0;bottom:17%;width:230px;z-index:3;pointer-events:none;transform:translateX(calc(50vw - 150px))}
-#god .mess{position:absolute;left:173px;top:195px;width:142px;transform-origin:50% 60%;animation:gms 6.4s linear 7.2s both}
+#god .messw{position:fixed;left:0;bottom:17%;width:230px;height:184px;z-index:3;pointer-events:none;transform:translateX(calc(50vw - 150px))}
+#god .mess{position:absolute;left:173px;top:158px;width:142px;transform-origin:50% 60%;animation:gms 6.4s linear 7.2s both}
 @keyframes gms{0%,43%{transform:scale(0)}64%,74%{transform:scale(1);opacity:1}96%,100%{transform:scale(1);opacity:0}}
 </style>
 <section id="more"><div class="in">
@@ -475,7 +475,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.0';
+const VER='20.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
