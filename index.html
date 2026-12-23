@@ -94,14 +94,14 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #art .heap{animation:heapOff 3.6s cubic-bezier(.4,0,.3,1) both}
 #art .puck{animation:puckOn 3.6s cubic-bezier(.4,0,.3,1) both}#art #pile .bn{transition:opacity .3s ease}
 #art .hb{animation:drain .6s ease-in both}
-#art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 58}
+#art .bob{animation:bob 1.3s ease-in-out infinite}#art .buzz{animation:buzz .12s linear 8}
 /* the grind step settles first: the grinder stands still and the chute is empty */
 @keyframes grShow{from{opacity:0}to{opacity:1}}
 #art .gq{animation:grShow .9s step-end both}
 #art .gw .buzz,#art .gw .fall,#art .gw .rise{animation-delay:.9s}
 #art .gw .fade{animation-delay:6.4s}
 #art .fade{animation:gone .5s linear 4s both}#art .fall{animation:fall .55s linear infinite}#art .rise{animation:rise 6s ease-out both;transform-box:fill-box;transform-origin:50% 100%}#art .land{animation:land .35s ease-out}
-@keyframes gone{to{opacity:0}}@keyframes pour{0%{transform:translateY(-14px);opacity:0}15%{opacity:1}88%{opacity:1}100%{transform:translateY(108px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(1.2px,-.6px)}75%{transform:translate(-1.2px,.6px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
+@keyframes gone{to{opacity:0}}@keyframes pour{0%{transform:translateY(-14px);opacity:0}15%{opacity:1}88%{opacity:1}100%{transform:translateY(108px);opacity:0}}@keyframes drain{to{opacity:0;transform:translateY(34px)}}@keyframes bob{50%{transform:translateY(14px)}}@keyframes buzz{25%{transform:translate(.8px,-.4px)}75%{transform:translate(-.8px,.4px)}}@keyframes fall{from{transform:translateY(0)}to{transform:translateY(42px)}}@keyframes rise{from{transform:scaleY(.08)}}@keyframes land{from{transform:translateY(-26px)}}
 #upd{width:100%;margin:0 0 10px;background:#ffc93c;color:#1c1503;border:0;font-weight:700}
 #phase{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;padding:8px 18px;background:#ffc93c;color:#1c1503}
 #app[data-m=shot] #phase{background:rgba(255,255,255,.17);color:var(--ink)}
@@ -339,7 +339,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 @keyframes grise{to{translate:0 0}}
 /* each leaf unfolds from the point where it joins the stem, then droops */
 #god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 2.3s ease-in 19.6s both}
-@keyframes gbsh{0%{transform:none}100%{transform:scaleY(.9) rotate(7deg) translateY(3px)}}
+@keyframes gbsh{0%{transform:none}100%{transform:scaleY(.82) rotate(12deg) translateY(6px)}}
 #god .bha,#god .bhb{transform-box:fill-box;transform-origin:center}
 #god .bha{animation:gspa 1.2s cubic-bezier(.2,0,.3,1) 15.5s both}
 #god .bhb{animation:gspb 1.2s ease-out 15.5s both}
@@ -353,8 +353,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .l3{transform-origin:204px 414px;--dy:58px;animation-delay:16.65s,18.55s,19.8s;animation-name:grise,gopen,glf2}
 #god .l4{transform-origin:207px 418px;--dy:56px;animation-delay:16.65s,18.7s,19.8s}
 @keyframes gopen{from{scale:.04}to{scale:1}}
-@keyframes glf{from{transform:rotate(0)}to{transform:rotate(20deg) translateY(4px)}}
-@keyframes glf2{from{transform:rotate(0)}to{transform:rotate(-20deg) translateY(4px)}}
+@keyframes glf{from{transform:rotate(0)}to{transform:rotate(30deg) translateY(6px)}}
+@keyframes glf2{from{transform:rotate(0)}to{transform:rotate(-30deg) translateY(6px)}}
 #god .b1{animation-delay:18.9s}#god .b2{animation-delay:19.4s}
 #god .pud{animation:gpud .45s ease-out 15s both}
 #god .bn2{transform-box:fill-box;transform-origin:center;animation:gbn 3.4s ease-in-out 15.3s infinite both}
@@ -488,7 +488,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.5';
+const VER='20.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};

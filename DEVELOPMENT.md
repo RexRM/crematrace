@@ -1,6 +1,17 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.5
+## State of play, 23 December 2026: version 20.6
+
+**20.6 — a deeper wilt, and a grinder that settles**
+
+- **The plant gives up further.** `scaleY(.82)` and 12 degrees against `.9` and 7,
+  with the leaves drooping 30 degrees instead of 20.
+- **The grinder stops shaking.** Rex: "good grinders dont vibrate that much.
+  Maybes a second on starting only." The buzz ran `.12s` for **58 iterations** -
+  just under seven seconds of continuous vibration through the whole grind. Now 8
+  iterations, about a second, and the amplitude dropped from 1.2 px to 0.8. A
+  decent grinder shakes as it spins up and then settles, which is what a Mazzer
+  actually does.
 
 **20.5 — the bean is visibly spat out**
 
