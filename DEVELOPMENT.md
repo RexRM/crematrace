@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.6
+## State of play, 22 December 2026: version 18.7
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,35 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.7 — Kaldi on the cup**
+
+The cup now carries the goatherd's name incised in its face, between the stains,
+inside the group that shatters - so it is readable for the first sixteen seconds
+and goes with the cup.
+
+It is written in **Ge'ez**, the writing system of Ethiopia, where the legend is
+set: the three characters ka-l-di. Two things about that:
+- **If the device has no Ethiopic font it falls back to "KALDI" in Latin.** The
+  element ships with the Latin spelling and is only swapped if the glyphs are
+  proven present, so an empty tofu box can never reach a user.
+- **The detector took two attempts.** Comparing one Ge'ez character against a
+  private-use code point was wrong: a tofu box and a real glyph can be the same
+  width by chance, and here they nearly were. It now measures three characters
+  and checks that they differ from each other - tofu boxes are all identical.
+- **The call ran too early.** The goat art is injected when the dialog opens, so
+  the first version looked for an element that did not exist yet and, worse,
+  marked itself done so it never retried. It now only latches once it has found
+  the element.
+
+**Not verified**: the spelling is the standard transliteration by construction,
+not checked against an Amharic source or a native reader.
+
+Historical note for the instructions, since the story is going there: the
+goatherd is **unnamed in the earliest account**. "Kaldi" appears to be a
+twentieth-century invention propagated by William Ukers, and the tale itself was
+first written down by Antoine Faustus Nairon centuries after the supposed events.
+Different tellings make him Ethiopian or Arab.
 
 **18.6 — the spat bean grows something**
 

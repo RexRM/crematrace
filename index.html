@@ -310,6 +310,10 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .crk2{animation-delay:5s}
 @keyframes gck{to{stroke-dashoffset:0}}
 #god .cupg{animation:gcp .14s linear 16.75s both}
+#god .kld{font-family:"Noto Serif Ethiopic","Noto Sans Ethiopic","Abyssinica SIL",Kefa,Galvji,serif;
+  font-size:21px;letter-spacing:3px;fill:none;stroke:#6b5333;stroke-width:1.8;opacity:.7;
+  paint-order:stroke;transform:rotate(-1.4deg);transform-box:fill-box;transform-origin:center}
+#god .kld.ge{font-size:27px;letter-spacing:1px;stroke-width:2}
 #god .shd{transform-box:fill-box;transform-origin:center;opacity:0;animation:gsd 1.5s cubic-bezier(.3,0,.7,1) 16.75s both}
 #god .rev{transform-box:fill-box;transform-origin:center}
 #god .fly{transform-box:fill-box;transform-origin:center;animation:gfly 1.3s cubic-bezier(.33,0,.6,1) 16.85s both}
@@ -456,7 +460,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.6';
+const VER='18.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -929,8 +933,20 @@ function hooves(c,o,t,d){for(let a=0;a<d;a+=.05+Math.random()*.05){const s=c.cre
   g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.0005,x+.055);s.connect(g).connect(o);s.start(x);s.stop(x+.06)}}
 function hush(){if(!gdOut)return;const o=gdOut;gdOut=null;try{o.gain.cancelScheduledValues(ac.currentTime);o.gain.setTargetAtTime(0,ac.currentTime,.06);setTimeout(()=>{try{o.disconnect()}catch{}},500)}catch{}}
 /* called from the tap on the grade itself, so the phone allows the sound */
+/* Missing glyphs all render as the same tofu box, so three real letters of different
+   widths prove the font is there. Comparing one letter against a private-use code point
+   was not enough: a tofu box and a real glyph can be the same width by chance. */
+function geezOK(){try{const c=document.createElement('canvas').getContext('2d');
+  c.font='40px serif';const w=['\u12AB','\u120D','\u12F2'].map(ch=>c.measureText(ch).width);
+  return w[0]>1&&(Math.abs(w[0]-w[1])>0.5||Math.abs(w[1]-w[2])>0.5)}catch{return false}}
+let geezSet=false;
+/* the art is injected when the dialog opens, so this has to run after that, and must not
+   mark itself done on a run where the element was not there yet */
+function setKaldi(){if(geezSet)return;const e=$('kld');if(!e)return;geezSet=true;
+  if(geezOK()){e.textContent='\u12AB\u120D\u12F2';e.classList.add('ge')}}
 function verdict(x){const good=x.rate===6;if(!good&&x.rate!==1)return;if(cfg.show===false)return;
-  if(!x.sample&&pulls()<GATE)return;wake();hush();
+  if(!x.sample&&pulls()<GATE)return;
+  setKaldi();requestAnimationFrame(setKaldi);setTimeout(setKaldi,120);wake();hush();
   const L=good?GODL:GOATL;let i;do i=Math.random()*L.length|0;while(i===gdL);gdL=i;
   $('god').dataset.k=good?'god':'goat';$('god-t').textContent=L[i];$('god-h').textContent=good?'':'1 out of 5';$('god-h').hidden=good;
   $('god-s').innerHTML=good?GODART():GOATART()+herd()+SICK();if(!$('god').open)$('god').showModal();
@@ -962,7 +978,7 @@ const GOATART=()=>`<svg viewBox="0 0 400 560" role="img" aria-label="A disgusted
 <path class="spit" d="M204 384q-11 16 0 24q14 -4 6 -24z" fill="#5b4a26"/><path class="spat" d="M150 452q-26 -16 -34 -34M176 446q-4 -20 -14 -32M232 446q6 -20 18 -30M256 452q24 -14 36 -34" fill="none" stroke="#5b4a26" stroke-width="7" stroke-linecap="round"/>
 <g fill="none" stroke="#8aa04a" stroke-width="5" stroke-linecap="round" class="stk"><path d="M96 440q-14 -16 0 -32t0 -32"/><path d="M310 440q-14 -16 0 -32t0 -32"/><path d="M70 452q-12 -14 0 -28t0 -28"/></g>
 <g class="cupg"><path d="M124 456L140 536Q142 546 154 546H252Q264 546 266 536L282 456Z" fill="#b8a78c" stroke="#2c2016" stroke-width="5" stroke-linejoin="round"/><path d="M280 474Q318 470 312 500Q306 522 270 518" fill="none" stroke="#2c2016" stroke-width="8"/><ellipse cx="203" cy="456" rx="79" ry="11" fill="#4b4a26" stroke="#2c2016" stroke-width="5"/><g class="stain" fill="#5b4a26"><path d="M166 462q7 24 3 48q-3 7 -7 1q-6 -26 -2 -49z"/><path d="M216 462q-6 32 2 66q4 8 8 1q6 -36 -2 -67z"/><path d="M252 462q7 18 3 34q-3 6 -7 1q-5 -18 -2 -35z"/><ellipse cx="190" cy="528" rx="15" ry="8"/><ellipse cx="243" cy="514" rx="11" ry="6"/></g>
-<path class="crk" d="M160 466l12 20l-10 14l16 18" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
+<text id="kld" class="kld" x="203" y="508" text-anchor="middle">KALDI</text><path class="crk" d="M160 466l12 20l-10 14l16 18" fill="none" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/>
 <path class="crk crk2" d="M236 470l-9 24l12 16l-7 22" fill="none" stroke="#2c2016" stroke-width="3.4" stroke-linejoin="round"/></g>
 <g class="shards"><path class="shd" style="--x:-96px;--y:150px;--r:-62deg" d="M124 456L152 456L148 502L134 498Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-44px;--y:182px;--r:38deg" d="M152 456L186 456L182 506L148 502Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-6px;--y:210px;--r:-18deg" d="M186 456L218 456L220 509L182 506Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:42px;--y:186px;--r:52deg" d="M218 456L250 456L246 504L220 509Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:102px;--y:146px;--r:70deg" d="M250 456L282 456L270 498L246 504Z" fill="#b8a78c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-70px;--y:96px;--r:-34deg" d="M134 498L148 502L182 506L156 546L150 540L140 536Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:18px;--y:108px;--r:22deg" d="M182 506L220 509L246 504L252 546L156 546Z" fill="#a8977c" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/><path class="shd" style="--x:-24px;--y:-40px;--r:-26deg" d="M124 452Q164 442 203 442Q242 442 282 452Q242 462 203 462Q164 462 124 452Z" fill="#4b4a26" stroke="#2c2016" stroke-width="4" stroke-linejoin="round"/></g><g transform="translate(0 -30)"><g class="rev"><g class="pud"><circle cx="203" cy="512" r="74" fill="#a8bf6e" opacity=".16"/><ellipse cx="205" cy="582" rx="56" ry="11" fill="#5b6b2e" opacity=".45"/><path d="M228 574q16 5 29 1" fill="none" stroke="#8aa04a" stroke-width="3" stroke-linecap="round" opacity=".5"/><g class="drp"><ellipse class="dp" cx="184" cy="542" rx="5" ry="7"/><ellipse class="dp d2" cx="213" cy="545" rx="4.4" ry="6.4"/><ellipse class="dp d3" cx="199" cy="547" rx="3.8" ry="5.6"/></g></g><g class="bsh"><path d="M203 492Q196 462 208 442Q215 428 205 416" fill="none" stroke="#6d7330" stroke-width="7.5" stroke-linecap="round"/><path d="M207 455q15 3 25 10" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><path d="M199 440q-15 2 -24 9" fill="none" stroke="#6d7330" stroke-width="5.5" stroke-linecap="round"/><g class="lf l1"><path d="M231 462q29 1 40 20q-24 14 -41 1q-11 -8 1 -21Z" fill="#b9c24e" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M236 467q16 5 28 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l2"><path d="M175 447q-30 1 -40 20q25 14 42 1q11 -8 -2 -21Z" fill="#a8b344" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/><path d="M171 452q-17 5 -29 14" fill="none" stroke="#8a7034" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g><g class="lf l3"><path d="M204 414q-23 -11 -38 5q17 21 38 11q11 -6 0 -16Z" fill="#c6c955" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l4"><path d="M207 418q22 -11 37 4q-16 21 -37 12q-11 -6 0 -16Z" fill="#9aa83d" stroke="#6b6a24" stroke-width="3.6" stroke-linejoin="round"/></g><g class="lf l5"><circle cx="216" cy="443" r="7.6" fill="#9d8a33" stroke="#5f5420" stroke-width="2.8"/><circle cx="190" cy="428" r="5.8" fill="#8e7b2c" stroke="#5f5420" stroke-width="2.6"/></g><ellipse class="dp b1" cx="268" cy="487" rx="4.4" ry="6.2"/><ellipse class="dp b2" cx="137" cy="472" rx="4" ry="5.6"/></g><g class="fly"><g transform="translate(203 512) scale(1.18) translate(-203 -512)"><g class="bn2"><path d="M155 513Q156 492 173 484Q194 475 216 479Q236 482 246 494C230 500 226 510 235 519C243 527 238 535 229 540Q209 549 186 546Q164 543 158 531Q153 522 155 513Z" fill="#9aad61" stroke="#44521f" stroke-width="4" stroke-linejoin="round"/><g opacity=".8"><ellipse cx="180" cy="498" rx="13" ry="8" fill="#6f7c38" transform="rotate(-14 180 498)"/><ellipse cx="200" cy="532" rx="13" ry="7" fill="#6f7c38" transform="rotate(8 200 532)"/><ellipse cx="206" cy="492" rx="8" ry="5" fill="#8d8248" transform="rotate(-18 206 492)"/></g><g fill="#4a4420"><circle cx="192" cy="494" r="3"/><circle cx="183" cy="534" r="2.5"/><circle cx="168" cy="517" r="2.3"/></g><path d="M167 508Q184 521 203 512Q218 505 231 512" fill="none" stroke="#44521f" stroke-width="5" stroke-linecap="round"/><path d="M171 494q7 6 2 12" fill="none" stroke="#44521f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M176 491Q190 484 203 488" fill="none" stroke="#dcecb4" stroke-width="3.4" stroke-linecap="round" opacity=".65"/></g></g></g></g></g></svg>`;
 /* a tap anywhere ends the show, but not the second half of a double tap on the grade */
