@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 17.9
+## State of play, 22 December 2026: version 18.0
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,27 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.0 — two promises the app was not keeping**
+- **The simulator could write a real shot.** It says "Nothing is saved here",
+  and "Continue without a scale" was never added to the list of controls hidden
+  under `body[data-demo]`. Tapping it from the demo opened the hand-shot dialog
+  and saved a genuine record into the real file. Now hidden in both demo states.
+  Measured: not visible during the run or at the finish screen, and a full
+  simulated shot leaves the file with nothing in it.
+  - Only `#noscale` is hidden, not `#tofile` and `#topanel` as the review
+    suggested. Those two only navigate; hiding them would take away the way out
+    of the demo for no safety gain.
+- **The coffee-name bar was live during a pull.** `#bean` was
+  `pointer-events:none` only under `body[data-demo]`, never in the real app, so
+  during a shot a full-width button sat across the top of the screen whose
+  action is to scroll 1,500 px away to a form. An accidental palm could do the
+  one thing the app exists to prevent. `body[data-live]`, added in 17.9, now
+  covers it too. Measured: `auto` with no shot running, `none` while one is live.
+
+The reviewer had filed the second of these as speculation and hedged it, then
+withdrew the hedge; the first it had ranked below a layout complaint. Both were
+real, and both were one line.
 
 **17.9 — the screen irritations**
 From the outside review, after its own re-examination narrowed two of them.

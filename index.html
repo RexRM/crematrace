@@ -176,7 +176,8 @@ body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
 body[data-demo=run] #hint,body[data-demo=run] #back,body[data-demo=run] #man,body[data-demo=run] #fin{display:none}
 body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin{display:none}
-body[data-demo=run] #bean,body[data-demo=on] #bean{pointer-events:none;justify-content:center;opacity:.85}
+body[data-demo] #noscale{display:none}
+body[data-demo=run] #bean,body[data-demo=on] #bean,body[data-live] #bean{pointer-events:none;justify-content:center;opacity:.85}
 body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 #sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}#sim p:empty{display:none}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
@@ -442,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='17.9';
+const VER='18.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
