@@ -1,6 +1,27 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.3
+## State of play, 23 December 2026: version 19.4
+
+**19.4 — the brown disc flying out of the cup**
+
+Rex: "theirs a weird brown disc from the cup above the plant when it breaks up."
+
+The shatter had eight shards. Seven were cup wall in `#b8a78c` and `#a8977c`.
+The eighth was the **coffee surface**, `#4b4a26`, kept as one intact lens shape
+and thrown **upward** - `--y:-40px` against the others' +96 to +210 - with only
+26 degrees of spin. So the liquid left the cup as a rigid plate and hung in the
+air above the plant. Removed. The surface inside `.cupg` still fades with the
+cup, and the puddle and drips below already carry the spill.
+
+Worth noting how long it survived: the shatter was built at 16.6, the goat scene
+has been looked at dozens of times since, and two outside reviewers watched the
+animation. Nobody caught it. Rex did, on a phone, at a glance.
+
+Also a note on diagnosing it. `.cupg` reported `opacity: 0` while the disc was
+plainly on screen, which looked impossible and cost two wrong turns. The trap:
+`getBoundingClientRect()` returns geometry for elements that are not painted at
+all, so a "visible" test built on box height is worthless. `elementFromPoint`
+down a vertical line through the artefact named the culprit in one call.
 
 **19.3 — the disc behind the plant**
 
