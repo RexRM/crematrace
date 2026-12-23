@@ -1,6 +1,21 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 19.2
+## State of play, 23 December 2026: version 19.3
+
+**19.3 — the disc behind the plant**
+
+Rex: "the circle around the coffee plant is a different green to the areas
+around it."
+
+The glow under the bean and bush was a flat circle - `#a8bf6e` at `opacity .16`,
+hard edge, 74 units. The goat scene's background is a radial gradient from
+`#5d6a4d` to `#1f2719`, so a flat wash could only match it at one radius and
+showed its outline everywhere else. Nothing was going to fix that by picking a
+better single colour.
+
+It is now a radial gradient of its own, `#ggp`, from 20 per cent at the centre to
+fully transparent at the rim, widened to 96 units so the fade has room. No edge
+at any radius, and it no longer depends on what is behind it.
 
 **19.2 — Auto start says what it is**
 
