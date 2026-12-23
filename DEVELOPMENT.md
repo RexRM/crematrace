@@ -1,6 +1,34 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 19.0
+## State of play, 23 December 2026: version 19.1
+
+**19.1 — the black box over the graph, and two false readings**
+
+All three diagnosed by replaying Rex's own scale log, reading for reading,
+through the app in a headless browser with a stand-in Bluetooth scale. 19.0
+reproduced each fault at the same logged second.
+
+- **The menu panel covered the graph during every real shot.** 17.9 made `#sim`
+  sticky while a shot is live, believing Finish and save was inside it. It is
+  not: `#fin` is in `#app`. So the change pinned Browse my shots and Control
+  panel over the chart and left Finish below the edge, the reverse of its
+  purpose. `#sim` is now hidden while live, the chart takes the remaining
+  height, and Finish sits under it on screen (checked at 412 x 760 and 660).
+  Scale trouble, which that panel used to report, now shows in the phase band.
+- **Save and start next shot is no longer sticky** on the finished screen. It
+  covered the same graph. It is now below the grade and comments.
+- **A knock on the levers ended a shot at 5.3 g.** A bump in pre-infusion read
+  as about 7 g and set `M.top`; the real pour sat below that false peak, so the
+  moment it passed 5 g the app decided nothing had risen for 3 s and finished.
+  The pour went on to 52.8 g. A weight that falls back by more than 1 g now
+  resets the peak, and one that falls back to nought clears the first drip.
+- **Lifting the cup before the beans added a second cup.** About 4 g was left on
+  the tray, and with the cup off that passed for "zeroed by hand, beans in", so
+  83.2 g was added to every later reading. It now also needs the display itself
+  to be above nought, which it cannot be with a zeroed cup lifted off.
+- Not yet run on the real phone. The knock still shows as a spike on the graph.
+
+## Earlier: version 19.0, 22 December 2026
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,

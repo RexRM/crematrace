@@ -131,7 +131,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #steps li.ok,#steps li.on{border-color:currentColor}#steps li.on{font-weight:700}
 #steps b{display:block;font-size:19px;min-height:1.2em}
 #a-note{width:100%;min-height:64px;border:2px solid #7d8d8b;border-radius:10px;padding:10px 12px;background:#fff;color:#12201f;font:inherit;font-size:18px;display:block;margin-top:4px}
-#again{position:sticky;bottom:10px;z-index:5;background:#12201f;color:#fff;border-color:#12201f;font-size:20px;min-height:60px}
+#again{background:#12201f;color:#fff;border-color:#12201f;font-size:20px;min-height:60px}
 #rate{display:flex;gap:8px}#rate button{flex:1;padding:4px}#rate button[aria-pressed=true]{background:#12201f;color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 </style>
@@ -166,7 +166,15 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 
 <style>
 #sim{background:#12201f;padding-block:12px 16px;min-height:128px}
-body[data-live] #sim{position:sticky;bottom:0;z-index:28;min-height:0;box-shadow:0 -10px 24px rgba(0,0,0,.45)}
+/* nothing may sit over the graph during a pull: the menu panel goes, and the graph takes the space left,
+   so Finish and save stays on the screen without being pinned over anything */
+body[data-live] #sim{display:none}
+body[data-live] #app{min-height:100svh}
+body[data-live] #app .in{min-height:100svh;height:100svh}
+body[data-live] #chart{flex:1 1 0;min-height:170px;height:auto}
+body[data-live] #bname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-live] #sg{height:clamp(125px,38vw,196px)}
+@media (max-height:740px){body[data-live] #steps{display:none}body[data-live] #chart{min-height:150px}}
 body[data-demo=on] #sim{position:sticky;bottom:0;z-index:30;min-height:0;padding-block:8px 10px;box-shadow:0 -10px 24px rgba(0,0,0,.4)}
 body[data-demo=on] #ctl{gap:8px}
 body[data-demo=on] #ctl button{padding:10px 12px;font-size:15px;min-height:0}
@@ -463,7 +471,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='19.0';
+const VER='19.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -773,8 +781,9 @@ function sample(raw){
   /* while the coffee is being ground, anything far lighter than the cup is a wiped or wet tray, not
      coffee. The grounds are weighed against the empty scale, so this has to be put right first */
   if(!demo&&s==='grind'&&M.cup>10&&settled(10)&&Math.abs(raw)>.25&&raw<Math.min(40,M.cup*.5)){SC.off-=raw;note('tray wiped, rebased '+raw.toFixed(1));if(raw>5)M.mat=0;M.raw=0;M.buf=[];raw=0}
-  /* zeroed by hand with the cup on, then beans poured in */
-  if(!demo&&s==='beans'&&!M.last&&settled(8)&&raw>3&&raw<M.cup-10){SC.off+=M.cup;note('cup was zeroed by hand');M.raw=raw+=M.cup;M.buf=M.buf.map(v=>v+M.cup)}
+  /* zeroed by hand with the cup on, then beans poured in. The display itself must be above nought: with
+     the cup merely lifted off it reads minus the cup, and a few grams on the tray looked like beans */
+  if(!demo&&s==='beans'&&!M.last&&SC.v>0&&settled(8)&&raw>3&&raw<M.cup-10){SC.off+=M.cup;note('cup was zeroed by hand');M.raw=raw+=M.cup;M.buf=M.buf.map(v=>v+M.cup)}
   /* the scale reads nought with a cup or glass already on it, so nothing would ever happen */
   if(!demo&&(s==='cup'||s==='glass')&&el>6&&settled(20)&&Math.abs(raw)<5&&$('hint').dataset.s!==s){$('hint').dataset.s=s;
     $('hint').textContent=`If the ${s==='cup'?'cup':'glass'} is already on the scale, lift it off and put it back.`;$('hint').classList.remove('vh')}
@@ -826,6 +835,11 @@ function sample(raw){
     if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(523,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
     if(g>M.top+.3){M.top=g;M.quiet=t}
+    /* a knock on the levers reads as grams for a moment. Coffee cannot leave the glass, so a weight that
+       falls back was never coffee: forget that peak, and any first drip it set, or the real pour spends
+       its first grams below a false peak and the shot is ended as if the flow had stopped */
+    else if(g<M.top-1){M.top=g;M.quiet=t}
+    if(M.drip!==null&&g<.3){M.drip=null;M.wet=0}
     if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;
     /* drips and a wet tray shift the empty reading by a few grams, enough to hide the dosing cup */
@@ -1223,6 +1237,8 @@ function live_(){
   else if(s==='pre'||s==='shot'||s==='done'){const x=s==='done'?{w:M.rec.out,f:0,t:M.rec.time}:M.trace.at(-1)||{w:0,f:0,t:0};v='1:'+(x.w/(M.ground||1)).toFixed(1);u='';
     if(s==='pre'){$('ph-l').textContent='Light pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
     else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent=cfg.stop?'Full pressure':'Lift the glass to finish';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
+    /* the panel that carries scale messages is hidden during a shot, so trouble is said here */
+    if(!demo&&s!=='done'&&(!SC.on||now()-SC.seen>6))$('ph-l').textContent=SC.on?'Scale has gone quiet':'Scale lost, reconnecting';
     $('lf').textContent=s==='done'?((x.w)/Math.max(1,x.t-(M.rec.drip||0))).toFixed(1):x.f.toFixed(1);$('live').querySelector('span').textContent=s==='done'?'average g/s':'flow, g/s';$('lt').textContent=x.t.toFixed(0);$('lw').textContent=x.w.toFixed(1);
     s==='done'?toneOff():tone(x.f,x.w,(M.ground||0)*RT(),x.t);chart()}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
