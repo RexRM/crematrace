@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.7
+## State of play, 22 December 2026: version 18.8
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,23 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.8 — the bean hands over to the plant, and the writing gets a clear band**
+
+- **The bean is much smaller and plainer.** Scale 1.18 down to 0.66, and the
+  highlight ellipses, speckles and shine are gone - at the size it is now the
+  detail was mud. Outline, the fold along its length, one bite, one drip.
+- **It fades out as the bush grows**, from 18.8 s over 1.5 s, shrinking slightly
+  as it goes. The bean becomes the plant rather than sitting under it. A separate
+  wrapper group carries the fade, because the bean already has its sway
+  animation and one element cannot run two animations on the same property.
+- **The stem now reaches the puddle.** With the bean faded out the stem began in
+  mid-air where the bean used to be.
+- **The writing was unreadable.** Both cracks and all three drip stains crossed
+  the band the name sat in. The stains are shortened, the two pooled marks moved
+  up, the cracks pulled to the sides and shortened, and the name dropped to
+  y532 - the lower face of the cup, below everything. Checked at 8 s, when the
+  cracks and stains are fully drawn, not just at the start when the cup is clean.
 
 **18.7 — Kaldi on the cup**
 
