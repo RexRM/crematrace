@@ -443,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.1';
+const VER='18.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1509,7 +1509,7 @@ $('mn-s').onclick=()=>{const g=+$('mn-g').value,o=+$('mn-o').value;
   clearInterval(mnT);mnT=0;
   const x={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',
     roast:cfg.date,ratio:cfg.ratio,grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:0,ground:g,out:o,
-    time:Math.max(1,Math.round(mnEl)),pre:cfg.pre,gflow:cfg.gflow,typed:'by hand',drip:null,rate:0,note:'',fav:false,tr:[]};
+    time:mnEl>0?Math.round(mnEl):0,pre:cfg.pre,gflow:cfg.gflow,typed:'by hand',drip:null,rate:0,note:'',fav:false,tr:[]};
   openF.add(x.name);shots.unshift(x);put(x);list();
   $('mn').close();mnEl=0;$('mn-g').value='';$('mn-o').value='';mnShow();show(x)};
 $('noscale').onclick=()=>{wake();mnEl=0;mnShow();$('mn-msg').textContent='';
@@ -1554,7 +1554,7 @@ function dplot(){if(!D)return;const has=(D.tr||[]).length>1;$('dchart').hidden=!
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
   $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(x.roast?`. Roasted ${new Date(x.roast).toLocaleDateString('en-GB',{day:'numeric',month:'long',...(new Date(x.roast).getFullYear()===new Date(+x.id).getFullYear()?{}:{year:'numeric'})})}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
-  $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',(+x.time).toFixed(0)+' s'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1)]].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',+x.time>0?(+x.time).toFixed(0)+' s':'not timed'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',+x.time>0?(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1):'\u2013']].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-an').textContent=analyse(x);
   $('d-rate').innerHTML=grades(x.rate,'dr');won($('d-won'),x);
   $('d-star').setAttribute('aria-pressed',!!x.fav);$('d-star').textContent=x.fav?'\u2605':'\u2606';

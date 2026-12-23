@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.1
+## State of play, 22 December 2026: version 18.2
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,21 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.2 — an untimed shot no longer invents a second**
+Found by an outside reviewer playing a lever manufacturer's product lead, and
+confirmed here. Saving a by-hand shot without running the timer stored
+`time:Math.max(1,Math.round(mnEl))` - and with `mnEl` at 0 that is **1 second**.
+The record then headlined **36.0 g/s** for an 18 g to 36 g shot, a physically
+impossible flow rate shown as a headline figure, which also fed the sorting and
+the grinder statistics.
+- `time` is now 0 when the timer was never run. The record shows **"not timed"**
+  instead of a fabricated duration, and the average flow shows a dash rather
+  than a number derived from a time that does not exist.
+- A by-hand shot that *was* timed is unchanged; checked both in the same run.
+- The reviewer also reported the Restore button clipped at 390 px. Not
+  reproduced: with four buttons in that row its right edge is 372 against a
+  390 px screen. Left alone.
 
 **18.1 — the curve can leave the app**
 The CSV export had seventeen columns and not one of them was the trace, so the
