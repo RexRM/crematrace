@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.3
+## State of play, 22 December 2026: version 18.4
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,25 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.4 — what to tell an iPhone or iPad owner**
+- No browser on iOS or iPadOS has Web Bluetooth. Safari does not, and Chrome and
+  Edge there are WebKit underneath, so they inherit the gap. Safari on **macOS**
+  has none either - a Mac needs Chrome. The old message said "Use Chrome on
+  Android or on a computer", which is true and useless to someone holding an
+  iPhone.
+- The message now names **Bluefy** (a free App Store browser that carries its own
+  Bluetooth stack) on iOS and iPadOS, and warns that shots logged there stay
+  there, because its storage is its own and not Safari's. The `iOS()` test is a
+  user-agent check plus touch points, since an iPad reports itself as a Mac.
+- Our `requestDevice` filters are `namePrefix` and `services`, which is the form
+  Bluefy handles; the known Bluefy filter bug is with `manufacturerData`, which
+  we do not use. Not proven on a device - nobody has run this on an iPhone.
+- **Tested**: the detection only, across four user agents (iPhone true, iPad
+  posing as a Mac true, real Mac false, Android false). The message itself is a
+  string swap inside a branch I can read but could not drive from the test
+  harness - `$('con')` consumes its first click leaving demo mode, and the
+  branch did not fire on the second either. Unverified end to end.
 
 **18.3 — two switches the outside reviews asked for**
 - **Starts on zero.** Off by default. With it on, the countdown begins two

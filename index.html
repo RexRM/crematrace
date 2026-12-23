@@ -443,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.3';
+const VER='18.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -578,10 +578,11 @@ async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(
   SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.')}
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
 async function choose(){
-  if(!navigator.bluetooth)return status(window.isSecureContext?'This browser has no Bluetooth for web pages. Use Chrome on Android or on a computer.':'Bluetooth only works from a secure web address (https).');
+  if(!navigator.bluetooth)return status(window.isSecureContext?(iOS()?'No browser on iPhone or iPad can reach Bluetooth \u2014 Apple does not allow it, Safari and Chrome alike. Open this page in Bluefy (free, App Store) and the scale will connect. Shots logged there stay there.':'This browser has no Bluetooth for web pages. Use Chrome on Android, or Chrome on a computer \u2014 Safari on a Mac has none either.'):'Bluetooth only works from a secure web address (https).');
   $('con').disabled=true;status('Looking for the scale.');
   try{if(!SC.dev){const all=SC.any;SC.any=false;
-      const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
+      const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
       use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
     status('Connecting.');await attach();$('anyb').hidden=true}
   catch(e){note('connect failed '+e.name+' '+e.message);
