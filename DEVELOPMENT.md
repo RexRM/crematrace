@@ -1,6 +1,27 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.3
+## State of play, 23 December 2026: version 20.4
+
+**20.4 — the internodes elongate**
+
+Rex: "It elongates central stem. Branches muve further appart and grow outwards...
+Virtical distance between branches increases."
+
+20.3 drew the stem correctly but left every node at its final height, so the
+branches and leaves simply appeared where they would end up. Real growth separates
+them: the stem lengthens between the nodes and the gaps open.
+
+Each node now starts bunched near the base and rises as the stem draws - 26 px for
+the lowest branch, 40 for the next, up to 58 for the top leaf, so the distance
+between the branches opens out rather than being fixed. Measured across the draw:
+the gap between the two branches goes from 3 px to 13 px.
+
+**The technique that made this possible.** Each leaf needs three movements that
+overlap - rise with the stem, unfold from its joint, then droop in the wilt - and
+all three would be fighting over `transform`, which is what caused 20.3's leaves to
+hang in mid-air. They are now split across the individual properties: `translate`
+for the rise, `scale` for the unfold, `transform` for the droop. Three animations
+compose instead of overwriting each other, and no fill-mode trickery is needed.
 
 **20.3 — the stem extends, it does not swing**
 

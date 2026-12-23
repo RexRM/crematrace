@@ -329,9 +329,14 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
    pathLength normalises every path to 100 so no measuring is needed. */
 #god .stm,#god .brn{stroke-dasharray:100;stroke-dashoffset:100}
 #god .stm{animation:gdraw 1.55s ease-out 16.65s both}
-#god .brn{animation:gdraw .5s ease-out 17.7s both}
-#god .brn.n2{animation-delay:17.9s}
+/* Growth, not a swing: every node starts bunched at the base and rises as the central
+   stem elongates, so the gap between the branches opens out. translate and scale are
+   used as their own properties rather than inside transform, so the rise, the unfold
+   and the later droop compose instead of overwriting one another. */
+#god .brn{translate:0 var(--dy);animation:gdraw .5s ease-out 17.7s both,grise 1.55s ease-out 16.65s both;--dy:26px}
+#god .brn.n2{animation-delay:17.9s,16.65s;--dy:40px}
 @keyframes gdraw{to{stroke-dashoffset:0}}
+@keyframes grise{to{translate:0 0}}
 /* each leaf unfolds from the point where it joins the stem, then droops */
 #god .bsh{transform-box:fill-box;transform-origin:center bottom;animation:gbsh 2.3s ease-in 19.6s both}
 @keyframes gbsh{0%{transform:none}100%{transform:scaleY(.9) rotate(7deg) translateY(3px)}}
@@ -340,13 +345,14 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .bhb{animation:gspb 1.2s ease-out 15.5s both}
 @keyframes gspa{to{transform:translate(-17px,-23px) rotate(-29deg)}}
 @keyframes gspb{to{transform:translate(4px,3px) rotate(4deg)}}
-#god .lf{transform-box:view-box;animation:gunf .6s cubic-bezier(.2,.85,.3,1.1) 18.1s both,glf 2s ease-in 19.8s forwards}
-#god .l1{transform-origin:231px 462px}
-#god .l2{transform-origin:175px 447px;animation-delay:18.25s,19.8s;animation-name:gunf,glf2}
-#god .l5{transform-origin:203px 435px;animation-delay:18.4s,19.8s}
-#god .l3{transform-origin:204px 414px;animation-delay:18.55s,19.8s;animation-name:gunf,glf2}
-#god .l4{transform-origin:207px 418px;animation-delay:18.7s,19.8s}
-@keyframes gunf{from{transform:scale(.04) rotate(-10deg)}to{transform:scale(1) rotate(0)}}
+#god .lf{transform-box:view-box;translate:0 var(--dy);scale:.04;
+  animation:grise 1.55s ease-out 16.65s both,gopen .6s cubic-bezier(.2,.85,.3,1.1) 18.1s both,glf 2s ease-in 19.8s forwards}
+#god .l1{transform-origin:231px 462px;--dy:26px}
+#god .l2{transform-origin:175px 447px;--dy:40px;animation-delay:16.65s,18.25s,19.8s;animation-name:grise,gopen,glf2}
+#god .l5{transform-origin:203px 435px;--dy:46px;animation-delay:16.65s,18.4s,19.8s}
+#god .l3{transform-origin:204px 414px;--dy:58px;animation-delay:16.65s,18.55s,19.8s;animation-name:grise,gopen,glf2}
+#god .l4{transform-origin:207px 418px;--dy:56px;animation-delay:16.65s,18.7s,19.8s}
+@keyframes gopen{from{scale:.04}to{scale:1}}
 @keyframes glf{from{transform:rotate(0)}to{transform:rotate(20deg) translateY(4px)}}
 @keyframes glf2{from{transform:rotate(0)}to{transform:rotate(-20deg) translateY(4px)}}
 #god .b1{animation-delay:18.9s}#god .b2{animation-delay:19.4s}
@@ -481,7 +487,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.3';
+const VER='20.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
