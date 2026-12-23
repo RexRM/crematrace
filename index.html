@@ -488,7 +488,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.6';
+const VER='20.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1237,9 +1237,15 @@ function rainStart(){if(rainT||!$('rain'))return;rainDrop();
   rainT=setInterval(()=>{if(M.s!=='pre')return rainStop();
     if(Math.random()<Math.min(.72,.07+rainF*.85))rainDrop()},300)}
 function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';$('sg').toggleAttribute('hidden',!on);if(!on)return;
-  const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT(),y=92-Math.min(1.12,p.w/full)*66;
-  /* levers start 30 degrees off vertical and sweep 120 degrees down, in time with the yield */
-  const sw=(Math.min(1,p.w/full)*120).toFixed(1);
+  const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT();
+  /* Liquid does not compress, so what leaves the cylinder is what arrives in the glass:
+     the piston, the arms and the level must all move with the same quantity. One fraction
+     drives all three. The glass and the 57.8 mm cylinder have different cross-sections, so
+     the two travel different distances for the same volume - the constants differ, the
+     proportionality does not. Previously the level ran to 1.12 of target while the arms
+     stopped at 1.0, so on any overshoot the arms froze while the glass kept filling. */
+  const k=Math.min(1.12,p.w/full),y=92-k*66;
+  const sw=(k/1.12*120).toFixed(1);
   $('arml').setAttribute('transform',`rotate(${-sw} 45 -50)`);
   $('armr').setAttribute('transform',`rotate(${sw} 45 -50)`);
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);

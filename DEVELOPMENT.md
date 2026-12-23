@@ -1,6 +1,33 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.6
+## State of play, 23 December 2026: version 20.7
+
+**20.7 — the glass and the levers move together**
+
+Rex: "Assuming liquids dont compress then volume in g/s is directly proportional
+to plunger movement... The volume and ratio of coffee filling up the glass must be
+same as linear displacement of piston."
+
+**The fault.** The level ran on `Math.min(1.12, w/full)` and the arms on
+`Math.min(1, w/full)`. Identical until the target was reached, then they parted:
+on any overshoot the arms stopped dead while the glass carried on filling. One
+fraction now drives both, and the ratio between them is constant at every point.
+
+**The arithmetic, for the record.** A 57.8 mm bore gives 2624 mm2, so one gram of
+liquid is **0.381 mm of piston travel** and a 40 g shot moves the piston 15.2 mm.
+The glass and the cylinder have different cross-sections, so the level rises a
+different distance from the same volume - the constants differ, the proportionality
+does not, and that is what the drawing now honours.
+
+**An open question for Rex, not decided here.** Published figures for the Robot
+conflict: the basket is given as 57.5 mm diameter and about 145 mL for coffee and
+water together, while some sellers list an 80 ml reservoir. The most useful number
+is an owner's measurement on home-barista: the portafilter is just under 60 mm
+deep and the piston bottoms out around 18 mm from the bottom, so usable travel is
+roughly 40 mm. **At 0.381 mm per gram a 40 g shot therefore uses about a third of
+the available stroke, not all of it.** The drawing still sweeps the arms their full
+120 degrees over one shot, which overstates the real movement roughly threefold.
+Making it true would be a one-line change and a much less expressive animation.
 
 **20.6 — a deeper wilt, and a grinder that settles**
 
