@@ -1,6 +1,6 @@
 # CremaTrace — development list
 
-## State of play, 22 December 2026: version 18.0
+## State of play, 22 December 2026: version 18.1
 
 **14.3 — pre-infusion could not be escaped, and could not end**
 Rex found the simulator stuck in pre-infusion, the countdown frozen at 7 s,
@@ -25,6 +25,25 @@ with no way to reach anything else on the screen. Two separate faults.
   at its word and read the source instead of running the app, which cost that
   review its hands-on half. A note saying something cannot be tested has to be
   retested before it is trusted, or it quietly decides what nobody checks.
+
+**18.1 — the curve can leave the app**
+The CSV export had seventeen columns and not one of them was the trace, so the
+shape of a pull could only leave inside `crematrace-backup-*.json`, which nothing
+but this app reads. Both outside reviewers raised it independently.
+- **Export curves** writes `crematrace-curves.csv`: one row per reading, with
+  Shot, Date, Started, Coffee, Grind, Seconds, Grams and Flow g/s. A 30 s shot
+  is about 300 rows. It opens in any spreadsheet.
+- Shots typed by hand have no trace and are skipped, with a message saying so
+  rather than writing an empty file.
+- A separate button rather than two downloads from one tap, which browsers block.
+- **Caught while testing: the two files could not actually be joined.** The main
+  export had no shot id at all - its first column is the date - so the curve
+  file's `Shot` column pointed at nothing and the message promising a join was
+  wrong. The id is now the **last** column of the main export: appended, not
+  inserted, so every one of the seventeen existing columns keeps its position.
+- Verified: main export unchanged at 17 original columns in their original order
+  plus Shot at the end, curve file 300 rows for a 300-point trace, and the two
+  ids matching across the files.
 
 **18.0 — two promises the app was not keeping**
 - **The simulator could write a real shot.** It says "Nothing is saved here",

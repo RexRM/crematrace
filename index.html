@@ -390,7 +390,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
-<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
+<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
 <p id="cred"></p>
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
@@ -443,7 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='18.0';
+const VER='18.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1641,8 +1641,18 @@ const say=t=>$('csvmsg').textContent=t;
 /* the sound test and the scale report live in the control panel, so they answer there */
 const psay=t=>$('panmsg').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note])];
+  const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes','Shot'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note,x.id])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
+$('csvt').onclick=()=>{if(!shots.length)return say('No shots to export yet.');
+  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const rows=[['Shot','Date','Started','Coffee','Grind','Seconds','Grams','Flow g/s']];
+  let pts=0,n=0;
+  for(const x of shots){const tr=x.tr||[];if(tr.length<2)continue;n++;
+    const d=iso(new Date(+x.id)),t=new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    for(const p of tr){rows.push([x.id,d,t,x.name,x.grind,p[0],p[1],p[2]]);pts++}}
+  if(!pts)return say('None of your shots has a curve yet. Shots typed by hand do not have one.');
+  dl('crematrace-curves.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+  say(`Exported ${pts} readings from ${n} shot${n===1?'':'s'}. Join it to the other file on the Shot column.`)};
 $('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"photos":['];let n=0;
   for(const x of shots)for(const p of pics(x.id)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(p.blob)});part.push((n++?',':'')+JSON.stringify({id:p.id,shot:p.shot,at:p.at,data}))}
   dl(`crematrace-backup-${iso(new Date())}.json`,new Blob([...part,']}']),'application/json');cfg.backup=Date.now();save('shot-cfg',cfg);where();say(`Backed up ${shots.length} shot${shots.length===1?'':'s'} and ${n} photo${n===1?'':'s'} to your downloads.`)}catch{say('The backup did not work. Please try again.')}};
