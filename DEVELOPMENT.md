@@ -1,6 +1,28 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.9
+## State of play, 23 December 2026: version 21.0
+
+**21.0 — Pause instead of a Start you do not need**
+
+Rex: "The press to start button is still present it would be better as a pause
+button just in case on drops the cup after starters orders."
+
+The real fault was worse than a redundant label: `$('go').hidden=s!=='ready'`
+meant the button **disappeared the moment the countdown began**. Once the shot had
+started by itself there was nothing on screen to stop it.
+
+- The button now stays up through `count` as well as `ready`.
+- With Start on zero enabled it reads **Pause** while waiting; pressing it sets
+  `M.hold` and it becomes Start.
+- During the countdown it always reads **Pause**; pressing it cancels back to
+  `ready` and holds, so it does not immediately re-arm two seconds later.
+- A fresh glass clears the hold, so it can never get stuck off.
+- With Start on zero off, nothing changes in `ready`: the button still says Start.
+
+**Tested** in the simulator: Pause during the countdown returns to ready with the
+hint back to "Tap Start, then hands on the levers", and Start then runs a normal
+shot. The ordinary Start path - the one that ran three shots on hardware this
+morning - is unchanged.
 
 **20.9 — control panel text spilling out of the buttons**
 
