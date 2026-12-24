@@ -1,6 +1,31 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.2
+## State of play, 23 December 2026: version 21.3
+
+**21.3 — closing the gap before the sick goat**
+
+Rex: "the pause before the green goat appears is too long now. When you reduce it
+Move puddle and everything else on diffefent timers."
+
+Removing the herd in 19.9 left nothing happening between the splat settling at
+about 3.4 s and the sick goat arriving at 7.2 s. Everything from the goat onward
+moved **2.6 s earlier**: he now enters at 4.6 s, the cup shatters at 11.15 s, and
+the scene runs **20.9 s** instead of 23.5.
+
+**39 values across both clocks**, the CSS rules and `GOATS()`, moved together.
+Checked afterwards that no rule outside `#god` had changed - the mistake 19.7 made.
+The three JS-generated `animation-delay` values still in the file were examined and
+left alone: they belong to the twinkling stars, the hopping beans and the falling
+beans, none of which is in this scene.
+
+**A new way to get this wrong, found by checking rather than by Rex.** The
+shorthand pattern that rewrites delays matches **one animation per declaration**,
+and three rules now carry several: `.lf` runs `grise`, `gopen` and `glf` in a
+single `animation:` list, and `.brn` runs `gdraw` and `grise`. The first delay in
+each moved and the rest did not, which would have left the lowest leaf unfolding
+2.6 s after the plant it belongs to. Three stale values, fixed, and then the whole
+`#god` block was swept for any time still at the old scale. A rule with several
+animations needs every delay checked, not the first.
 
 **21.2 — the dropout rescue**
 
