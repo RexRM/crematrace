@@ -1,6 +1,21 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.3
+## State of play, 23 December 2026: version 21.4
+
+**21.4 — dead controls removed from the simulator**
+
+Rex: "Control pannel and browse my shots dont work in simulation mode. No need for
+them to but remove non functional tabs."
+
+They were never visible during a running simulation - `data-demo=run` hides the
+whole control row - but they reappeared on the **simulator's own done screen**
+(`data-demo=on`), sitting next to the rating buttons, where neither does anything
+useful: the panel's settings do not apply to a sample shot and the file holds no
+simulated shots to browse.
+
+Both are now hidden for `data-demo=on` and `run`. The done screen offers the
+rating, Connect scale, Enter Simulation and Watch it again - all of which work.
+Checked that normal mode still offers both.
 
 **21.3 — closing the gap before the sick goat**
 
