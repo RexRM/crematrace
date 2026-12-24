@@ -1,6 +1,29 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.0
+## State of play, 23 December 2026: version 21.1
+
+**21.1 — Back one step did not abort the auto start**
+
+Rex, checking the 21.0 change: "Just checking that back a step and enter manually
+dont abort auto start seqUence." They did not, and that was a real fault.
+
+`backTo` maps `count` to `ready`, and the handler did `if(b==='ready')return
+go(b)` - which resets `M.since` without setting the hold. So with Start on zero
+enabled, pressing **Back** during the countdown dropped to ready and then **re-armed
+and started again two seconds later**: the same dropped-cup problem as 21.0, by a
+different route. Back now sets `M.hold` when it lands on ready.
+
+**Manual entry needed no change.** `#man` always finishes with `go('glass')` or
+`go('grind')`, never straight to ready, so the glass still has to be placed and
+zeroed before anything can start by itself. Checked rather than assumed.
+
+**A note on testing this.** The path is invisible in the simulator -
+`body[data-demo=run] #back{display:none}` hides Back there - so it had to be forced
+visible to exercise it. With the fix, pressing Back during a countdown holds at
+"Tap Start, then hands on the levers" for over three seconds, well past the two
+second trigger it would otherwise have fired on. The simulator's own script resumes
+the sequence at about 3.6 s, so an indefinite hold cannot be observed there; what
+can be shown is that it did not fire when it previously would have.
 
 **21.0 — Pause instead of a Start you do not need**
 
