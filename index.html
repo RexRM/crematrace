@@ -483,6 +483,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <path d="M148 160L184 174M252 160L216 174" stroke="#2c2016" stroke-width="7" stroke-linecap="round"/><ellipse cx="166" cy="192" rx="17" ry="13" fill="#f4cf4a" stroke="#2c2016" stroke-width="4"/><rect x="156" y="188.500" width="20" height="7" rx="3" fill="#2c2016"/><path d="M218 198Q234 184 250 196M220 201Q234 206 249 199" fill="none" stroke="#2c2016" stroke-width="5" stroke-linecap="round"/>
 <path d="M182 282q-9 -6 -8 -14M218 282q9 -6 8 -14" fill="none" stroke="#2c2016" stroke-width="6" stroke-linecap="round"/><path d="M168 324Q184 306 200 316T232 324Q216 338 200 336T168 324Z" fill="#4a1c12" stroke="#2c2016" stroke-width="4"/><path d="M196 326Q190 372 208 380Q228 376 220 326Z" fill="#c96a72" stroke="#2c2016" stroke-width="4"/><path d="M208 332V364" stroke="#8d3f47" stroke-width="3"/></g></defs></svg>
 <dialog id="god" aria-labelledby="god-t"><div id="god-s"></div><h2 id="god-h"></h2><p id="god-t"></p><small>Tap to skip</small></dialog>
+<dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="0" max="500"><div class="row"><button value="ok">Save the shot</button><button value="no">Throw it away</button></div></form></dialog>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <div id="sheet" hidden></div>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Simulator</h2>
@@ -495,7 +496,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='21.1';
+const VER='21.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -631,7 +632,22 @@ function where(){const n=shots.length,b=cfg.backup?Math.round((Date.now()-cfg.ba
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);clearTimeout(SC.watch);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
   for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
-  SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.')}
+  SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.');
+  rescue()}
+/* A dropout used to lose the whole shot: finish() builds its record from the trace, so
+   with no final reading there was nothing to save after you had already pulled and
+   watched it. The trace up to the dropout is good; only the yield is missing. */
+function rescue(){if(!(M.s==='pre'||M.s==='shot'))return;
+  const p=M.trace.at(-1);if(!p||p.w<2)return;
+  note('offering the dropout rescue at '+p.w.toFixed(1)+' g');
+  $('rsc-v').value=p.w.toFixed(1);$('rsc').showModal();$('rsc-v').focus();$('rsc-v').select()}
+$('rsc').addEventListener('close',()=>{
+  if(!(M.s==='pre'||M.s==='shot'))return;
+  if($('rsc').returnValue!=='ok'){note('dropout shot thrown away');return go('glass')}
+  const v=+$('rsc-v').value,p=M.trace.at(-1);
+  if(!(v>0)||!p)return go('glass');
+  note('dropout rescued, typed '+v+' g');
+  M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish()});
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
 async function choose(){
   if(!navigator.bluetooth)return status(window.isSecureContext?(iOS()?'No browser on iPhone or iPad can reach Bluetooth \u2014 Apple does not allow it, Safari and Chrome alike. Open this page in Bluefy (free, App Store) and the scale will connect. Shots logged there stay there.':'This browser has no Bluetooth for web pages. Use Chrome on Android, or Chrome on a computer \u2014 Safari on a Mac has none either.'):'Bluetooth only works from a secure web address (https).');

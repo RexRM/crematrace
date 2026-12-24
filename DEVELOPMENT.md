@@ -1,6 +1,30 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.1
+## State of play, 23 December 2026: version 21.2
+
+**21.2 — the dropout rescue**
+
+The first of the reviews' open items, and the only one that could cost a shot
+somebody cared about.
+
+`finish()` builds its record from `M.trace`, so a scale that stops reporting
+mid-pour left nothing to save: the shot was pulled, watched, and then gone.
+`dropped()` retried for about eleven seconds and, when that failed, only put a
+message on the status line.
+
+Now, when the retries give up and a shot was running with at least 2 g in the
+glass, a dialog offers it back: **"The scale dropped out"**, prefilled with the
+last weight the scale reported, with **Save the shot** and **Throw it away**. The
+trace up to the dropout is intact - only the yield is missing - so the typed
+figure is appended as a final point and `finish()` runs as it always does. The
+record, the chart and the file entry are the ordinary ones.
+
+**Tested** by calling `rescue()` directly during a simulated shot, since this
+container cannot produce a real Bluetooth dropout: the dialog opened mid-pour
+prefilled with the last reading, and typing 37.4 g produced the done screen with
+the chart drawn and the ratio reading 1:2.1, which is 37.4 against 18 g ground.
+**Not tested against an actual disconnect** - the trigger inside `dropped()` is
+one line on the give-up branch, which previously did nothing but set a status.
 
 **21.1 — Back one step did not abort the auto start**
 
