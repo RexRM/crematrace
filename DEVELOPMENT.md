@@ -2,6 +2,24 @@
 
 ## State of play, 23 December 2026: version 20.8
 
+**Hardware confirmation, 24 December — Start on zero works**
+
+Rex ran **three hands-free shots** on the Robot with the Bookoo, using **Start on
+zero** rather than pressing Start. All three worked.
+
+This is the first confirmation on real hardware since the 20.x changes, which
+touched `glass()` and therefore the live shot path and not only the simulator.
+
+More importantly it closes the gap the adversarial reviewer identified. The review
+noted that the app's own central claim was not quite met in code: `$('go').onclick`
+meant a tap was still needed to begin, and pre-infusion was configured rather than
+measured. Since 18.3 the countdown starts two seconds after the glass is zeroed and
+steady, and that path is now **tested on a device, not reasoned about**. There is no
+tap anywhere in the sequence.
+
+What remains unverified on hardware: the **Timemore Dot driver**, which has still
+never run against a scale by anyone.
+
 **20.8 — a second view: plunger and glass**
 
 Rex asked for a selectable screen that is not specific to the Robot and would suit
