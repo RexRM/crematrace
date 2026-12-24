@@ -60,6 +60,31 @@ My regression, from adding two toggles last night. `.row` wraps, but flex items
 to a line instead of being crushed. Checked: no button's content now exceeds its
 box, and the six toggles sit in a tidy 2x3 grid.
 
+**Open, from the two outside reviews — not yet done**
+
+Recorded 24 December. These came out of the reviews on 22 December and had been
+sitting only in the chat, which is how things get lost on this project. None of
+them is started.
+
+- **A scale dropout mid-pour loses the shot entirely.** `finish()` builds its
+  record from `M.trace`, so if the scale stops reporting there is nothing to save
+  and the shot is gone - after it has been pulled and watched. Proposed fix: a
+  **type-the-yield rescue**, offering the final weight as a typed entry so the
+  shot is still recorded. This is the open item most likely to cost a shot the
+  user cared about.
+- **Shots live in `localStorage`**, photographs in IndexedDB. Shots should move
+  too: `localStorage` has no quota headroom worth relying on, and the whole log is
+  rewritten on every save.
+- **No undo on delete.** A single-slot undo was suggested.
+- **`tidy()` drops malformed records silently.** A corrupt row vanishes on load
+  with nothing said to anyone.
+- **Storage failures are not surfaced where the user is standing.**
+
+**What is saved today**, since it comes up: a shot ended by lifting the glass is
+**saved** if 2 g or more came out, with the last 0.6 s trimmed off the trace so
+the lift does not pollute it; under 2 g nothing is saved and it returns to the
+glass step; simulator shots are never saved; and a dropout saves nothing, as above.
+
 **Hardware confirmation, 24 December — Start on zero works**
 
 Rex ran **three hands-free shots** on the Robot with the Bookoo, using **Start on
