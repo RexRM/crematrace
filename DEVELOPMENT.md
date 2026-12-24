@@ -1,6 +1,19 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 20.8
+## State of play, 23 December 2026: version 20.9
+
+**20.9 — control panel text spilling out of the buttons**
+
+Rex: "On the control pannel the text is all over the buttons."
+
+My regression, from adding two toggles last night. `.row` wraps, but flex items
+**shrink before they wrap**: six buttons in one row were squeezed to 46 px wide and
+115 px tall, with each label stacked a letter or two per line. "Celebrations on
+(0/100)" needed 121 px in a 46 px box.
+
+`.row>button{flex:1 1 148px;min-width:148px}` gives them a floor, so they wrap two
+to a line instead of being crushed. Checked: no button's content now exceeds its
+box, and the six toggles sit in a tidy 2x3 grid.
 
 **Hardware confirmation, 24 December — Start on zero works**
 

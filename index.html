@@ -137,7 +137,8 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #a-note{width:100%;min-height:64px;border:2px solid #7d8d8b;border-radius:10px;padding:10px 12px;background:#fff;color:#12201f;font:inherit;font-size:18px;display:block;margin-top:4px}
 #again{background:#12201f;color:#fff;border-color:#12201f;font-size:20px;min-height:60px}
 #rate{display:flex;gap:8px}#rate button{flex:1;padding:4px}#rate button[aria-pressed=true]{background:#12201f;color:#fff}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1 1 148px;min-width:148px}.row>*{flex:1}
 </style>
 <main id="app" data-m="wait"><div class="in">
 <div id="brand"><svg viewBox="0 0 34 34" width="38" height="38" aria-hidden="true"><path d="M5 12H29L26 31H8Z" fill="#32160a"/><path d="M4.500 8H29.500L29 13.500Q23 10.500 17 13.500T5 13.500Z" fill="#eebb7c"/><path d="M3.500 3L8 31H26L30.500 3" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>CremaTrace</div>
@@ -494,7 +495,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='20.8';
+const VER='20.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
