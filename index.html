@@ -496,7 +496,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='21.4';
+const VER='21.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1651,8 +1651,8 @@ function replay(x){const tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]).filter(p=>
     $('rp-f').textContent=p[2].toFixed(1);
     $('rp-w').textContent=p[1].toFixed(1);
     $('rp-r').textContent='1:'+(p[1]/(x.ground||1)).toFixed(1);
-    if(t<pre){$('rp-l').textContent='Light pressure';$('rp-n').textContent=Math.max(0,Math.ceil(pre-t))+' s'}
-    else{$('rp-l').textContent=said>1?'Ease off':'Full pressure';$('rp-n').textContent=Math.max(0,t-pre).toFixed(0)+' s'}
+    if(t<pre){$('rp-l').textContent='Pre-infusion';$('rp-n').textContent=Math.max(0,Math.ceil(pre-t))+' s'}
+    else{$('rp-l').textContent='Pouring';$('rp-n').textContent=Math.max(0,t-pre).toFixed(0)+' s'}
     /* no beeps here: the cues belong to the shot being pulled, not to watching it back.
        the phase label still changes at the same moments. */
     if(said<1&&t>=pre&&pre>0)said=1;

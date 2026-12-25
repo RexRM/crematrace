@@ -1,6 +1,28 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.4
+## State of play, 23 December 2026: version 21.5
+
+**21.5 — the replay stops giving orders**
+
+Rex: "In the shot replay file there is the full pressure icon yellow bar at the
+top when pulling a shot it's a command but here without a pressure trace it's
+redundant."
+
+Right on both counts. "Light pressure", "Full pressure" and "Ease off" are
+instructions to someone with their hands on the levers - useless to someone
+watching a shot that finished hours ago - and they name a pressure **this app has
+never measured**. There is no pressure sensor; the words were always a cue, not a
+reading, and in a replay they read as data.
+
+The replay bar now says **Pre-infusion** and **Pouring**, which is what the
+recorded trace actually distinguishes. The seconds stay: the elapsed time appears
+nowhere else in the replay panel, so removing the bar outright would have cost it.
+The live shot keeps its commands, where they are commands.
+
+**Left alone deliberately**: `said` in `replay()` is now unused, since the beeps
+were removed from the replay earlier and it only fed the old "Ease off" label. The
+two assignments are inert. Not removed, because the aim here was to change the
+words and nothing else.
 
 **21.4 — dead controls removed from the simulator**
 
