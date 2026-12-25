@@ -292,7 +292,7 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 section+section h2{margin-top:0}
 #gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
-#after.sim{order:-1}#after.sim>:not(#a-q):not(#rate){display:none!important}
+#after.sim{scroll-margin-bottom:calc(var(--simh,150px) + 14px)}#after.sim>:not(#a-q):not(#rate){display:none!important}
 #rate button.gs,#d-rate button.gs{position:relative;isolation:isolate}
 button.gs{border-color:#d9a21c;color:#8a5a12}
 button.gs::after{content:'';position:absolute;inset:-4px;border-radius:inherit;pointer-events:none;z-index:-1;
@@ -497,7 +497,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='21.6';
+const VER='21.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -650,12 +650,12 @@ $('rsc').addEventListener('close',()=>{
   note('dropout rescued, typed '+v+' g');
   M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish()});
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
+const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 async function choose(){
   if(!navigator.bluetooth)return status(window.isSecureContext?(iOS()?'No browser on iPhone or iPad can reach Bluetooth \u2014 Apple does not allow it, Safari and Chrome alike. Open this page in Bluefy (free, App Store) and the scale will connect. Shots logged there stay there.':'This browser has no Bluetooth for web pages. Use Chrome on Android, or Chrome on a computer \u2014 Safari on a Mac has none either.'):'Bluetooth only works from a secure web address (https).');
   $('con').disabled=true;status('Looking for the scale.');
   try{if(!SC.dev){const all=SC.any;SC.any=false;
-      const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
+      const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
       use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
     status('Connecting.');await attach();$('anyb').hidden=true}
   catch(e){note('connect failed '+e.name+' '+e.message);
@@ -675,14 +675,46 @@ function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   $('play').textContent=demo?(M.s==='done'?'Run it again':'Exit Simulation'):SC.on?'Start again':'Enter Simulation';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
 
 /* follows the weight from step to step; the demo and the real scale both feed it ten times a second */
-const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0};
+const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0,cand:null,res:null,base:null,dip:null};
 const net=()=>M.raw-M.tare;
 const settled=n=>{const b=M.buf.slice(-n);return b.length>=n&&Math.max(...b)-Math.min(...b)<.2};
 /* a scale being picked up and carried swings further than anything placed on it ever does.
    Nothing is believed until it has been still for a while after the handling stops. */
 const moving=()=>{const b=M.buf.slice(-20);return b.length>=10&&Math.max(...b)-Math.min(...b)>25};
+/* the weight in the cup, for beans and for grounds. The guard above needs about two seconds after a
+   jolt, and a cup topped up and lifted sooner than that used to keep the weight from before the
+   top-up. So a higher weight that has sat still for a moment is held as a candidate, and only used
+   if the cup then leaves the scale before anything better is known */
+function weigh(w){
+  if(w<=3)return;
+  if(!moving()){const up=M.last===null||w>M.last;if(up?settled(8):settled(20)){M.last=w;M.cand=null}}
+  else if(settled(6))M.cand=w>(M.last??3)+.2?{w,t:now()}:null}
+function lifted(k){
+  if(M.cand&&now()-M.cand.t<2){note('late top-up, '+(M.last??0).toFixed(1)+' becomes '+M.cand.w.toFixed(1));M.last=M.cand.w}
+  M[k]=M.last;beep(880);go(k==='dose'?'grind':'glass');
+  if(!demo&&M.base!==null)M.res={k,t:now()}}
+/* whatever is on the tray the moment the cup comes off was being weighed along with it: spilt beans,
+   grounds or water. It was never in the cup, so it comes off the weight just taken */
+function spill(raw){const R=M.res;if(!R)return;
+  if(M.s!==(R.k==='dose'?'grind':'glass')||now()-R.t>3){M.res=null;return}
+  if(!settled(8)||Math.abs(raw)>25)return;
+  const d=raw-M.base;M.res=null;
+  if(Math.abs(d)>.35&&Math.abs(d)<8&&M[R.k]-d>3){note((R.k==='dose'?'beans ':'grounds ')+M[R.k].toFixed(1)+' less '+d.toFixed(1)+' left on the tray');M[R.k]-=d;paint()}}
+/* coffee cannot leave the glass. A jump that falls straight back was a knock on the levers, and a dip
+   that comes straight back was a hand taking the weight. Neither belongs on the curve */
+function smooth(t,g,was){
+  if(!M.dip&&was!==null)M.dip={t,pk:was,lo:g};
+  const d=M.dip;if(!d)return;d.lo=Math.min(d.lo,g);
+  if(g>=d.pk-.3){for(const p of M.trace)if(p.t>=d.t-.2&&p.w<d.pk)p.w=d.pk;M.dip=null;return}
+  if(t-d.t<.5)return;
+  const i=M.trace.findLastIndex(p=>p.t<d.t&&p.w<=d.lo+.3),b=M.trace[i];
+  /* nothing that low just beforehand, so it was no knock: give the hand two seconds to let go */
+  if(!b||d.t-b.t>1.5){if(t-d.t>2)M.dip=null;return}
+  M.dip=null;
+  for(const p of M.trace.slice(i+1)){if(p.t<d.t+.3||p.w>g)p.w=Math.min(p.w,d.lo);p.f=Math.min(p.f,b.f)}
+  note('knock of '+(d.pk-d.lo).toFixed(1)+' g taken off the curve')}
 let loopT=0;
-const go=s=>{if(s!=='pre')rainStop();note('step '+s+' load '+M.raw.toFixed(1)+' tare '+M.tare.toFixed(1));M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.buf=[];
+const go=s=>{if(s!=='pre')rainStop();note('step '+s+' load '+M.raw.toFixed(1)+' tare '+M.tare.toFixed(1));M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];
   if(demo&&s==='glass')dialTo();
   /* leave the finished shot up long enough to read, then pull another */
   clearTimeout(loopT);
@@ -818,6 +850,9 @@ function sample(raw){
   const gap=M.prev?now()-M.prev:0;M.prev=now();
   if(gap>.5){M.quiet+=gap;if(M.lift)M.lift+=gap}
   const el=now()-M.since,s=M.s;
+  spill(raw);
+  /* what the empty scale reads just before a cup goes on */
+  if((s==='cup'||s==='grind')&&!M.res&&settled(8)&&Math.abs(raw)<5)M.base=raw;
   /* an empty platform reads nought, so a steady negative means it was zeroed with something on it */
   if(settled(8)&&raw<-5){if(!demo){SC.off-=raw;note('rebased '+raw.toFixed(1));M.mat=raw>-30?-raw:0}M.raw=0;M.buf=[];raw=0}
   /* a tray or mat that was on the pan when it was zeroed, lifted off and now put back: part of the
@@ -841,8 +876,7 @@ function sample(raw){
       /* let the zeroed cup be seen before the beans arrive */
       if(demo){M.zeroing=true;paint();setTimeout(()=>{M.zeroing=false;go(M.skip?'grind':'beans')},1400)}
       else go(M.skip?'grind':'beans')}}
-  else if(s==='beans'){if(w>3&&!moving()){const up=M.last===null||w>M.last;if(up?settled(8):settled(20))M.last=w}
-    else if(w<-M.cup*.6&&M.last){M.dose=M.last;beep(880);go('grind')}}
+  else if(s==='beans'){if(w<-M.cup*.6&&(M.last||M.cand))lifted('dose');else weigh(w)}
   else if(s==='grind'){if(on&&w>3){
     /* the tray came back along with the cup: grounds cannot outweigh the beans by exactly the tray */
     if(!demo&&M.mat&&M.dose&&w-M.dose>5&&Math.abs(w-M.mat-M.dose)<3){SC.off-=M.mat;note('tray back under the cup, less '+M.mat.toFixed(1));M.mat=0;M.raw=SC.v+SC.off;M.buf=[];return}
@@ -850,8 +884,7 @@ function sample(raw){
   else if(s==='grounds'){
     /* coffee only goes into the cup; a cup lifted or caught on the rim is partly supported and
        reads light. So a rising figure is believed quickly, a falling one only if it really stays. */
-    if(w>3&&!moving()){const up=M.last===null||w>M.last;if(up?settled(8):settled(20))M.last=w}
-    else if(w<-M.cup*.6&&M.last){M.ground=M.last;beep(880);go('glass')}}
+    if(w<-M.cup*.6&&(M.last||M.cand))lifted('ground');else weigh(w)}
   else if(s==='glass'){if(M.zeroing)return;
     if(M.arm&&settled(12)&&raw>15){if(Math.abs(raw-M.cup)<2){$('hint').textContent="That's your dosing cup. Waiting for the glass.";$('hint').classList.remove('vh')}
       else{M.tare=raw;zero();beep(880);
@@ -879,6 +912,7 @@ function sample(raw){
     if(s==='pre'&&t>=cfg.pre){beep(1250,.3,2,true);M.quiet=t;go('shot')}
     if(!M.eased&&g>5&&g+f*.6>=M.ground*RT()){M.eased=true;if(cfg.ease){beep(523,.2,3);$('ph-l').textContent='Ease off now'}}
     /* the shot ends when the weight itself stops rising, so a pause in flow is not mistaken for the end */
+    if(!demo)smooth(t,g,g<M.top-1?M.top:null);
     if(g>M.top+.3){M.top=g;M.quiet=t}
     /* a knock on the levers reads as grams for a moment. Coffee cannot leave the glass, so a weight that
        falls back was never coffee: forget that peak, and any first drip it set, or the real pour spends
@@ -899,13 +933,14 @@ function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filt
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10)cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
-function restart(){if($('god').open)$('god').close();M.tare=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
+function restart(){if($('god').open)$('god').close();M.tare=0;M.base=null;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
 const GATE=100;
 const pulls=()=>Math.max(cfg.tot|0,shots.length);
-const bump=()=>{cfg.tot=pulls()+1;save('shot-cfg',cfg)};
+/* called once the new shot is already in the file, so the file's own length must not be added to */
+const bump=()=>{cfg.tot=Math.max((cfg.tot|0)+1,shots.length);save('shot-cfg',cfg)};
 if(shots[0])openF.add(shots[0].name);
 function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
   return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
@@ -1208,7 +1243,7 @@ function paint(){
   /* the recipe is set as soon as the ground weight is known, which is when the yield can be worked out */
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
-  if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
+  if(s==='glass')$('hint').textContent=(!demo&&!M.typedD&&!M.typedG&&M.dose>5&&M.ground>M.dose*1.1?`${M.ground.toFixed(1)} g ground from ${M.dose.toFixed(1)} g of beans. That cannot be right. Go back one step to weigh again, or carry on. `:`${M.ground.toFixed(1)} g ground. `)+T.glass[1];
   /* stepping back with something still on the pan disarms the zero on purpose, so that the
      same object is not read straight back in. Without saying so it looks broken. */
   if(!demo&&!M.arm&&M.raw>=5&&['cup','glass','beans','grounds'].includes(s)){
@@ -1229,7 +1264,8 @@ function paint(){
   /* while a shot is live the only control must stay on the screen, not below it */
   document.body.toggleAttribute('data-live',!demo&&(s==='pre'||s==='shot'));
   if(demo&&s==='done')requestAnimationFrame(()=>{simH();
-    const c=$('chart');if(c&&!c.hidden)c.scrollIntoView({block:'center',behavior:'smooth'})});
+    /* the grades sit straight under the graph, so lining them up above the menu shows both */
+    $('after').scrollIntoView({block:'end',behavior:'smooth'})});
   $('loopb').hidden=!(demo&&s==='done');
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing is saved here.';

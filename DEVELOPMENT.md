@@ -1,6 +1,59 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.6
+## State of play, 25 December 2026: version 21.7
+
+**21.7 — weighing artefacts**
+
+Rex: "tidy all the remainder of the artefact stuff especially resistance to
+artefacts during weighing". Diagnosed from his scale report of 25 December, the
+first from a Mac (Chrome). The pour was water, not coffee; the beans were real,
+some were spilt and more were put back.
+
+- **A late top-up was missed.** `moving()` distrusts everything for about two
+  seconds after a jolt. The cup went from 23.8 to 26.9 g with a spike to 49 g and was
+  lifted 1.5 s later, so 23.8 was kept in nine sampling offsets out of ten. A higher
+  weight that has been still for six readings is now a candidate (`M.cand`), used only
+  if the cup leaves the scale within two seconds.
+- **A spill was counted as beans.** What is on the tray as the cup comes off was being
+  weighed with it. `spill()` takes it off the weight just recorded, measured against
+  the empty reading before the cup went on (`M.base`). Between 0.35 and 8 g only: less
+  is drift. That log now gives 24.9 g at all ten offsets.
+- **Knocks and hands on the curve.** `smooth()` takes out a jump that falls straight
+  back, and a dip that comes back within two seconds. Closes the spike left open in
+  19.1. The live graph shows a knock for about half a second, then loses it.
+- **Grounds more than 10% over the beans** now says so on the glass step. It does not
+  block anything.
+
+Rex asked whether Bluetooth could be switched off once a weight is taken. No: the
+cup leaving the scale is what moves the app on, so it has to keep listening.
+
+**Tested** by replaying that log and made-up weighings through the old and new step
+logic, and a full simulator run. **Run on the Bookoo**, 25 December, Mac and
+Chrome: beans 20.6 and grounds 20.6 g with 0.6 g left on the tray, and a tap reading
+197 g taken off the curve. The late top-up rule did not come into play in that run, so it
+is still only checked by replay. A spill picked up off
+the tray and put in the grinder is not added back.
+
+- **Connect did nothing on an iPhone.** `iOS()` was declared inside a block in
+  `choose()` and called above it, so with no Web Bluetooth it threw before showing the
+  Bluefy message. Moved out of the function. Checked with an iPhone user agent and Web
+  Bluetooth removed; not on an iPhone.
+
+- **The simulator hid its own grades.** The finished screen scrolled to the graph with
+  the grades above it, off the top at all four sizes tried. They now sit under the
+  graph and both are in view: checked at six sizes from 375 x 560 to 1440 x 789, and a
+  plain mouse click on 1 or 6 played its show at each.
+
+- **The first shot counted as two.** `bump()` added one to a total that already
+  included the new shot. Goat and goddess would have unlocked one early.
+
+**Open, not changed**
+- The live graph is short on laptop windows (173 px of 789). Rex said leave it.
+- Rex: grades 1 and 6 play nothing after a simulation on his Mac. **Not reproduced**:
+  both play in desktop Chrome at 1440 x 789. Still possible: Reduce Motion, which makes
+  both a still that closes after 4 s, or a real shot, where they stay locked until 100.
+
+## Earlier: version 21.6
 
 **21.6 — a close tile, with an honest fallback**
 
@@ -594,7 +647,8 @@ reproduced each fault at the same logged second.
   the tray, and with the cup off that passed for "zeroed by hand, beans in", so
   83.2 g was added to every later reading. It now also needs the display itself
   to be above nought, which it cannot be with a zeroed cup lifted off.
-- Not yet run on the real phone. The knock still shows as a spike on the graph.
+- Not yet run on the real phone. The knock still showed as a spike on the graph
+  until 21.7.
 
 ## Earlier: version 19.0, 22 December 2026
 
