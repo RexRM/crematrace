@@ -1,6 +1,53 @@
 # CremaTrace — development list
 
-## State of play, 25 December 2026: version 21.7
+## State of play, 25 December 2026: version 21.8
+
+**21.8 — the scale report says where it went**
+
+A reviewer's comment, passed on by Rex: a web page cannot send anything to Claude. The
+panel said to "send it to Claude", which means nothing to a tester, and on a computer the
+"Send" button could save a file without a word.
+
+- It now asks for the report to go to **the app designer** (Rex's wording). **To do:** put
+  in the project's own email address once Rex has set one up. Do not use a personal one.
+- **Save the scale report** says what happened: shared, not shared, or saved and where.
+- **Copy the scale report** is new. If the clipboard is refused it saves the file.
+- **The app never started Bluetooth.** Rex: "its a problem of the app no initiating a
+  devices bluetooth". Nothing searched until Connect scale was found below the first step.
+  **Connect scale is now on the cover** and opens the browser's list. Enter App still asks
+  for nothing, which was a deliberate choice in 9.x: the shot file may be all that is
+  wanted. With Bluetooth off the page says so, and says when it comes back. A page cannot
+  switch Bluetooth on.
+- **iPhone, through Bluefy.** Other projects report that it lacks
+  `writeValueWithoutResponse` and refuses short Bluetooth numbers. `send()` now falls back
+  and `uid()` writes the numbers in full. A whole shot ran on a stand-in with both limits.
+  **Not run on an iPhone.**
+
+**Two outside reviews of 21.7, 25 December.** Each item below was reproduced before it was
+changed. `spill()`, the late top-up and `smooth()` as shipped in 21.7 could make a right
+weight wrong; 21.6 got these right:
+- A tray wiped about a second before the cup came back: 18 g of grounds became 16.
+- A mat lifted, or a lid put down, just after the cup: 18 g became 24 or 13. `spill()` now
+  only takes off, never adds, and ignores anything put down after the lift.
+- A cup zeroed by hand that was not the saved one: out by the difference between them.
+- Something rested on the scale and removed before the lift: counted as a top-up.
+- The step could move on with no weight at all, and the export then failed.
+- A glass lifted while still pouring fast could lose up to 3 g.
+Older faults, also fixed:
+- **The dropout rescue never worked.** A 12 s timer saved the part shot behind the dialog,
+  and the typed weight was thrown away.
+- **Two open copies overwrote each other's shots.**
+- **Continue without a scale could never be seen**: its hiding rule matched every state.
+
+**Known and left**
+- Water left behind by a wet cup looks the same as spilt beans, and is taken off. The
+  screen now says when anything has been taken off.
+- If the scale itself restarts mid-pour, the yield is wrong and nothing says so.
+- No cue at the target unless the ease-off alert is on. On a laptop the grades are below
+  the screen after a real shot. Photo tests sit among the settings. Close CremaTrace talks
+  about Android on every device.
+
+## Earlier: version 21.7
 
 **21.7 — weighing artefacts**
 

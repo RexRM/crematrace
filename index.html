@@ -18,7 +18,7 @@ button{min-height:48px;border:2px solid currentColor;background:none;border-radi
 </style></head><body>
 <div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
 <b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i>
-<div id="spb"><button id="sp-con">Enter App</button><button id="sp-play">Enter Simulation</button></div><small id="sp-cred"></small></div>
+<div id="spb"><button id="sp-find">Connect scale</button><button id="sp-con">Enter App</button><button id="sp-play">Enter Simulation</button></div><small id="sp-cred"></small></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -51,11 +51,11 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
  animation-duration:6s!important;animation-iteration-count:1!important;animation-fill-mode:both!important}
 #splash svg .hero{animation:spfade .7s ease both}
 @keyframes spfade{from{opacity:0}to{opacity:1}}
-#spb{display:flex;gap:10px;margin-top:24px;width:min(92vw,400px);opacity:0;
+#spb{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;width:min(92vw,400px);opacity:0;
  transform:translateY(10px);transition:opacity .55s ease,transform .55s ease;pointer-events:none}
 #spb.on{opacity:1;transform:none;pointer-events:auto}
 #spb button{flex:1;color:#e6efed;font-size:15px;padding:8px 10px;white-space:nowrap}
-#spb #sp-con{background:#fff;color:#12201f;border-color:#fff}
+#spb #sp-find{flex:1 0 100%;background:#fff;color:#12201f;border-color:#fff}
 @media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
 #sg{height:clamp(165px,54vw,290px);width:auto;flex:none;margin-right:10px;overflow:visible}
 #pl{width:100%;max-width:330px;height:auto;margin:0 auto 4px;display:block}
@@ -191,7 +191,7 @@ body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
 body[data-demo=run] #hint,body[data-demo=run] #back,body[data-demo=run] #man,body[data-demo=run] #fin{display:none}
 body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin,body[data-demo=on] #tofile,body[data-demo=on] #topanel,body[data-demo=run] #tofile,body[data-demo=run] #topanel{display:none}
-body[data-demo] #noscale{display:none}
+body[data-demo=on] #noscale,body[data-demo=run] #noscale{display:none}
 body[data-demo=run] #bean,body[data-demo=on] #bean,body[data-live] #bean{pointer-events:none;justify-content:center;opacity:.85}
 body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 #sim p{margin:0 0 8px;font-size:15px;color:#c3d3d1}#sim p:empty{display:none}
@@ -421,14 +421,15 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p>How the app behaves. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
-<p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the log straight afterwards and send it to Claude.</p>
+<p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
 <button id="pictest" style="width:100%;margin-bottom:8px">Test the photo picker</button>
 <button id="pictest2" style="width:100%;margin-bottom:8px">Test it again, any file</button>
 <pre id="picout" style="white-space:pre-wrap;font-size:14px;margin:0 0 8px;padding:8px;border:2px solid currentColor;border-radius:8px" hidden></pre>
 <input id="pin2" type="file" class="ff">
-<button id="logb" style="width:100%">Send the scale report</button>
+<button id="logb" style="width:100%;margin-bottom:8px">Save the scale report</button>
+<button id="logc" style="width:100%">Copy the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
 <p class="pt">Grinder performance</p>
@@ -484,7 +485,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <path d="M148 160L184 174M252 160L216 174" stroke="#2c2016" stroke-width="7" stroke-linecap="round"/><ellipse cx="166" cy="192" rx="17" ry="13" fill="#f4cf4a" stroke="#2c2016" stroke-width="4"/><rect x="156" y="188.500" width="20" height="7" rx="3" fill="#2c2016"/><path d="M218 198Q234 184 250 196M220 201Q234 206 249 199" fill="none" stroke="#2c2016" stroke-width="5" stroke-linecap="round"/>
 <path d="M182 282q-9 -6 -8 -14M218 282q9 -6 8 -14" fill="none" stroke="#2c2016" stroke-width="6" stroke-linecap="round"/><path d="M168 324Q184 306 200 316T232 324Q216 338 200 336T168 324Z" fill="#4a1c12" stroke="#2c2016" stroke-width="4"/><path d="M196 326Q190 372 208 380Q228 376 220 326Z" fill="#c96a72" stroke="#2c2016" stroke-width="4"/><path d="M208 332V364" stroke="#8d3f47" stroke-width="3"/></g></defs></svg>
 <dialog id="god" aria-labelledby="god-t"><div id="god-s"></div><h2 id="god-h"></h2><p id="god-t"></p><small>Tap to skip</small></dialog>
-<dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="0" max="500"><div class="row"><button value="ok">Save the shot</button><button value="no">Throw it away</button></div></form></dialog>
+<dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog" class="in"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="0" max="500"><div class="row"><button value="ok">Save the shot</button><button value="no">Throw it away</button></div></form></dialog>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <div id="sheet" hidden></div>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Simulator</h2>
@@ -497,7 +498,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='21.7';
+const VER='21.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -577,21 +578,25 @@ function reading(e){const p=decode(e.target.value);if(!p)return;const t=now();SC
   SC.v=p.g;SC.log.push([t.toFixed(2),p.g]);if(SC.log.length>9000)SC.log.splice(0,1500)}
 const note=x=>SC.log.push([now().toFixed(2),'# '+x]);
 async function send(p){const c=SC.cmd;if(!c)return;
-  if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValueWithResponse(p)}
+  /* Bluefy, the iPhone browser, is reported to lack some of these */
+  const quiet=c.properties?.writeWithoutResponse,w=quiet?c.writeValueWithoutResponse||c.writeValue||c.writeValueWithResponse:c.writeValueWithResponse||c.writeValue;
+  await w.call(c,p)}
+/* the short Bluetooth numbers written out in full, which every browser takes */
+const uid=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
 async function zero(){if(demo||!SC.cmd||Math.abs(SC.v)<8)return;SC.pend={t:now(),v:SC.v};
   try{await send(SC.drv.tare())}catch(e){SC.pend=null;note('zero failed '+e.message)}}
 async function attach(){const g=await SC.dev.gatt.connect();
   let D=pick(SC.dev.name),sv=null;
-  for(const d of[D,...Object.values(DRV).filter(x=>x!==D)]){try{sv=await g.getPrimaryService(d.svc);D=d;break}catch{}}
+  for(const d of[D,...Object.values(DRV).filter(x=>x!==D)]){try{sv=await g.getPrimaryService(uid(d.svc));D=d;break}catch{}}
   if(!sv){try{g.disconnect()}catch{};note('no scale service on '+(SC.dev.name||'device'));
     const err=new Error('no scale service');err.name='NoScale';throw err}
   SC.drv=D;note('driver '+D.n);
-  const w=await sv.getCharacteristic(D.rx);
-  SC.cmd=await sv.getCharacteristic(D.tx);w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
+  const w=await sv.getCharacteristic(uid(D.rx));
+  SC.cmd=await sv.getCharacteristic(uid(D.tx));w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
   SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
-  try{const di=await g.getPrimaryService(0x180a);
+  try{const di=await g.getPrimaryService(uid(0x180a));
     for(const[c,n]of[[0x2a24,'model'],[0x2a26,'firmware'],[0x2a29,'maker']])
-      try{note(n+' '+new TextDecoder().decode(await(await di.getCharacteristic(c)).readValue()).trim())}catch{}}catch{}
+      try{note(n+' '+new TextDecoder().decode(await(await di.getCharacteristic(uid(c))).readValue()).trim())}catch{}}catch{}
   if(D.init)for(const[p,ms]of D.init){await wait(ms);try{await send(p);note('sent '+p[2]+'/'+p[3])}catch(e){note('init failed '+e.message)}}
   /* no stream a few seconds after a clean connect almost always means the pairing step did not finish */
   clearTimeout(SC.watch);SC.watch=setTimeout(()=>{if(SC.on&&!SC.n){note('nothing received 6s after connecting');
@@ -617,7 +622,7 @@ function offerUpdate(){if(!fresh)return;
   $('upd').hidden=!safe;$('upd').textContent='Update to '+fresh+' \u2014 tap to load it';}
 $('anyb').onclick=()=>{SC.any=true;$('anyb').hidden=true;choose()};
 $('upd').onclick=()=>{const u=location.href.split(/[?#]/)[0];location.replace(u+'?v='+fresh)};
-setTimeout(checkUpdate,2500);setInterval(checkUpdate,15*60*1000);
+setTimeout(checkUpdate,2500);setTimeout(()=>btAsk(),0);setInterval(checkUpdate,15*60*1000);
 /* a cached copy so the app opens with no signal; the worker still fetches first when there is one */
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(
   ()=>note('offline copy ready'),e=>note('offline copy failed '+e.message)));
@@ -638,7 +643,7 @@ async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(
 /* A dropout used to lose the whole shot: finish() builds its record from the trace, so
    with no final reading there was nothing to save after you had already pulled and
    watched it. The trace up to the dropout is good; only the yield is missing. */
-function rescue(){if(!(M.s==='pre'||M.s==='shot'))return;
+function rescue(){if(!(M.s==='pre'||M.s==='shot')||$('rsc').open)return;
   const p=M.trace.at(-1);if(!p||p.w<2)return;
   note('offering the dropout rescue at '+p.w.toFixed(1)+' g');
   $('rsc-v').value=p.w.toFixed(1);$('rsc').showModal();$('rsc-v').focus();$('rsc-v').select()}
@@ -651,22 +656,31 @@ $('rsc').addEventListener('close',()=>{
   M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish()});
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
 const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* a page cannot switch Bluetooth on, only see that it is off and say so. Asked ahead of the tap, so that
+   nothing stands between the tap and the browser's list */
+const BTOFF='Bluetooth is off, or this browser is not allowed to use it. Turn it on in this device\u2019s settings, then press Connect scale.';
+let btOn=null;
+const btSee=on=>{const was=btOn;btOn=on;if(was===on||SC.on||demo)return;
+  if(on===false){note('bluetooth off');status(BTOFF)}else if(was===false){note('bluetooth on');status('Bluetooth is on. Wake the scale, then press Connect scale.')}};
+const btAsk=()=>navigator.bluetooth?.getAvailability?.().then(btSee).catch(()=>{});
+try{navigator.bluetooth?.addEventListener?.('availabilitychanged',e=>btSee(e.value))}catch{}
 async function choose(){
   if(!navigator.bluetooth)return status(window.isSecureContext?(iOS()?'No browser on iPhone or iPad can reach Bluetooth \u2014 Apple does not allow it, Safari and Chrome alike. Open this page in Bluefy (free, App Store) and the scale will connect. Shots logged there stay there.':'This browser has no Bluetooth for web pages. Use Chrome on Android, or Chrome on a computer \u2014 Safari on a Mac has none either.'):'Bluetooth only works from a secure web address (https).');
-  $('con').disabled=true;status('Looking for the scale.');
+  $('con').disabled=true;status('Pick your scale from the list. Wake it first if it is not there.');
   try{if(!SC.dev){const all=SC.any;SC.any=false;
-      const SV=[0x0ffe,0xfff0,0x180a],F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
+      const SV=[0x0ffe,0xfff0,0x180a].map(uid),F=DRVPRE.map(namePrefix=>({namePrefix})).concat(SV.map(s=>({services:[s]})));
       use(await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:SV}:{filters:F,optionalServices:SV}))}
     status('Connecting.');await attach();$('anyb').hidden=true}
   catch(e){note('connect failed '+e.name+' '+e.message);
     if(e.name==='NoScale'){SC.dev=null;SC.any=false;$('anyb').hidden=false;
       status('That is not a scale CremaTrace knows. It works with Bookoo scales and the Timemore Black Mirror Dot.')}
+    else if(e.name==='NotFoundError'&&!SC.dev&&btOn===false)status(BTOFF);
     else if(e.name==='NotFoundError'&&!SC.dev){$('anyb').hidden=false;
       status('No scale picked. Check Bluetooth is on, the scale is awake, and no other app is holding it.')}
     else{SC.dev=null;status('Could not connect. Close the scale\u2019s own app or Beanconqueror if either is open, wake the scale and try again.')}}
   $('con').disabled=false}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkUpdate();if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkUpdate();btAsk();if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
 let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
@@ -675,7 +689,7 @@ function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   $('play').textContent=demo?(M.s==='done'?'Run it again':'Exit Simulation'):SC.on?'Start again':'Enter Simulation';$('ctl').hidden=busy&&!demo;$('sim').classList.toggle('busy',busy&&!demo)}
 
 /* follows the weight from step to step; the demo and the real scale both feed it ten times a second */
-const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0,cand:null,res:null,base:null,dip:null};
+const M={s:'cup',raw:0,tare:0,cup:0,buf:[],last:null,dose:0,ground:0,t0:0,trace:[],drip:null,eased:false,since:now(),arm:true,low:0,m3:[],wet:0,still:0,cand:null,res:null,base:null,dip:null,spilt:0};
 const net=()=>M.raw-M.tare;
 const settled=n=>{const b=M.buf.slice(-n);return b.length>=n&&Math.max(...b)-Math.min(...b)<.2};
 /* a scale being picked up and carried swings further than anything placed on it ever does.
@@ -688,28 +702,37 @@ const moving=()=>{const b=M.buf.slice(-20);return b.length>=10&&Math.max(...b)-M
 function weigh(w){
   if(w<=3)return;
   if(!moving()){const up=M.last===null||w>M.last;if(up?settled(8):settled(20)){M.last=w;M.cand=null}}
-  else if(settled(6))M.cand=w>(M.last??3)+.2?{w,t:now()}:null}
+  else if(settled(6))M.cand=w>(M.last??3)+.2?{w,t:now()}:null
+  /* back down again before the lift: it was only resting there */
+  else if(M.cand&&w<M.cand.w-1&&settled(2))M.cand=null}
+const hasWeight=()=>!!M.last||!!M.cand&&now()-M.cand.t<2;
 function lifted(k){
   if(M.cand&&now()-M.cand.t<2){note('late top-up, '+(M.last??0).toFixed(1)+' becomes '+M.cand.w.toFixed(1));M.last=M.cand.w}
-  M[k]=M.last;beep(880);go(k==='dose'?'grind':'glass');
-  if(!demo&&M.base!==null)M.res={k,t:now()}}
-/* whatever is on the tray the moment the cup comes off was being weighed along with it: spilt beans,
-   grounds or water. It was never in the cup, so it comes off the weight just taken */
+  const base=M.base;M[k]=M.last;M.spilt=0;beep(880);go(k==='dose'?'grind':'glass');
+  if(!demo&&base!==null)M.res={k,t:now(),lo:Infinity}}
+/* what is still on the tray as the cup comes off was being weighed along with it. Only ever taken off,
+   never added: a lighter tray means something was picked up afterwards. And if the reading goes up again
+   once the cup has gone, something was put down, which was never in the weight */
 function spill(raw){const R=M.res;if(!R)return;
   if(M.s!==(R.k==='dose'?'grind':'glass')||now()-R.t>3){M.res=null;return}
-  if(!settled(8)||Math.abs(raw)>25)return;
+  R.lo=Math.min(R.lo,raw);
+  if(!settled(6)||Math.abs(raw)>25)return;
   const d=raw-M.base;M.res=null;
-  if(Math.abs(d)>.35&&Math.abs(d)<8&&M[R.k]-d>3){note((R.k==='dose'?'beans ':'grounds ')+M[R.k].toFixed(1)+' less '+d.toFixed(1)+' left on the tray');M[R.k]-=d;paint()}}
+  if(d>.35&&d<5&&raw-R.lo<.6&&M[R.k]-d>3){note((R.k==='dose'?'beans ':'grounds ')+M[R.k].toFixed(1)+' less '+d.toFixed(1)+' left on the tray');M[R.k]-=d;M.spilt=d;paint()}}
+/* whatever is on the empty platform now counts as nought, so that is the empty reading too */
+const rebase=raw=>{SC.off-=raw;M.base=0};
 /* coffee cannot leave the glass. A jump that falls straight back was a knock on the levers, and a dip
    that comes straight back was a hand taking the weight. Neither belongs on the curve */
+const jumped=(a,by)=>a.some((p,i)=>i>1&&p.w-a[i-2].w>by);
 function smooth(t,g,was){
   if(!M.dip&&was!==null)M.dip={t,pk:was,lo:g};
   const d=M.dip;if(!d)return;d.lo=Math.min(d.lo,g);
-  if(g>=d.pk-.3){for(const p of M.trace)if(p.t>=d.t-.2&&p.w<d.pk)p.w=d.pk;M.dip=null;return}
+  const run=M.trace.filter(p=>p.t>d.t-1.6&&p.t<=d.t),knock=jumped(run,(d.pk-d.lo)*.6);
+  if(g>=d.pk-.3){if(!knock)for(const p of M.trace)if(p.t>=d.t-.2&&p.w<d.pk)p.w=d.pk;M.dip=null;return}
   if(t-d.t<.5)return;
   const i=M.trace.findLastIndex(p=>p.t<d.t&&p.w<=d.lo+.3),b=M.trace[i];
   /* nothing that low just beforehand, so it was no knock: give the hand two seconds to let go */
-  if(!b||d.t-b.t>1.5){if(t-d.t>2)M.dip=null;return}
+  if(!b||d.t-b.t>1.5||!knock){if(t-d.t>2)M.dip=null;return}
   M.dip=null;
   for(const p of M.trace.slice(i+1)){if(p.t<d.t+.3||p.w>g)p.w=Math.min(p.w,d.lo);p.f=Math.min(p.f,b.f)}
   note('knock of '+(d.pk-d.lo).toFixed(1)+' g taken off the curve')}
@@ -852,31 +875,31 @@ function sample(raw){
   const el=now()-M.since,s=M.s;
   spill(raw);
   /* what the empty scale reads just before a cup goes on */
-  if((s==='cup'||s==='grind')&&!M.res&&settled(8)&&Math.abs(raw)<5)M.base=raw;
+  if(!M.res&&settled(8)&&((s==='cup'||s==='done'&&M.clear)&&Math.abs(raw)<5||s==='grind'&&Math.abs(raw)<=.25))M.base=raw;
   /* an empty platform reads nought, so a steady negative means it was zeroed with something on it */
-  if(settled(8)&&raw<-5){if(!demo){SC.off-=raw;note('rebased '+raw.toFixed(1));M.mat=raw>-30?-raw:0}M.raw=0;M.buf=[];raw=0}
+  if(settled(8)&&raw<-5){if(!demo){rebase(raw);note('rebased '+raw.toFixed(1));M.mat=raw>-30?-raw:0}M.raw=0;M.buf=[];raw=0}
   /* a tray or mat that was on the pan when it was zeroed, lifted off and now put back: part of the
      empty scale, never coffee or a glass */
-  if(!demo&&M.mat&&['cup','grind','glass','done'].includes(s)&&settled(8)&&raw>3&&raw>M.mat-10&&raw<M.mat+4){SC.off-=raw;note('tray back, rebased '+raw.toFixed(1));M.mat=0;M.raw=0;M.buf=[];raw=0}
+  if(!demo&&M.mat&&['cup','grind','glass','done'].includes(s)&&settled(8)&&raw>3&&raw>M.mat-10&&raw<M.mat+4){rebase(raw);note('tray back, rebased '+raw.toFixed(1));M.mat=0;M.raw=0;M.buf=[];raw=0}
   /* while the coffee is being ground, anything far lighter than the cup is a wiped or wet tray, not
      coffee. The grounds are weighed against the empty scale, so this has to be put right first */
-  if(!demo&&s==='grind'&&M.cup>10&&settled(10)&&Math.abs(raw)>.25&&raw<Math.min(40,M.cup*.5)){SC.off-=raw;note('tray wiped, rebased '+raw.toFixed(1));if(raw>5)M.mat=0;M.raw=0;M.buf=[];raw=0}
+  if(!demo&&s==='grind'&&M.cup>10&&settled(10)&&Math.abs(raw)>.25&&raw<Math.min(40,M.cup*.5)){rebase(raw);note('tray wiped, rebased '+raw.toFixed(1));if(raw>5)M.mat=0;M.raw=0;M.buf=[];raw=0}
   /* zeroed by hand with the cup on, then beans poured in. The display itself must be above nought: with
      the cup merely lifted off it reads minus the cup, and a few grams on the tray looked like beans */
-  if(!demo&&s==='beans'&&!M.last&&SC.v>0&&settled(8)&&raw>3&&raw<M.cup-10){SC.off+=M.cup;note('cup was zeroed by hand');M.raw=raw+=M.cup;M.buf=M.buf.map(v=>v+M.cup)}
+  if(!demo&&s==='beans'&&!M.last&&SC.v>0&&settled(8)&&raw>3&&raw<M.cup-10){M.base=null;SC.off+=M.cup;note('cup was zeroed by hand');M.raw=raw+=M.cup;M.buf=M.buf.map(v=>v+M.cup)}
   /* the scale reads nought with a cup or glass already on it, so nothing would ever happen */
   if(!demo&&(s==='cup'||s==='glass')&&el>6&&settled(20)&&Math.abs(raw)<5&&$('hint').dataset.s!==s){$('hint').dataset.s=s;
     $('hint').textContent=`If the ${s==='cup'?'cup':'glass'} is already on the scale, lift it off and put it back.`;$('hint').classList.remove('vh')}
   if(raw<5)M.arm=true;
   const w=net(),on=M.arm&&settled(8);
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
-  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>6&&raw<Math.min(25,cfg.cup*.6)){SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
+  if(!demo&&s==='cup'&&cfg.cup&&settled(8)&&raw>6&&raw<Math.min(25,cfg.cup*.6)){M.base=null;SC.off+=cfg.cup;note('known cup zeroed by hand');M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;return}
   if(s==='cup'){if(M.zeroing)return;
     if(on&&raw>10){M.cup=M.tare=raw;beep(880);zero();
       /* let the zeroed cup be seen before the beans arrive */
       if(demo){M.zeroing=true;paint();setTimeout(()=>{M.zeroing=false;go(M.skip?'grind':'beans')},1400)}
       else go(M.skip?'grind':'beans')}}
-  else if(s==='beans'){if(w<-M.cup*.6&&(M.last||M.cand))lifted('dose');else weigh(w)}
+  else if(s==='beans'){if(w<-M.cup*.6&&hasWeight())lifted('dose');else weigh(w)}
   else if(s==='grind'){if(on&&w>3){
     /* the tray came back along with the cup: grounds cannot outweigh the beans by exactly the tray */
     if(!demo&&M.mat&&M.dose&&w-M.dose>5&&Math.abs(w-M.mat-M.dose)<3){SC.off-=M.mat;note('tray back under the cup, less '+M.mat.toFixed(1));M.mat=0;M.raw=SC.v+SC.off;M.buf=[];return}
@@ -884,7 +907,7 @@ function sample(raw){
   else if(s==='grounds'){
     /* coffee only goes into the cup; a cup lifted or caught on the rim is partly supported and
        reads light. So a rising figure is believed quickly, a falling one only if it really stays. */
-    if(w<-M.cup*.6&&(M.last||M.cand))lifted('ground');else weigh(w)}
+    if(w<-M.cup*.6&&hasWeight())lifted('ground');else weigh(w)}
   else if(s==='glass'){if(M.zeroing)return;
     if(M.arm&&settled(12)&&raw>15){if(Math.abs(raw-M.cup)<2){$('hint').textContent="That's your dosing cup. Waiting for the glass.";$('hint').classList.remove('vh')}
       else{M.tare=raw;zero();beep(880);
@@ -922,18 +945,18 @@ function sample(raw){
     if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;
     /* drips and a wet tray shift the empty reading by a few grams, enough to hide the dosing cup */
-    if(M.clear&&settled(20)&&Math.abs(raw)>.5&&Math.abs(raw)<8){SC.off-=raw;note('empty again, rebased '+raw.toFixed(1));M.raw=0;M.buf=[];return}
+    if(M.clear&&settled(20)&&Math.abs(raw)>.5&&Math.abs(raw)<8){rebase(raw);note('empty again, rebased '+raw.toFixed(1));M.raw=0;M.buf=[];return}
     if(M.clear&&settled(8)&&M.cup>10&&Math.abs(raw-M.cup)<5)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
-function finish(lift){if(lift){const t=M.trace.at(-1)?.t-.6;M.trace=M.trace.filter(p=>p.t<t)}
+function finish(lift){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip.t:Infinity);M.trace=M.trace.filter(p=>p.t<t)}
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10)cfg.cup=+M.cup.toFixed(1);save('shot-cfg',cfg);openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
 function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
-function restart(){if($('god').open)$('god').close();M.tare=0;M.base=null;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
+function restart(){if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
@@ -951,6 +974,11 @@ function pend(){const x=shots.find(s=>!s.sample),up=!!x&&!x.rate&&!x.skip;
   $('pend').hidden=!up;
   if(up)$('pend-t').textContent=`Not graded yet: ${x.name}, ${when(x)}.`}
 const pendShot=()=>shots.find(s=>!s.sample);
+/* a second copy open in the same browser saves the whole file too, so each takes in what the other has
+   just written before it can write over it. The objects are kept: the screen is holding on to them */
+addEventListener('storage',e=>{if(e.key!=='shot-log')return;
+  const had=new Map(shots.map(x=>[x.id,x]));
+  shots=load('shot-log',[]).map(tidy).filter(Boolean).map(x=>had.has(x.id)?Object.assign(had.get(x.id),x):x);list();where()});
 const cache=()=>{where();if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
 function put(x){if(x.sample)return;cache();list()}
 /* photos live in the browser's database, shrunk to 1600 px, each stamped with when it was taken */
@@ -1210,6 +1238,9 @@ let drawn=null;
   /* both must run inside the tap: the picker and the sound unlock need the gesture */
   /* opening the app is not the same as wanting the scale: the file may be all that is wanted */
   $('sp-con').onclick=()=>bye();
+  /* a browser only opens its Bluetooth list in answer to a tap, so the first tap there is can be that one.
+     A scale it already knows may be reconnecting by itself */
+  $('sp-find').onclick=()=>{bye();wake();if(!SC.on)choose()};
   $('sp-play').onclick=()=>{bye();$('play').click()};
   setTimeout(show,1200)})();
 /* which picture belongs to a step depends on what is actually on the scale */
@@ -1244,6 +1275,7 @@ function paint(){
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
   if(s==='glass')$('hint').textContent=(!demo&&!M.typedD&&!M.typedG&&M.dose>5&&M.ground>M.dose*1.1?`${M.ground.toFixed(1)} g ground from ${M.dose.toFixed(1)} g of beans. That cannot be right. Go back one step to weigh again, or carry on. `:`${M.ground.toFixed(1)} g ground. `)+T.glass[1];
+  if(M.spilt&&!demo&&(s==='grind'||s==='glass'))$('hint').textContent=`${M.spilt.toFixed(1)} g left on the tray has been taken off the ${s==='grind'?'beans':'grounds'}. `+$('hint').textContent;
   /* stepping back with something still on the pan disarms the zero on purpose, so that the
      same object is not read straight back in. Without saying so it looks broken. */
   if(!demo&&!M.arm&&M.raw>=5&&['cup','glass','beans','grounds'].includes(s)){
@@ -1824,9 +1856,16 @@ function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith
    'sound: '+(auOK===null?'not tried':auOK?'allowed':'blocked')+'   setting: '+(cfg.snd?'on':'off'),
    'resolution: '+(SC.drv===DRV.dot?(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'not worked out yet'):'fixed'),
    'settings: '+JSON.stringify(cfg),'','--- log ---',...SC.log.map(r=>r.join(' '))].join('\n')}
-$('logb').onclick=async()=>{const t=report(),f=[new File([t],'crematrace-report.txt',{type:'text/plain'})];
-  try{if(navigator.canShare?.({files:f}))return await navigator.share({files:f,title:'CremaTrace scale report'})}catch(e){if(e.name==='AbortError')return}
-  dl('crematrace-report.txt',t,'text/plain')};
+/* a page cannot send anything to anyone by itself. It can open the share menu, save a file or fill the
+   clipboard, so each of those says plainly what it did */
+const saveLog=()=>{dl('crematrace-report.txt',report(),'text/plain');
+  psay('Saved as crematrace-report.txt, usually in Downloads. Please send it to the app designer.')};
+$('logb').onclick=async()=>{const f=[new File([report()],'crematrace-report.txt',{type:'text/plain'})];
+  try{if(navigator.canShare?.({files:f})){await navigator.share({files:f,title:'CremaTrace scale report'});return psay('Report passed to the app you chose.')}}
+  catch(e){if(e.name==='AbortError')return psay('Nothing was shared.')}
+  saveLog()};
+$('logc').onclick=async()=>{try{await navigator.clipboard.writeText(report());
+  psay('Report copied. Paste it into a message to the app designer.')}catch{saveLog()}};
 
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
@@ -1927,8 +1966,8 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
     note(`watchdog ended pre-infusion: clock ${(now()-M.t0).toFixed(2)} s, last trace point ${lastT==null?'none':lastT.toFixed(2)+' s'}, ${M.trace.length} points, demo ${demo}`);
     beep(1250,.3,2,true);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
-  else if(SC.on&&SC.n&&!SC.hold)sample(SC.v+SC.off);
-  else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot'))finish();
+  else if(SC.on&&SC.n&&!SC.hold&&!$('rsc').open)sample(SC.v+SC.off);
+  else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot')&&!$('rsc').open){rescue();if(!$('rsc').open)finish()}
   live_();
   if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';
     $('k-s').textContent=SC.on?`${SC.drv?.n||''}${SC.drv===DRV.dot?', reading in '+(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'units not yet worked out'):''}.`:'Not connected.';if(SC.on)status(t-SC.seen<=6?'':SC.n?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},100);
