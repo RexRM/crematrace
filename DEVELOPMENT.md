@@ -12,8 +12,10 @@ button and under the scale report, where it is easily missed or off the screen.
 - "Checking" shows for at least 0.6 s, so a second press visibly does something.
 - A check that hangs gives up after 10 s and says it could not check.
 
-**Tested** in desktop Chrome at phone size. **Not run on a phone.** Rex has not confirmed that a
-misplaced answer is what he saw.
+**Tested** in desktop Chrome at phone size, then **run on Rex's phone**, 25 December: 22.1 says "You
+are up to date" and he can see it. His first press said "not connected" and the second worked. Not
+known whether that was "Could not check" or the scale's own "Not connected" line. Look into it only
+if it comes back.
 
 **For when the panel is divided up:** the other buttons in it still answer in `#panmsg`, which can be
 well away from the button pressed. Each part needs its own message line.
@@ -1831,7 +1833,24 @@ Still wanted: the same line on the finish screen, not only in the file.
 ## Scales
 - Use the Timemore Dot's hardware flow rate. Parser written as
   `DRV.dot.flow`, not yet wired in.
-- Acaia support.
+- Acaia support: see below.
+
+### Acaia: moderate to write, hard to prove without one
+Looked into 25 December 2026 with a few web searches. Nothing written, nothing tested, and Acaia
+not asked.
+
+- **What helps.** Each scale's code is separate (`DRV`), so the steps, curves and shot file should not
+  need to change. Other people's code exists: pyacaia and aioacaia (Python), btscale (JavaScript,
+  older). Home Assistant lists the Lunar and Pyxis as tested. Check each licence before using any code.
+- **No official protocol found.** Bookoo and Timemore publish theirs.
+- **More talking than the Bookoo.** It needs a sign-in message and a regular heartbeat. The timer the
+  Dot uses (`poll`, `SC.ka`) may do for the heartbeat, but runs every 20 s, so check the interval.
+- **Older and newer models use different Bluetooth addresses**, so treat them as two versions.
+- **Tare.** pyacaia says a 2021 Lunar needs its firmware updated or commands such as tare do not
+  work. CremaTrace depends on tare to zero the cup and the glass.
+- **To finish it**: a real Lunar or Pyxis, and scale reports from it.
+- **Order**: the Timemore Dot first. Its protocol is published.
+- **Before advertising it**: ask Acaia whether they allow or support other apps.
 
 ## Hardware
 A 3D-printed phone cradle for the Robot.
