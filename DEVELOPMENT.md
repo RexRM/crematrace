@@ -1,6 +1,24 @@
 # CremaTrace — development list
 
-## State of play, 25 December 2026: version 22.0
+## State of play, 25 December 2026: version 22.1
+
+**22.1 — the update check answers under its own button**
+
+Rex, on his phone: already on 22.0 when opened, "but check for update no response". On a
+phone-sized page the check did run, but its answer went to `#panmsg`, about 200 px above the
+button and under the scale report, where it is easily missed or off the screen.
+
+- The answer now sits directly under the button, in `#vmsg`.
+- "Checking" shows for at least 0.6 s, so a second press visibly does something.
+- A check that hangs gives up after 10 s and says it could not check.
+
+**Tested** in desktop Chrome at phone size. **Not run on a phone.** Rex has not confirmed that a
+misplaced answer is what he saw.
+
+**For when the panel is divided up:** the other buttons in it still answer in `#panmsg`, which can be
+well away from the button pressed. Each part needs its own message line.
+
+## Earlier: version 22.0
 
 **22.0 — the update check says you are up to date**
 

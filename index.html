@@ -438,8 +438,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
 <p class="pt">Version</p>
-<p id="vmsg" class="hint" style="margin:0 0 8px"></p>
 <button id="chk" style="width:100%">Check for an update</button>
+<p id="vmsg" role="status" style="margin:8px 0 0"></p>
 </details></div>
 <h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -500,7 +500,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.0';
+const VER='22.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -609,15 +609,16 @@ $('cred').textContent=$('sp-cred').textContent='CremaTrace '+VER+' \u00b7 \u00a9
 /* the app refreshes itself quietly on opening, so say plainly when that has happened */
 {const was=load('shot-ver',null);if(was!==VER)save('shot-ver',VER);
  $('vmsg').textContent=was&&was!==VER?`You are on ${VER}, updated from ${was}.`:`You are on ${VER}.`;}
-$('chk').onclick=async()=>{psay('Checking\u2026');const ok=await checkUpdate();
-  if(fresh){offerUpdate();psay(`Build ${fresh} is ready. The update button is at the top of the page.`);
+$('chk').onclick=async()=>{/* the answer goes under the button that was pressed, and Checking stays long enough to be seen */
+  const vsay=t=>$('vmsg').textContent=t;vsay('Checking\u2026');const[ok]=await Promise.all([checkUpdate(),wait(600)]);
+  if(fresh){offerUpdate();vsay(`Build ${fresh} is ready. The update button is at the top of the page.`);
     $('upd').hidden=false;$('upd').scrollIntoView({behavior:'smooth',block:'center'})}
-  else psay(ok?`You are up to date. This is ${VER}, the latest version.`:`Could not check: there is no connection to the CremaTrace site. You are on ${VER}.`)};
+  else vsay(ok?`You are up to date. This is ${VER}, the latest version.`:`Could not check: there is no connection to the CremaTrace site. You are on ${VER}.`)};
 /* GitHub Pages and the browser both cache the page, so a tester can sit on an old build without knowing */
 let fresh=null;
 /* true only when the site itself answered: the saved copy always matches, so it proves nothing */
 async function checkUpdate(){try{const u=location.href.split(/[?#]/)[0];
-  const r=await fetch(u+'?check='+Date.now(),{cache:'no-store'});if(!r.ok)return false;
+  const r=await fetch(u+'?check='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout?.(10000)});if(!r.ok)return false;
   const m=(await r.text()).match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER){fresh=m[1];note('newer build '+fresh+' available');offerUpdate()}
   return !!m}catch{return false}}
