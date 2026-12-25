@@ -1,7 +1,7 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is only used when the network cannot answer. */
-const C='crematrace-v148',FILES=['./','./index.html','./manifest.json','./icon.png',
+const C='crematrace-v149',FILES=['./','./index.html','./manifest.json','./icon.png',
   './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
 const key=u=>new URL(u,self.location).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();
@@ -19,6 +19,8 @@ self.addEventListener('fetch',e=>{const r=e.request;
   if(u.origin!==self.location.origin)return;
   /* audio and video ask for byte ranges; a worker cannot answer those, so let them through */
   if(r.headers.has('range'))return;
+  /* the update check has to reach the site or fail: the saved copy would always say it is up to date */
+  if(u.searchParams.has('check'))return;
   e.respondWith((async()=>{
     /* GitHub Pages lets a page sit in Chrome's own cache for ten minutes; the shell must
        come from the network every launch or a new build goes unseen */

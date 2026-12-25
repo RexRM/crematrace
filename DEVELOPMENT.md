@@ -1,6 +1,21 @@
 # CremaTrace — development list
 
-## State of play, 25 December 2026: version 21.9
+## State of play, 25 December 2026: version 22.0
+
+**22.0 — the update check says you are up to date**
+
+Rex: "If there isn't it should say you are up to date".
+
+- With nothing newer it says "You are up to date. This is 22.0, the latest version."
+- **With no connection it used to say there was no newer build.** The offline cache answered the
+  check with the saved copy, which always matches. The check now asks for `?check=`, which `sw.js`
+  lets through to the site, and it says "Could not check" if the site does not answer.
+
+**Tested** in desktop Chrome on a local copy: same version, site down, site down and reopened, and
+21.9 finding and loading 22.0. **Not run on a phone.** Updating Rex's phone from 21.9 to 22.0
+is the real test.
+
+## Earlier: version 21.9
 
 **21.9 — it knows your cup and glass, and asks when a weight cannot be right**
 
