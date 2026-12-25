@@ -1,6 +1,31 @@
 # CremaTrace — development list
 
-## State of play, 23 December 2026: version 21.5
+## State of play, 23 December 2026: version 21.6
+
+**21.6 — a close tile, with an honest fallback**
+
+Rex: "Also needed somewhere is a close app exit tile. The command isn't native to
+Google phone."
+
+**Close CremaTrace** now sits at the foot of the control panel, below the backup
+row.
+
+The constraint worth recording: **a page cannot reliably close itself.**
+`window.close()` is specified for windows opened by script, and an installed PWA
+may or may not be granted it - `display` is `standalone` here, which Chrome
+sometimes allows and sometimes does not, and that cannot be tested from this
+container. So the tile tries, waits 450 ms, and if the page is still running says
+what to do instead: swipe up and flick the card away. It is never a tile that does
+nothing, which is the fault Rex raised about the simulator's dead tabs one version
+ago.
+
+**It refuses to close during a shot.** `pre` or `shot` gets "There is a shot
+running. Finish it or lift the glass first, or it will be lost." - closing mid-pour
+would discard the trace exactly as a dropout does.
+
+**Tested** in a desktop browser, where the close is refused and the fallback
+message appears. Whether Chrome on Rex's phone grants the close is unknown here;
+either way the tile says something true.
 
 **21.5 — the replay stops giving orders**
 

@@ -443,6 +443,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
+<div class="row" style="margin-top:14px"><button id="quit">Close CremaTrace</button></div><p id="qmsg" role="status" style="margin-top:8px"></p>
 <p id="cred"></p>
 </div></section>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
@@ -496,7 +497,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='21.5';
+const VER='21.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1863,6 +1864,14 @@ $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s===
 $('eas').onclick=()=>{cfg.ease=!cfg.ease;save('shot-cfg',cfg);fill()};
 $('auto').onclick=()=>{cfg.auto=!cfg.auto;save('shot-cfg',cfg);fill();
   psay(cfg.auto?'The countdown starts by itself two seconds after the glass is zeroed. Nothing to press.':'The countdown waits for you to tap Start.')};
+/* A page cannot reliably close itself: window.close() is specified for windows opened
+   by script, and an installed PWA may or may not be allowed it. So try, then check
+   whether we are still here and say what to do instead. Never a tile that does nothing. */
+$('quit').onclick=()=>{
+  if(M.s==='pre'||M.s==='shot'){$('qmsg').textContent='There is a shot running. Finish it or lift the glass first, or it will be lost.';return}
+  $('qmsg').textContent='Closing\u2026';
+  try{window.close()}catch{}
+  setTimeout(()=>{if(!document.hidden)$('qmsg').textContent='Android will not let a web app close itself from here. Swipe up from the bottom of the screen and flick the CremaTrace card away.'},450)};
 $('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-cfg',cfg);fill();
   psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
