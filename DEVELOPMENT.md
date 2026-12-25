@@ -1,6 +1,48 @@
 # CremaTrace — development list
 
-## State of play, 25 December 2026: version 21.8
+## State of play, 25 December 2026: version 21.9
+
+**21.9 — it knows your cup and glass, and asks when a weight cannot be right**
+
+From Rex's scale report of 25 December (21.8, Bookoo, Android). The shot glass, 111.7 g, went on
+when the cup of grounds was wanted, and was saved as 32.8 g of grounds from 18.9 g of beans. The
+21.7 warning came only after it was saved. Rex put it right with Back. Rules as he set them:
+
+- **Cup and glass weights are remembered** (`cfg.cups`, `cfg.glasses`, up to 8 each, within 2 g).
+  Learned from a finished shot, or from a Yes. With none learned yet, the first is taken without asking.
+- **A weight it does not know** asks "Is this a new dosing cup?" or "a new shot glass?" Yes
+  remembers it and carries on; No starts that step again. Lifting it off counts as No.
+- **The known glass in the wrong place** is named, nothing is saved, and it waits for the cup.
+- **Beans stop at 23 g** (`MAXB`). Above that it says how much to take out, and lifting the cup
+  does not save the dose. A typed weight is not limited.
+- **Grounds more than 0.5 g over the beans** (`MAXG`) asks "Is this correct?" Lifting the cup
+  leaves the question up and saves nothing until it is answered or the cup is weighed again.
+  Replaces the 10% warning from 21.7. Not asked when the beans were typed.
+- **Forget my cup and glasses** is above Close CremaTrace, for a breakage or a wrong Yes.
+
+**Tested** in desktop Chrome on the real page with a stand-in clock and scale: that log replayed
+with and without the glass known (18.9, 19.0 and 49.0 g both times), made-up weighings for each
+rule, and one full simulator shot. **Not run on a phone or a real scale.**
+
+**Known and left**
+- A cup and a glass within 2 g of each other cannot be told apart.
+- More than 2 g of water or old coffee in a known glass makes it look new.
+- Entering the simulator within about a second of opening throws a harmless error: the cover's
+  timer fires after the cover has gone. It was there before 21.9.
+- A page left mid-pour is paused by Android. From reading the code: come back before lifting the
+  glass and the yield is right but the curve has a hole; lift it while away and the yield reads low.
+
+**Check for an update** was tried in desktop Chrome on a local copy: 21.8 found 21.9, the button
+loaded it, saved data was kept, and it still opened with no connection.
+
+**The control panel has too much in it** (Rex, 25 December). He is thinking about how to divide it
+up. Do not rearrange it until he has said how.
+
+**Ease-off alert: leave it off by default.** Rex does not like it. He watches the ratio and stops
+when he is happy with it, so running past the target is a choice, not a fault. "No cue at the
+target", listed under 21.8, is not something to fix for him.
+
+## Earlier: version 21.8
 
 **21.8 — the scale report says where it went**
 
