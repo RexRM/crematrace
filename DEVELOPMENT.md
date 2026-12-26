@@ -1,6 +1,29 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.7
+## State of play, 26 December 2026: version 22.8
+
+**22.8 — Check weights**
+
+Maintenance gets **Check weights**: a button, and the learned dosing-cup and
+shot-glass weights appear under it. On demand rather than on display, because a
+standing readout of two numbers was what made the old block look purposeless. With
+nothing learned yet it says so rather than showing an empty line. The Forget button
+does not come back here - it stays at the weighing query, where 22.7 put it.
+
+**A fault this change would otherwise have shipped:** 22.7 guarded `vesselN()` with
+`if(!$('ves'))return`, but the line after it still assumed `#fgt` existed. That was
+harmless only while `#ves` was also absent. Re-adding `#ves` would have made
+`vesselN()` throw on every shot that learns a vessel - and `vesselN()` is called at
+the end of a shot, so the first real espresso after this version would have hit it.
+Caught before shipping; `#fgt` is now looked up and checked.
+
+**On the accordion test.** The first check of 22.7's accordion appeared to fail,
+showing two menus open. It was the test, not the app: the `toggle` event is
+asynchronous, and the check read the state in the same tick as the opening. Re-run
+with real clicks on the summaries, one menu is open at a time, every time. Recorded
+because a wrong test result that is accepted is how 21.7 shipped.
+
+### Earlier: 26 December 2026, version 22.7
 
 **22.7 — one menu at a time, and two buttons that named menus**
 

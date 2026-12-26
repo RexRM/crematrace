@@ -442,6 +442,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
+<p class="pt">Weights</p>
+<button id="wts" style="width:100%">Check weights</button>
+<p id="ves" role="status" style="margin:8px 0 0"></p>
 </details>
 <details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -504,7 +507,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.7';
+const VER='22.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -919,7 +922,9 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
   M.arm=M.raw<5;go(q.k);if(!M.arm)tell('Lift it off, then put the right one on.')};
 /* a glass broken, or a Yes that should have been a No */
 function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
-  $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');$('fgt').hidden=!(c.length||g.length)}
+  $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');
+  const fg=$('fgt');if(fg)fg.hidden=!(c.length||g.length)}
+$('wts').onclick=()=>{vesselN();if(!$('ves').textContent)$('ves').textContent='Nothing learned yet. They are learned from your shots.'};
 const forgetV=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
 $('ask-f').onclick=()=>{forgetV();note('forgot vessels at the query');M.ask=null;paint()};
 function sample(raw){
