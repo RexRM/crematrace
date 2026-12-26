@@ -269,14 +269,14 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #dpan>summary::-webkit-details-marker{display:none}
 #dpan>summary::after{content:" +";float:right}
 #dpan[open]>summary::after{content:" \2013"}
-#panel{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
-#panel[open]{padding-bottom:14px}
-#panel>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
-#panel>summary::-webkit-details-marker{display:none}
-#panel>summary::after{content:" +";float:right}
-#panel[open]>summary::after{content:" \2212"}
-#panel>p{margin:0 0 12px;opacity:.75}
-#panel .pt{margin:22px 0 6px;font-weight:600;opacity:1}
+#panel,#maint{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
+#panel[open],#maint[open]{padding-bottom:14px}
+#panel>summary,#maint>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
+#panel>summary::-webkit-details-marker,#maint>summary::-webkit-details-marker{display:none}
+#panel>summary::after,#maint>summary::after{content:" +";float:right}
+#panel[open]>summary::after,#maint[open]>summary::after{content:" \2212"}
+#panel>p,#maint>p{margin:0 0 12px;opacity:.75}
+#panel .pt,#maint .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
 #pend p{margin:0 0 9px}
@@ -418,10 +418,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
 <div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
-<details id="panel"><summary>Control panel</summary>
-<p>How the app behaves. Set once and forget.</p>
+<details id="panel"><summary>Shot parameters</summary>
+<p>How a shot runs and what you hear. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
+</details>
+<details id="maint"><summary>Maintenance</summary>
+<p>Checks, diagnostics and the version. Nothing here changes how a shot runs.</p>
 <p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>

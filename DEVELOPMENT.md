@@ -124,7 +124,7 @@ Older faults, also fixed:
   the screen after a real shot. Photo tests sit among the settings. Close CremaTrace talks
   about Android on every device.
 
-## Earlier: version 21.7
+## Earlier: version 21.8
 
 **21.7 — weighing artefacts**
 
@@ -177,7 +177,34 @@ the tray and put in the grinder is not added back.
   both play in desktop Chrome at 1440 x 789. Still possible: Reduce Motion, which makes
   both a still that closes after 4 s, or a real shot, where they stay locked until 100.
 
-## Earlier: version 21.7
+## Earlier: version 21.8
+
+**21.8 — the control panel split in two**
+
+Rex: "lets shrink the control panel into two menu components with just exit app
+left out. First menu is shot parameters. Second maintenance."
+
+One long `<details>` became two, cut where the settings end and the housekeeping
+begins:
+
+- **Shot parameters** - countdown, guide flow, the still-for-seconds stop, and the
+  seven toggles (guide tone, sound, ease-off alert, guide lines, auto start,
+  celebrations, view).
+- **Maintenance** - scale check with its live readings, the sound and photo-picker
+  tests, save and copy the scale report, grinder performance, and the version
+  check. Nothing in it changes how a shot runs, which is what the summary says.
+
+**Close CremaTrace stays outside both**, where it already was, in the shot file
+section.
+
+The card styling was bound to `#panel` by id, so the new menu came out as bare
+text with no border. Every one of those eight rules now covers `#maint` too.
+Checked that both render identically closed, that all fourteen controls are still
+reachable, and that `quit` is inside neither.
+
+**One mismatch left, for Rex to judge**: the jump button at the top of the app
+still reads "Control panel" and now opens "Shot parameters", with Maintenance
+directly below it.
 
 **21.7 — no way out of a shot but deleting it**
 
