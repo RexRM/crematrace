@@ -423,6 +423,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p>How a shot runs and what you hear. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Animations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
+<p class="pt">See an animation</p>
+<div class="row"><button id="pv1">The goats</button><button id="pv6">The god shot</button></div>
 </details>
 <details id="maint"><summary>Maintenance</summary>
 <p>Checks, diagnostics and the version. Nothing here changes how a shot runs.</p>
@@ -504,7 +506,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.4';
+const VER='22.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1374,7 +1376,7 @@ function paint(){
   $('loopb').textContent=cfg.loop?'Running on \u2014 stop':'Keep it running';
   $('dq-loop').hidden=!cfg.loop;$('dq-p').textContent=cfg.loop?'Paused. It will keep pulling shots.':'Paused. Nothing is saved here.';
   const d=cfg.date?Math.round((new Date(iso(new Date()))-new Date(cfg.date))/864e5):NaN;$('bage').textContent=demo?'':(d>=0?(d===0?'roasted today, ':d===1?'roasted yesterday, ':`roasted ${d} days ago, `):'')+`grind ${cfg.grind||'?'}`;
-  $('after').classList.toggle('sim',demo);$('a-q').textContent=demo?'Try a grade. Nothing is saved here.':'How did it taste?';if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
+  $('after').classList.toggle('sim',demo);$('a-q').textContent='How did it taste?';$('a-q').hidden=demo;$('rate').hidden=demo;if(s==='done')thumbs($('a-pics'),demo?null:M.rec);
   if(s==='done'){$('rate').innerHTML=grades(M.rec.rate,'r');won($('a-won'),M.rec);godG()};
   live_();status();
 }
@@ -2004,6 +2006,7 @@ const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=
   $('auto').textContent=cfg.auto?'Auto start: yes':'Auto start: no';$('auto').setAttribute('aria-pressed',!!cfg.auto);
   $('vw').textContent=cfg.view==='plunger'?'View: plunger':'View: lever';$('vw').setAttribute('aria-pressed',cfg.view==='plunger');
   $('shw').textContent=cfg.show===false?'Animations off':pulls()<GATE?`Animations on (${pulls()}/${GATE})`:'Animations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
+$('pv1').disabled=$('pv6').disabled=(cfg.show===false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
@@ -2021,6 +2024,8 @@ $('quit').onclick=()=>{
   setTimeout(()=>{if(!document.hidden)$('qmsg').textContent='Android will not let a web app close itself from here. Swipe up from the bottom of the screen and flick the CremaTrace card away.'},450)};
 $('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-cfg',cfg);fill();
   psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
+$('pv1').onclick=()=>verdict({rate:1,sample:true});
+$('pv6').onclick=()=>verdict({rate:6,sample:true});
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
   psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};

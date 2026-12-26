@@ -1,6 +1,30 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.4
+## State of play, 26 December 2026: version 22.5
+
+**22.5 — the animations have a home, and the simulator stops pretending**
+
+Rex asked whether the animations were visible in the control panel. They were not:
+`#shw` was an on/off toggle and nothing else. The only trigger anywhere in the app
+was `verdict(x)`, reached by grading a shot — which is why removing grading from
+the simulator would have left no way to see them at all before 100 real shots.
+
+- **Shot parameters now has "See an animation": The goats / The god shot.** They
+  call `verdict({rate:1,sample:true})` and `verdict({rate:6,sample:true})` — the
+  production path, not a copy of it. `sample:true` clears the 100-shot gate, and
+  because `put()` is never called, nothing is written: verified, `shot-log` stays
+  empty after both.
+- **Both grey out when Animations is off**, since `verdict()` returns early on
+  `cfg.show===false` and a button that silently does nothing is the exact fault
+  this project has just spent two versions paying for.
+- **Grading is gone from the simulator.** `#a-q` and `#rate` are hidden whenever
+  `demo` is true. `won()` and `put()` already excluded samples, so nothing else
+  changes. Confirmed by running the simulator through to its result screen.
+
+The gate stays at 100. A preview found by opening Settings is a surprise the user
+chose to spoil; a goat appearing on shot three is not.
+
+### Earlier: 26 December 2026, version 22.4
 
 **22.4 — four menus, and what collapsing them turned out to touch**
 
