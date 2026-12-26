@@ -1,6 +1,33 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.5
+## State of play, 26 December 2026: version 22.6
+
+**22.6 — things put where they are needed**
+
+Rex, on the panel as it stood: *"Settings in the first menu is redundant. A shot
+glass weight sits there with not much purpose. That stuff and forget weight tab
+makes no sense there. It could be in maintenance menu but its something which is
+brought up when there is a weighing error."*
+
+- **The Settings button is gone.** It jumped to a menu that now names itself on
+  screen. Its CSS demo-hiding rule went with it; Browse my shots stays.
+- **Cup and glass weights moved into Maintenance**, with their Forget button,
+  under a heading of their own. They had been loose at the foot of the page
+  between the shot file and Close CremaTrace, belonging to neither.
+- **Forget my cup and glasses is now also offered at the weighing query itself.**
+  There was already a prompt - *"312.4 g. Is this a new shot glass?"* - with Yes
+  and No. The third answer, that none of the saved weights are right, had no
+  button and lived three screens away in a part of the page you would only reach
+  by scrolling past everything else. `#ask-f` appears only for cup and glass
+  queries, not for the grind-heavier-than-beans one. Both buttons now call one
+  `forgetV()`.
+
+**The two animation previews became one.** Rex: *"Run animations and no choice
+does god then goat."* `#pvrun` plays the god shot, and `$('god').onclose` chains
+the goats behind it with a 320 ms gap. Verified: god, then goat, then it stops,
+and the shot log is still empty afterwards.
+
+### Earlier: 26 December 2026, version 22.5
 
 **22.5 — the animations have a home, and the simulator stops pretending**
 

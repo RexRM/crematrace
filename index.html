@@ -145,7 +145,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <p id="tag">Lever Lovers, Trace that Crema</p>
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p>
-<div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div></div></div>
+<div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div><div class="row"><button id="ask-f" hidden>Forget my cup and glasses</button></div></div></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
 <svg id="pf" viewBox="0 0 120 120" role="img" aria-label="The underside of a bottomless basket, wetting" hidden><defs><linearGradient id="pf-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f2"/><stop offset=".35" stop-color="#c3c9cc"/><stop offset=".55" stop-color="#dfe3e5"/><stop offset="1" stop-color="#a3abaf"/></linearGradient></defs><circle cx="60" cy="60" r="57" fill="url(#pf-s)"/><circle cx="60" cy="60" r="57" fill="none" stroke="#f4f6f7" stroke-width="5"/><circle cx="60" cy="60" r="51.5" fill="none" stroke="#7f898d" stroke-width="1.5"/><g id="pf-h" fill="#3d4649"></g><g id="pf-b"></g></svg>
@@ -191,7 +191,7 @@ body[data-demo=run] #sim{display:none}
 body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
 body[data-demo=run] #hint,body[data-demo=run] #back,body[data-demo=run] #man,body[data-demo=run] #fin{display:none}
-body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin,body[data-demo=on] #tofile,body[data-demo=on] #topanel,body[data-demo=run] #tofile,body[data-demo=run] #topanel{display:none}
+body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin,body[data-demo=on] #tofile,body[data-demo=run] #tofile{display:none}
 body[data-demo=on] #noscale,body[data-demo=run] #noscale{display:none}
 body[data-demo=run] #bean,body[data-demo=on] #bean,body[data-live] #bean{pointer-events:none;justify-content:center;opacity:.85}
 body[data-demo=run] #more,body[data-demo=on] #more{display:none}
@@ -200,7 +200,7 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Enter Simulation</button></div>
-<div class="row" style="margin-top:8px"><button id="tofile">Browse my shots</button><button id="topanel">Settings</button></div>
+<div class="row" style="margin-top:8px"><button id="tofile">Browse my shots</button></div>
 <button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button><button id="noscale" style="width:100%;margin-top:8px">Continue without a scale</button>
 <button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
@@ -424,7 +424,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Animations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
 <p class="pt">See an animation</p>
-<div class="row"><button id="pv1">The goats</button><button id="pv6">The god shot</button></div>
+<div class="row"><button id="pvrun">Run animations</button></div>
 </details>
 <details id="maint"><summary>Maintenance</summary>
 <p>Checks, diagnostics and the version. Nothing here changes how a shot runs.</p>
@@ -443,6 +443,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
+<p class="pt">Cup and glass weights</p>
+<p id="ves" role="status" style="margin:0"></p>
+<div class="row"><button id="fgt" hidden>Forget my cup and glasses</button></div>
 </details>
 <details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -451,7 +454,6 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
 <button id="chk" style="width:100%">Check for updates</button>
 <p id="vmsg" role="status" style="margin:8px 0 0"></p>
-<p id="ves" role="status" style="margin-top:14px"></p><div class="row"><button id="fgt" hidden>Forget my cup and glasses</button></div>
 <div class="row" style="margin-top:14px"><button id="quit">Close CremaTrace</button></div><p id="qmsg" role="status" style="margin-top:8px"></p>
 <p id="cred"></p>
 </div></section>
@@ -506,7 +508,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.5';
+const VER='22.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -922,7 +924,9 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
 /* a glass broken, or a Yes that should have been a No */
 function vesselN(){const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
   $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');$('fgt').hidden=!(c.length||g.length)}
-$('fgt').onclick=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
+const forgetV=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
+$('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
+$('ask-f').onclick=()=>{forgetV();note('forgot vessels at the query');M.ask=null;paint()};
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
   /* time with no readings, as when the scale drops out, must not look like a still shot */
@@ -1182,7 +1186,8 @@ $('god').onclick=()=>{if(now()-gdAt>.6)$('god').close()};
 /* when it is over, land on the comments for that shot */
 /* the simulator, if left running, waits for the show to finish */
 const again=()=>{clearTimeout(loopT);if(demo&&cfg.loop&&M.s==='done')loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},5000)};
-$('god').onclose=()=>{clearTimeout(gdT);hush();$('god-s').innerHTML='';if(demo){again();return}const n=D?$('d-note'):M.s==='done'?$('a-note'):null;if(!n)return;
+$('god').onclose=()=>{clearTimeout(gdT);hush();$('god-s').innerHTML='';
+  if(pvq){pvq=false;setTimeout(()=>verdict({rate:1,sample:true}),320);return}if(demo){again();return}const n=D?$('d-note'):M.s==='done'?$('a-note'):null;if(!n)return;
   setTimeout(()=>{n.scrollIntoView({block:'center',behavior:'smooth'});n.classList.remove('nlit');void n.offsetWidth;n.classList.add('nlit')},60)};
 $('god-g').onclick=()=>{const x=M.rec;if(!x)return;ghost=ghost===x.id?null:x.id;save('shot-ghost',ghost);godG();list()};
 let pinFor=null;
@@ -1354,7 +1359,7 @@ function paint(){
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
   {const q=demo?null:M.ask;$('ask').hidden=!q;$('hint').hidden=!!q;
     if(q){const t=q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
-      :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else $('ask-t').textContent=''}
+      :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t;$('ask-f').hidden=!(q.k==='cup'||q.k==='glass')}else $('ask-t').textContent=''}
   if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent='Starting by itself. Hands on the levers.';
   $('go').textContent=(s==='count'||(s==='ready'&&cfg.auto&&!demo&&!M.hold))?'Pause':'Start';
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
@@ -1662,7 +1667,6 @@ $('d-name').onclick=()=>{const x=D;if(!x)return;
     if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
     put(x);detail();dplot()})};
 $('tofile').onclick=()=>{const d=$('sfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})};
-$('topanel').onclick=()=>{const d=$('panel');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
@@ -2006,7 +2010,7 @@ const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=
   $('auto').textContent=cfg.auto?'Auto start: yes':'Auto start: no';$('auto').setAttribute('aria-pressed',!!cfg.auto);
   $('vw').textContent=cfg.view==='plunger'?'View: plunger':'View: lever';$('vw').setAttribute('aria-pressed',cfg.view==='plunger');
   $('shw').textContent=cfg.show===false?'Animations off':pulls()<GATE?`Animations on (${pulls()}/${GATE})`:'Animations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
-$('pv1').disabled=$('pv6').disabled=(cfg.show===false);
+$('pvrun').disabled=(cfg.show===false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
@@ -2024,8 +2028,8 @@ $('quit').onclick=()=>{
   setTimeout(()=>{if(!document.hidden)$('qmsg').textContent='Android will not let a web app close itself from here. Swipe up from the bottom of the screen and flick the CremaTrace card away.'},450)};
 $('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-cfg',cfg);fill();
   psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
-$('pv1').onclick=()=>verdict({rate:1,sample:true});
-$('pv6').onclick=()=>verdict({rate:6,sample:true});
+let pvq=false;
+$('pvrun').onclick=()=>{pvq=true;verdict({rate:6,sample:true})};
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
   psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
