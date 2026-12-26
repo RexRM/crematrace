@@ -1,6 +1,46 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 23.2
+## State of play, 26 December 2026: version 23.3
+
+**23.3 — partial data is data**
+
+Rex set the rule: *"it should all run without needing to pre configure anything...
+Will probably record some shots with no data which will be filed as no data, they
+can be buffed later with info added. Needs to still run with partial data not
+generating error codes."* Two places broke it, both in `tidy()`.
+
+**A shot with no trace was deleted outright, and silently.** `if(!x||!x.id||
+!Array.isArray(x.tr))return null` - a missing or null `tr` meant the whole record
+was dropped on load, with nothing said. That is not hypothetical: a scale that
+connects but delivers no readings produces exactly that shot, which is what Rex's
+phone did at 11:47 on 26 December. Now only a missing `id` disqualifies a record,
+and an absent trace becomes `[]`.
+
+**A shot with no grind weight was filed as 18 g.** `ground:n(x.ground)||18` made an
+absent measurement indistinguishable from a measured one, and the grinder
+statistics are computed from that field. The default is gone.
+
+Letting `ground` be zero exposed three divisions that would then print `NaN`, so
+they were fixed in the same change: the ratio shown on every card, the sort by
+ratio, and the ratio column in the CSV export. One helper, `ratioOf`, returns
+`null` rather than a number when there is nothing to divide, and a card with no
+weights shows an en dash.
+
+**And the analysis stopped claiming a result from an absence.** A no-data shot read
+*"Landed on target, 0.0 g."* `analyse()` now says no weights were recorded and that
+adding them fills it in.
+
+**Tested against records built to be broken:** no trace, `tr:null`, no weights, and
+one that is nothing but an id. All five survive, all five list, no `NaN` or
+`Infinity`, the detail page opens, replaying an empty trace throws nothing and the
+CSV exports. Before this change, three of those five were being deleted on load.
+
+A false alarm worth recording: one check reported `NaN` on the page. It was reading
+`document.body.textContent`, which includes the inline script's own source, where
+the word appears in the code. The test was wrong, not the app - the correctly
+scoped check had already said so.
+
+### Earlier: 26 December 2026, version 23.2
 
 **23.2 — you can see which menu is open**
 

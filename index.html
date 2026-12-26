@@ -509,7 +509,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='23.2';
+const VER='23.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1042,8 +1042,8 @@ const pulls=()=>Math.max(cfg.tot|0,shots.length);
 /* called once the new shot is already in the file, so the file's own length must not be added to */
 const bump=()=>{cfg.tot=Math.max((cfg.tot|0)+1,shots.length);save('shot-cfg',cfg)};
 if(shots[0])openF.add(shots[0].name);
-function tidy(x){if(!x||!x.id||!Array.isArray(x.tr))return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
-  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground)||18,out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])])}}
+function tidy(x){if(!x||!x.id)return null;const n=(v,d=0)=>isFinite(v)&&v!==null&&v!==''?+v:d;
+  return{id:String(n(x.id,Date.now())),name:String(x.name||'Unnamed coffee'),roaster:String(x.roaster||''),country:String(x.country||''),roast:/^\d{4}-\d\d-\d\d$/.test(x.roast)?x.roast:'',ratio:n(x.ratio,2),grind:String(x.grind??''),grinder:String(x.grinder||''),dose:n(x.dose),ground:n(x.ground),out:n(x.out),time:n(x.time),typed:String(x.typed||''),pre:n(x.pre),gflow:n(x.gflow,1)||1,drip:x.drip==null?null:n(x.drip),rate:n(x.rate),note:String(x.note||''),fav:!!x.fav,skip:!!x.skip,tr:Array.isArray(x.tr)?x.tr.map(p=>[n(p?.[0]),n(p?.[1]),n(p?.[2])]):[]}}
 const file=()=>shots;
 /* a shot nobody has graded yet keeps its place on the page until it is graded, kept or binned,
    because the tasting often happens an hour after the pulling */
@@ -1530,7 +1530,9 @@ function action(){const s=M.s,w=net();
   return['Nothing to press: hands on the levers',0]}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const when=(x,o={day:'numeric',month:'short'})=>new Date(+x.id).toLocaleDateString('en-GB',o);
-const rt=x=>'1:'+(x.out/x.ground).toFixed(1);
+/* a shot with no weights is a no-data shot, not a broken one: it shows a dash */
+const ratioOf=x=>x&&x.ground>0&&x.out>0?x.out/x.ground:null;
+const rt=x=>{const r=ratioOf(x);return r===null?'\u2013':'1:'+r.toFixed(1)};
 let favOnly=false;
 /* Where the coffee grew. Coordinates are of the growing region rather than the country's
    middle, which matters for the big ones: Brazil is Minas Gerais, Mexico is Chiapas. */
@@ -1623,7 +1625,7 @@ function list(){
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
   if(gb==='photos'){$('log').innerHTML=wall(hit);return}
   $('log').innerHTML=[...by].map(([n,a],gi)=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
-    if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:r.out/r.ground-p.out/p.ground);
+    if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:(ratioOf(r)||0)-(ratioOf(p)||0));
     /* inside a country, the roaster is the next thing that matters, then when it was roasted */
     else if(gb==='country')a=[...a].sort((p,r)=>(p.roaster||'~').localeCompare(r.roaster||'~')||String(r.roast||'').localeCompare(String(p.roast||''))||r.id-p.id);
     const strip=gb==='country'?belt(n,[...by.keys()]):'';
@@ -1740,6 +1742,9 @@ const med=a=>{if(!a.length)return null;const b=[...a].sort((p,q)=>p-q),h=b.lengt
   return b.length%2?b[h]:(b[h-1]+b[h])/2};
 function analyse(x){
   const out=[],tgt=x.ground*(x.ratio||2),tr=(x.tr||[]).map(p=>[+p[0],+p[1],+p[2]||0]),pre=+x.pre||0;
+  /* a shot with no weights has nothing to analyse: saying "landed on target, 0.0 g"
+     reads as a result when it is an absence. Add the numbers later and it analyses then. */
+  if(!(x.ground>0)||!(x.out>0))return['No weights were recorded for this shot, so there is nothing to compare. Add the grind and yield above and this fills in.'];
   const off=+x.out-tgt;
   out.push(Math.abs(off)<=.8?`Landed on target, ${(+x.out).toFixed(1)} g.`
     :`${Math.abs(off).toFixed(1)} g ${off>0?'over':'under'} the ${tgt.toFixed(1)} g target.`);
@@ -1917,7 +1922,7 @@ const say=t=>$('csvmsg').textContent=t;
 /* the sound test and the scale report live in the control panel, so they answer there */
 const psay=t=>$('panmsg').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
-  const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes','Shot'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x.out/x.ground).toFixed(2),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note,x.id])];
+  const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Favourite','Entered by hand','Notes','Shot'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x=>x===null?'':x.toFixed(2))(ratioOf(x)),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.fav?'yes':'',x.typed,x.note,x.id])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
 $('csvt').onclick=()=>{if(!shots.length)return say('No shots to export yet.');
   const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
