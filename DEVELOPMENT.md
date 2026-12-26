@@ -206,6 +206,40 @@ reachable, and that `quit` is inside neither.
 still reads "Control panel" and now opens "Shot parameters", with Maintenance
 directly below it.
 
+**22.3 — repairing what 21.7 and 21.8 broke, and how they broke it**
+
+**The root fault was mine and it was a process one.** I worked from a copy I
+believed was at 21.6. The repo was at **22.1** - 21.9, 22.0 and 22.1 had shipped
+in between, two of them about the update check itself. I ran `git pull` but never
+read the version back, and relied on memory of my own last build.
+
+Worse, the version bumps used `str.replace("const VER='21.6'", ...)`, which
+**silently does nothing when it finds no match**. Same for the `sed` on the cache
+name. So two changes went live with the version still reading 22.1 and the cache
+still `v150`:
+
+- **"Check for an update says you are up to date" was literally true and useless.**
+  `checkUpdate()` compares `VER` on the live page with the running one. I had
+  changed the page without changing `VER`, so there was nothing for it to see.
+- The cache name never moved, so the service worker had no reason to reinstall.
+
+Every version bump from here asserts both values before and after. A replace that
+can no-op is not a version bump.
+
+**Two faults of judgement in the split itself**, both reported by Rex within
+minutes:
+
+- The jump button still read **"Control panel"** and opened a menu called **"Shot
+  parameters"**. Pressing it appeared to do nothing, because the thing it opened
+  was not the thing it named. Renamed to **Settings**.
+- **Check for an update was buried inside the collapsed Maintenance menu.** It is
+  the control used every time a build ships. It now sits below both menus, always
+  visible, labelled **Check for updates** as Rex called it.
+
+The code itself was sound throughout: the build opens, the splash completes and
+there were no page errors at any point. What failed was the version it claimed to
+be and where things were put.
+
 **21.7 — no way out of a shot but deleting it**
 
 Rex: "if you browse a recorded shot there's no way back other than deleting the
