@@ -415,6 +415,10 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <section id="more"><div class="in">
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
+<details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
+<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
+<div id="log"></div>
+<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
 <details id="set"><summary>Beans and recipe</summary><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </details>
@@ -446,10 +450,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <button id="wts" style="width:100%">Check weights</button>
 <p id="ves" role="status" style="margin:8px 0 0"></p>
 </details>
-<details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
-<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
-<div id="log"></div>
-<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
+
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
 <button id="chk" style="width:100%">Check for updates</button>
 <p id="vmsg" role="status" style="margin:8px 0 0"></p>
@@ -507,7 +508,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.8';
+const VER='22.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};

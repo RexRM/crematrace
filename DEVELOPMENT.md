@@ -1,6 +1,20 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.8
+## State of play, 26 December 2026: version 22.9
+
+**22.9 — menu order**
+
+Rex's order: Shot file, Beans and recipe, Shot parameters, Maintenance. The file you
+look at most is first; the settings you set once are last.
+
+The whole `#sfile` block moved, not just its summary - the search box, the shot
+list, Export, Export curves, Back up and Restore travelled with it, checked before
+the move by counting the `<details>` tags inside the block so a nested one could not
+be cut in half. Two things stayed where they were: **Version / Check for updates**
+is still below all four menus, not stranded in second place behind the one that
+moved, and **Close CremaTrace** is still outside them all.
+
+### Earlier: 26 December 2026, version 22.8
 
 **22.8 — Check weights**
 
