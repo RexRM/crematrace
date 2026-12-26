@@ -1,6 +1,27 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 23.1
+## State of play, 26 December 2026: version 23.2
+
+**23.2 — you can see which menu is open**
+
+Rex: *"on the page with all the menus the open and closed are all white. Maybe the
+background colour can be different and menus different colour so its clear which
+tabs are open."*
+
+The page was `#fff` and so were the menus, which were distinguished from it by a
+2 px outline and nothing else. Three changes, no new colours invented - all from
+the palette already in the app:
+
+- The page is `#e7ece9`, a soft tint of the app's dark green.
+- A menu is `#fff`, so a closed one reads as a card standing on that tint.
+- An **open** menu's summary becomes a dark band in `#12201f` with white text,
+  spanning the full card width via a negative margin against the card's 13 px
+  padding, rounded to match at the top.
+
+The `+` and `\u2212` markers inherit the band's colour, so they stay legible
+without a rule of their own.
+
+### Earlier: 26 December 2026, version 23.1
 
 **23.1 — one countdown, not two screens**
 

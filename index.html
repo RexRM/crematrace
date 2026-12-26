@@ -204,7 +204,7 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 <button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
 <style>
-#more{background:#fff;color:#12201f;padding-block:26px 48px}
+#more{background:#e7ece9;color:#12201f;padding-block:26px 48px}
 h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #more p{margin:0 0 12px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -268,12 +268,13 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #dpan>summary::-webkit-details-marker{display:none}
 #dpan>summary::after{content:" +";float:right}
 #dpan[open]>summary::after{content:" \2013"}
-#panel,#maint,#set,#sfile{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
+#panel,#maint,#set,#sfile{background:#fff;border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
 #panel[open],#maint[open],#set[open],#sfile[open]{padding-bottom:14px}
 #panel>summary,#maint>summary,#set>summary,#sfile>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
 #panel>summary::-webkit-details-marker,#maint>summary::-webkit-details-marker,#set>summary::-webkit-details-marker,#sfile>summary::-webkit-details-marker{display:none}
 #panel>summary::after,#maint>summary::after,#set>summary::after,#sfile>summary::after{content:" +";float:right}
 #panel[open]>summary::after,#maint[open]>summary::after,#set[open]>summary::after,#sfile[open]>summary::after{content:" \2212"}
+#panel[open]>summary,#maint[open]>summary,#set[open]>summary,#sfile[open]>summary{background:#12201f;color:#fff;margin:0 -13px 14px;padding:12px 13px;border-radius:8px 8px 0 0}
 #panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
 #panel .pt,#maint .pt,#set .pt,#sfile .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
@@ -508,7 +509,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='23.1';
+const VER='23.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
