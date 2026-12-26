@@ -1,6 +1,47 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 23.0
+## State of play, 26 December 2026: version 23.1
+
+**23.1 — one countdown, not two screens**
+
+Rex: *"the warning is screwed up there's the pause screen with 5 seconds then it
+goes to another with more counting bit messy"*. Captured both screens before
+touching anything:
+
+| | countdown | pre-infusion |
+|---|---|---|
+| title | Hands on the levers | Pre-infuse |
+| number | **5s**, 90.6 px, at x=168 y=468 | *hidden*; **8 s** small, in the phase bar |
+
+Two countdowns, in different places, at different sizes, with "Hands on the levers"
+said twice and **Pause** on both screens.
+
+Now the number counts 5 down and carries straight on from 8 in the same place and
+size. **Four separate causes of movement, each found by measuring rather than
+reasoning** - the first three fixes each looked right and each left it moving:
+
+1. `$('big').hidden=s==='pre'` hid the number entirely during pre-infusion, and the
+   phase bar counted instead. The number now stays and carries the count.
+2. `live=['pre','shot','done']` brought in the chart one step too late, so the page
+   reflowed at exactly the wrong moment. `count` joins it, and `data-live` with it,
+   so the view is already in its running shape when the countdown starts.
+3. `pickArt` has no entry for `pre`, so the picture vanished and the number jumped
+   up and left. Pre-infusion now keeps the countdown's picture - which is a shot
+   glass on the scale, and still true.
+4. The basket graphic appears only during pre and shoved the number sideways by
+   123 px. Its space is now reserved through the countdown with
+   `visibility:hidden` - held open, nothing drawn in it.
+
+Measured drift from the countdown to pre-infusion: **x 0 px, y 17 px, same font
+size**, against 154 px across, 291 px down and a size change before. The remaining
+17 px is the basket disc being taller than its reserved box; visible in a
+side-by-side only if you look for it.
+
+A guess was wrong at step 4 as well - reserving the phase bar's space changed
+nothing, and the screenshots showed why. Three of these four would have shipped as
+"fixed" on reasoning alone.
+
+### Earlier: 26 December 2026, version 23.0
 
 **23.0 — the connect path stops failing silently**
 

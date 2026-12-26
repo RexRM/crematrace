@@ -508,7 +508,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='23.0';
+const VER='23.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1328,6 +1328,9 @@ const pickArt=s=>{const on=M.zeroing||M.raw>10;
   if(s==='cup')return on?'cupz':'cup';
   if(s==='grind')return M.raw>10?'grounds':'grind';
   if(s==='glass')return (M.zeroing||(M.raw>10&&now()-M.since>.6))?'glassz':(now()-M.since<4.5?'tamp':'glass');
+  /* pre-infusion keeps the countdown's picture: without it the art area vanishes and
+     the big number jumps left and up at exactly the moment it must stay still */
+  if(s==='pre')return 'count';
   return s};
 const picture=s=>{const a=ART[s];$('art').toggleAttribute('hidden',!a);$('app').toggleAttribute('data-art',!!a);if(a&&drawn!==s){$('art').innerHTML=a[1];$('art').setAttribute('aria-label',a[0])}drawn=s;
   const busy=s==='pre'||s==='shot';$('title').classList.toggle('vh',busy);$('hint').classList.toggle('vh',busy)};
@@ -1341,7 +1344,7 @@ addEventListener('resize',simH);
 const order=['cup','beans','grind','grounds','glass','ready','count','pre','shot','done'];
 const backTo={beans:'cup',grind:'beans',grounds:'grind',glass:'grind',ready:'glass',count:'ready',pre:'glass',shot:'glass',done:'glass'};
 function paint(){
-  const s=M.s,live=['pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
+  const s=M.s,live=['count','pre','shot','done'].includes(s);$('app').dataset.m=mode(s);
   const STEPN={cup:1,beans:2,grind:3,grounds:4,glass:5};
   const ttl=demo&&s==='done'?''
     :s==='glass'?glassTitle()
@@ -1365,7 +1368,7 @@ function paint(){
   if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent='Starting by itself. Hands on the levers.';
   $('go').textContent=(s==='count'||(s==='ready'&&cfg.auto&&!demo&&!M.hold))?'Pause':'Start';
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
-  $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot');$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';$('again').hidden=s!=='done'||demo;if(s==='done'&&document.activeElement!==$('a-note'))$('a-note').value=M.rec.note||'';
+  $('live').hidden=!live;$('phase').hidden=!(s==='pre'||s==='shot'||s==='count');$('phase').style.visibility=s==='count'?'hidden':'';$('chart').toggleAttribute('hidden',!live);$('after').hidden=s!=='done';$('again').hidden=s!=='done'||demo;if(s==='done'&&document.activeElement!==$('a-note'))$('a-note').value=M.rec.note||'';
   $('big').style.fontSize=live?'clamp(64px,20vw,112px)':'';
   if(fresh)offerUpdate();
   $('back').hidden=['cup','pre','shot'].includes(s);$('fin').hidden=!(s==='shot'||s==='pre');$('man').hidden=!['cup','beans','grind','grounds'].includes(s);
@@ -1375,7 +1378,7 @@ function paint(){
   $('bean').hidden=demo;if(fresh)offerUpdate();
   document.body.dataset.demo=!demo?'off':s==='done'?'on':'run';
   /* while a shot is live the only control must stay on the screen, not below it */
-  document.body.toggleAttribute('data-live',!demo&&(s==='pre'||s==='shot'));
+  document.body.toggleAttribute('data-live',!demo&&(s==='count'||s==='pre'||s==='shot'));
   if(demo&&s==='done')requestAnimationFrame(()=>{simH();
     /* the grades sit straight under the graph, so lining them up above the menu shows both */
     $('after').scrollIntoView({block:'end',behavior:'smooth'})});
@@ -1391,7 +1394,11 @@ function paint(){
 const HOLES=[];for(const[r,n]of[[0,1],[6.7,6],[13.4,12],[20.1,18],[26.8,24],[33.5,30],[40.2,36],[46.5,42]])for(let i=0;i<n;i++){const a=i/n*6.2832+r*.7;HOLES.push([+(60+r*Math.cos(a)).toFixed(1),+(60+r*Math.sin(a)).toFixed(1)])}
 $('pf-h').innerHTML=HOLES.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.15"/>`).join('');
 const BEADS=HOLES.filter((_,i)=>i%6===1).map(([x,y],i)=>({x,y,at:(i*.618033%1)*.78,s:.8+(i*.382%1)*.7}));
-function basket(){const s=M.s;$('pf').toggleAttribute('hidden',s!=='pre');if(s!=='pre')return;
+function basket(){const s=M.s,pf=$('pf');
+  /* the basket's space is reserved through the countdown but nothing is drawn in it,
+     so the big number sits in the same place before and during pre-infusion */
+  pf.toggleAttribute('hidden',s!=='pre'&&s!=='count');pf.style.visibility=s==='count'?'hidden':'';
+  if(s!=='pre')return;
   const t=now()-M.t0,p=Math.min(1,cfg.pre?t/cfg.pre:1),wet=M.drip!==null;
   $('pf-b').innerHTML=BEADS.map(b=>{const k=Math.min(1,(p-b.at)/.4);if(k<=0)return'';
     const r=(1.6+3.4*k*b.s)*(wet?1.15:1);
@@ -1413,7 +1420,7 @@ function rainDrop(){const r=$('rain');if(!r||M.s!=='pre')return rainStop();
 function rainStart(){if(rainT||!$('rain'))return;rainDrop();
   rainT=setInterval(()=>{if(M.s!=='pre')return rainStop();
     if(Math.random()<Math.min(.72,.07+rainF*.85))rainDrop()},300)}
-function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=s==='pre';const pv=cfg.view==='plunger';$('sg').toggleAttribute('hidden',!on||pv);
+function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=false;const pv=cfg.view==='plunger';$('sg').toggleAttribute('hidden',!on||pv);
   $('pl').toggleAttribute('hidden',!on||!pv);$('plnum').toggleAttribute('hidden',!on||!pv);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT();
   /* Liquid does not compress, so what leaves the cylinder is what arrives in the glass:
@@ -1446,7 +1453,9 @@ function live_(){
   const s=M.s,w=net();let v,u='g';
   if(s==='count'){v=Math.max(1,Math.ceil(cfg.count-(now()-M.since)));u='s'}
   else if(s==='pre'||s==='shot'||s==='done'){const x=s==='done'?{w:M.rec.out,f:0,t:M.rec.time}:M.trace.at(-1)||{w:0,f:0,t:0};v='1:'+(x.w/(M.ground||1)).toFixed(1);u='';
-    if(s==='pre'){$('ph-l').textContent='Light pressure';$('ph-n').textContent=Math.max(0,Math.ceil(cfg.pre-x.t))+' s'}
+    if(s==='pre'){v=Math.max(0,Math.ceil(cfg.pre-x.t));u='s';
+      /* the number stays where the countdown put it; the bar below names the phase */
+      $('ph-l').textContent='Light pressure';$('ph-n').textContent=''}
     else if(s==='shot'){if(!M.eased||!cfg.ease)$('ph-l').textContent=cfg.stop?'Full pressure':'Lift the glass to finish';$('ph-n').textContent=Math.max(0,x.t-cfg.pre).toFixed(0)+' s'}
     /* the panel that carries scale messages is hidden during a shot, so trouble is said here */
     if(!demo&&s!=='done'&&(!SC.on||now()-SC.seen>6))$('ph-l').textContent=SC.on?'Scale has gone quiet':'Scale lost, reconnecting';
