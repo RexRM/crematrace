@@ -177,7 +177,27 @@ the tray and put in the grinder is not added back.
   both play in desktop Chrome at 1440 x 789. Still possible: Reduce Motion, which makes
   both a still that closes after 4 s, or a real shot, where they stay locked until 100.
 
-## Earlier: version 21.6
+## Earlier: version 21.7
+
+**21.7 — no way out of a shot but deleting it**
+
+Rex: "if you browse a recorded shot there's no way back other than deleting the
+shot."
+
+`#d-bar`, which holds the star and the close cross, had no `position`. It scrolled
+away with the content. A shot is long - chart, country and roaster, eight figures,
+the taste row, notes, Use this recipe, Analysis - so by the time you have scrolled
+to the notes the cross is off the top of the screen, and the only control left in
+view is **Delete this shot** at the foot.
+
+So the app offered exactly one obvious way out of a shot, and it destroyed the
+shot. Nothing was broken in the sense of throwing an error, which is why neither
+the reviews nor any of my testing found it: every test clicked `#d-close`
+programmatically, which works perfectly whether or not it is on the screen.
+
+The bar is now `position:sticky;top:0` with the dialog's own background and a soft
+shadow. Verified by scrolling to the very bottom: the cross sits at y=8 with
+"Delete this shot" also in view.
 
 **21.6 — a close tile, with an honest fallback**
 
