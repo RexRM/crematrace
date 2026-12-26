@@ -1,6 +1,45 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.9
+## State of play, 26 December 2026: version 23.0
+
+**23.0 — the connect path stops failing silently**
+
+Rex sent a scale report from his phone on 22.9. It ends like this:
+
+```
+connected: no   readings: 0   rate: 0/s
+0.26 # storage persistent: true
+0.29 # offline copy ready
+28.35 # driver Bookoo
+```
+
+The scale was found and the Bookoo driver identified. Then nothing. `attach()`
+writes `note('driver '+D.n)` and, four statements later, `note('connected '+name)`.
+The second never appeared, so the failure is in one of exactly three awaits:
+`getCharacteristic(rx)`, `getCharacteristic(tx)`, or `startNotifications()`.
+
+**The report could not say which, because none of them is logged and every caller
+of `attach()` throws the error away:** a bare `catch{}` in the five-step retry
+loop, a `.catch(()=>{SC.gaveup=true})` on reconnect, and a third that sets a status
+line the user sees but writes nothing to the report. A connect that fails after the
+driver is named has, until now, been invisible to the one diagnostic built to see
+it.
+
+- Each of the three steps now notes itself: `rx found`, `tx found`,
+  `notifications on`.
+- All three catch sites record the error's name and message.
+
+This distinguishes the two possibilities the current report cannot. A thrown error
+now appears with its name. A hung await - the scale sleeping mid-connect, which
+Android BLE does without rejecting - shows as a log that stops after `rx found` or
+`tx found` with no error at all.
+
+**No part of the scale path had changed** since the three hands-free shots that
+worked on 24 December; checked with a diff over every commit since, filtered for
+GATT, characteristic, driver and connection code. Whatever this is, my menu work
+did not cause it.
+
+### Earlier: 26 December 2026, version 22.9
 
 **22.9 — menu order**
 

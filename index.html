@@ -508,7 +508,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.9';
+const VER='23.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -601,8 +601,9 @@ async function attach(){const g=await SC.dev.gatt.connect();
   if(!sv){try{g.disconnect()}catch{};note('no scale service on '+(SC.dev.name||'device'));
     const err=new Error('no scale service');err.name='NoScale';throw err}
   SC.drv=D;note('driver '+D.n);
-  const w=await sv.getCharacteristic(uid(D.rx));
-  SC.cmd=await sv.getCharacteristic(uid(D.tx));w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);await w.startNotifications();
+  const w=await sv.getCharacteristic(uid(D.rx));note('rx found');
+  SC.cmd=await sv.getCharacteristic(uid(D.tx));note('tx found');w.removeEventListener('characteristicvaluechanged',reading);w.addEventListener('characteristicvaluechanged',reading);
+  await w.startNotifications();note('notifications on');
   SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
   try{const di=await g.getPrimaryService(uid(0x180a));
     for(const[c,n]of[[0x2a24,'model'],[0x2a26,'firmware'],[0x2a29,'maker']])
@@ -650,7 +651,7 @@ function where(){const n=shots.length,b=cfg.backup?Math.round((Date.now()-cfg.ba
   $('where').textContent=t}
 const wait=n=>new Promise(r=>setTimeout(r,n));
 async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(SC.ka);clearTimeout(SC.watch);SC.lost=now();note('connection lost');status('Lost the scale. Trying to get it back.');
-  for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch{}}
+  for(const n of[300,1000,2000,3000,5000]){await wait(n);if(SC.on)return;try{await attach();return}catch(e){note('retry after '+n+'ms failed: '+(e.name||'?')+' '+(e.message||''))}}
   SC.gaveup=true;status('The scale has gone. Wake it up, then reconnect.');
   rescue()}
 /* A dropout used to lose the whole shot: finish() builds its record from the trace, so
@@ -693,7 +694,7 @@ async function choose(){
     else{SC.dev=null;status('Could not connect. Close the scale\u2019s own app or Beanconqueror if either is open, wake the scale and try again.')}}
   $('con').disabled=false}
 let lock=null;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkUpdate();btAsk();if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(()=>{SC.gaveup=true})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;checkUpdate();btAsk();if(SC.on||demo)awake();else if(SC.dev&&SC.gaveup){SC.gaveup=false;attach().catch(e=>{note('reconnect failed: '+(e.name||'?')+' '+(e.message||''));SC.gaveup=true})}});
 let msg='';
 function status(t){if(t!==undefined)msg=t;else if(SC.on)msg='';
   const busy=['count','pre','shot'].includes(M.s);
@@ -2059,7 +2060,7 @@ const ro=new ResizeObserver(()=>{if(!$('chart').hasAttribute('hidden'))chart()})
 fill();list();paint();vesselN();
 navigator.storage?.persist?.().catch(()=>{});
 /* if this browser remembers the scale, pick it up without asking */
-(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())?.find(d=>/bookoo|timemore|tes017|dot/i.test(d.name||''));if(d&&!SC.dev&&!demo){use(d);status('Looking for your scale.');await attach()}}catch{if(!SC.on)status('Turn the scale on, then reconnect.')}})();
+(async()=>{try{const d=(await navigator.bluetooth?.getDevices?.())?.find(d=>/bookoo|timemore|tes017|dot/i.test(d.name||''));if(d&&!SC.dev&&!demo){use(d);status('Looking for your scale.');await attach()}}catch(e){note('first attach failed: '+(e.name||'?')+' '+(e.message||''));if(!SC.on)status('Turn the scale on, then reconnect.')}})();
 }
 </script>
 </body></html>
