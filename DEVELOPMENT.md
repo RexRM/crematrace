@@ -1,6 +1,28 @@
 # CremaTrace — development list
 
-## State of play, 26 December 2026: version 22.6
+## State of play, 26 December 2026: version 22.7
+
+**22.7 — one menu at a time, and two buttons that named menus**
+
+- **Browse my shots removed**, for the same reason Settings went in 22.6: the menu
+  it jumped to is on screen with its own name on it.
+- **The cup and glass weights and their Forget button are off the page
+  altogether.** Putting them in Maintenance in 22.6 was the wrong half of what Rex
+  said. He had already given the right answer - *"its something which is brought
+  up when there is a weighing error"* - and the weighing query is where that
+  button now lives, and the only place it lives. `vesselN()` keeps its job but
+  returns early when there is nothing to write to, so the display can come back
+  later without touching its five call sites.
+- **Opening one menu closes the others.** Rex: *"Rather than a long strip can
+  opening one menu close any other that is open?"* A `toggle` listener on each,
+  scoped to `#more>.in>details` so it cannot reach the shot folders in `#log` or
+  the Analysis panel, which are `<details>` too and must stay independent.
+
+Setting `.open` in code fires `toggle`, so the bean jump closes the other three on
+its way in, and closing a menu does not reopen anything: the handler only acts when
+the menu it belongs to has just opened.
+
+### Earlier: 26 December 2026, version 22.6
 
 **22.6 — things put where they are needed**
 

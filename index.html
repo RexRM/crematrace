@@ -191,7 +191,7 @@ body[data-demo=run] #sim{display:none}
 body[data-demo=run] #app{min-height:100svh}
 /* the demo is a sequence to watch: the pictures carry it, and a sentence that vanishes in a second cannot be read */
 body[data-demo=run] #hint,body[data-demo=run] #back,body[data-demo=run] #man,body[data-demo=run] #fin{display:none}
-body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin,body[data-demo=on] #tofile,body[data-demo=run] #tofile{display:none}
+body[data-demo=on] #back,body[data-demo=on] #man,body[data-demo=on] #fin{display:none}
 body[data-demo=on] #noscale,body[data-demo=run] #noscale{display:none}
 body[data-demo=run] #bean,body[data-demo=on] #bean,body[data-live] #bean{pointer-events:none;justify-content:center;opacity:.85}
 body[data-demo=run] #more,body[data-demo=on] #more{display:none}
@@ -200,7 +200,6 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
 <div class="row" id="ctl"><button id="con">Connect scale</button><button id="play">Enter Simulation</button></div>
-<div class="row" style="margin-top:8px"><button id="tofile">Browse my shots</button></div>
 <button id="anyb" hidden style="width:100%;margin-top:8px">My scale is not in the list</button><button id="noscale" style="width:100%;margin-top:8px">Continue without a scale</button>
 <button id="loopb" hidden style="width:100%;margin-top:8px"></button></div></section>
 
@@ -443,9 +442,6 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
-<p class="pt">Cup and glass weights</p>
-<p id="ves" role="status" style="margin:0"></p>
-<div class="row"><button id="fgt" hidden>Forget my cup and glasses</button></div>
 </details>
 <details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
@@ -508,7 +504,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.6';
+const VER='22.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -922,10 +918,9 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
   M.arm=M.raw<5;go(q.k);if(!M.arm)tell('Lift it off, then put the right one on.')};
 /* a glass broken, or a Yes that should have been a No */
-function vesselN(){const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
+function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
   $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');$('fgt').hidden=!(c.length||g.length)}
 const forgetV=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
-$('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
 $('ask-f').onclick=()=>{forgetV();note('forgot vessels at the query');M.ask=null;paint()};
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
@@ -1666,7 +1661,6 @@ $('d-name').onclick=()=>{const x=D;if(!x)return;
     openF.delete(old);openF.add(nm);
     if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
     put(x);detail();dplot()})};
-$('tofile').onclick=()=>{const d=$('sfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
 let D=null;
@@ -2030,6 +2024,9 @@ $('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-
   psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
 let pvq=false;
 $('pvrun').onclick=()=>{pvq=true;verdict({rate:6,sample:true})};
+/* one menu at a time: a page of four open menus is the long strip again */
+{const MEN=[...document.querySelectorAll('#more>.in>details')];
+ MEN.forEach(d=>d.addEventListener('toggle',()=>{if(d.open)MEN.forEach(o=>{if(o!==d)o.open=false})}))}
 $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
   psay(!cfg.show?'Grades are recorded with no animation.':pulls()<GATE?`Something unlocks on your own shots at ${GATE} logged. ${pulls()} so far. The simulator shows it any time.`:'A one and a six get their animation.')};
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
