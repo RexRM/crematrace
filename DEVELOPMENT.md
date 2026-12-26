@@ -1,6 +1,33 @@
 # CremaTrace — development list
 
-## State of play, 25 December 2026: version 22.1
+## State of play, 26 December 2026: version 22.4
+
+**22.4 — four menus, and what collapsing them turned out to touch**
+
+Rex: *"shot file and beans and recipes should also close down like shot parameters
+and maintenance"*, and *"work out everything that is affected by changes"*. Three
+things were affected that the request did not mention.
+
+- **`#set` was not just the bean fields.** It wrapped Shot parameters, Maintenance
+  *and* the update check. Collapsing it as written would have hidden all three
+  inside a fourth menu - re-burying the update check one version after digging it
+  out. `#set` now closes after its own fields; the other two are siblings.
+- **Three things jump into these sections and would have landed on a closed menu.**
+  `#bean` scrolls to the bean fields, `#tofile` to the file, and the
+  out-of-storage warning writes into `#where`. Each now opens its menu first. The
+  storage one matters most: a shot that fails to save would otherwise report it
+  into a collapsed section nobody is looking at.
+- **Close CremaTrace stays outside**, as Rex asked when the panel was first split.
+  Export, Export curves, Back up and Restore went *inside* Shot file, where they
+  belong.
+
+Also: adding a fourth menu stranded **Version / Check for updates** between
+Maintenance and Shot file. It was last when Rex approved it, so it is last again.
+
+**Celebrations is now Animations** - the label on the toggle and the two strings
+in `fill()`.
+
+### Earlier: 25 December 2026: version 22.1
 
 **22.1 — the update check answers under its own button**
 

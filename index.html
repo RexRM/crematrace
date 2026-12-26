@@ -269,14 +269,14 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #dpan>summary::-webkit-details-marker{display:none}
 #dpan>summary::after{content:" +";float:right}
 #dpan[open]>summary::after{content:" \2013"}
-#panel,#maint{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
-#panel[open],#maint[open]{padding-bottom:14px}
-#panel>summary,#maint>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
-#panel>summary::-webkit-details-marker,#maint>summary::-webkit-details-marker{display:none}
-#panel>summary::after,#maint>summary::after{content:" +";float:right}
-#panel[open]>summary::after,#maint[open]>summary::after{content:" \2212"}
-#panel>p,#maint>p{margin:0 0 12px;opacity:.75}
-#panel .pt,#maint .pt{margin:22px 0 6px;font-weight:600;opacity:1}
+#panel,#maint,#set,#sfile{border:2px solid currentColor;border-radius:10px;padding:0 13px;margin-bottom:32px}
+#panel[open],#maint[open],#set[open],#sfile[open]{padding-bottom:14px}
+#panel>summary,#maint>summary,#set>summary,#sfile>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none}
+#panel>summary::-webkit-details-marker,#maint>summary::-webkit-details-marker,#set>summary::-webkit-details-marker,#sfile>summary::-webkit-details-marker{display:none}
+#panel>summary::after,#maint>summary::after,#set>summary::after,#sfile>summary::after{content:" +";float:right}
+#panel[open]>summary::after,#maint[open]>summary::after,#set[open]>summary::after,#sfile[open]>summary::after{content:" \2212"}
+#panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
+#panel .pt,#maint .pt,#set .pt,#sfile .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
 #pend p{margin:0 0 9px}
@@ -416,12 +416,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <section id="more"><div class="in">
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
-<div id="set"><h2>Beans and recipe</h2><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Beans and recipe</summary><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
+</details>
 <details id="panel"><summary>Shot parameters</summary>
 <p>How a shot runs and what you hear. Set once and forget.</p>
 <div class="f"><label>Countdown, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
-<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Celebrations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
+<div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Animations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
 </details>
 <details id="maint"><summary>Maintenance</summary>
 <p>Checks, diagnostics and the version. Nothing here changes how a shot runs.</p>
@@ -441,13 +442,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
 </details>
-<p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
-<button id="chk" style="width:100%">Check for updates</button>
-<p id="vmsg" role="status" style="margin:8px 0 0"></p></div>
-<h2>Shot file</h2><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
+<details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select><button id="fav" aria-pressed="false">Favourites</button></div>
 <div id="log"></div>
-<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p>
+<div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
+<p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
+<button id="chk" style="width:100%">Check for updates</button>
+<p id="vmsg" role="status" style="margin:8px 0 0"></p>
 <p id="ves" role="status" style="margin-top:14px"></p><div class="row"><button id="fgt" hidden>Forget my cup and glasses</button></div>
 <div class="row" style="margin-top:14px"><button id="quit">Close CremaTrace</button></div><p id="qmsg" role="status" style="margin-top:8px"></p>
 <p id="cred"></p>
@@ -503,7 +504,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='22.3';
+const VER='22.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1046,7 +1047,7 @@ const pendShot=()=>shots.find(s=>!s.sample);
 addEventListener('storage',e=>{if(e.key!=='shot-log')return;
   const had=new Map(shots.map(x=>[x.id,x]));
   shots=load('shot-log',[]).map(tidy).filter(Boolean).map(x=>had.has(x.id)?Object.assign(had.get(x.id),x):x);list();where()});
-const cache=()=>{where();if(!save('shot-log',shots))$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'};
+const cache=()=>{where();if(!save('shot-log',shots)){$('sfile').open=true;$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'}};
 function put(x){if(x.sample)return;cache();list()}
 /* photos live in the browser's database, shrunk to 1600 px, each stamped with when it was taken */
 const PX=new Map();let pdb=null;const pics=id=>PX.get(id)||[];
@@ -1658,7 +1659,7 @@ $('d-name').onclick=()=>{const x=D;if(!x)return;
     openF.delete(old);openF.add(nm);
     if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
     put(x);detail();dplot()})};
-$('tofile').onclick=()=>{$('more').scrollIntoView({behavior:'smooth',block:'start'})};
+$('tofile').onclick=()=>{const d=$('sfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})};
 $('topanel').onclick=()=>{const d=$('panel');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
 $('fav').onclick=()=>{favOnly=!favOnly;$('fav').setAttribute('aria-pressed',favOnly);list()};
@@ -1995,14 +1996,14 @@ let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.ta
 $('again').onclick=()=>{wake();if(M.s!=='done'||demo)return;if(M.rec){M.rec.note=$('a-note').value;put(M.rec)}const empty=M.raw<5;restart();if(!empty){M.arm=false;paint()}
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 $('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||!x)return;x.rate=r;put(x);if(demo)clearTimeout(loopT);paint();verdict(x);if(demo&&!$('god').open)again()};
-$('bean').onclick=()=>$('set').scrollIntoView({behavior:'smooth'});
+$('bean').onclick=()=>{const d=$('set');d.open=true;d.scrollIntoView({behavior:'smooth'})};
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['grinder','s-grinder'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
   $('auto').textContent=cfg.auto?'Auto start: yes':'Auto start: no';$('auto').setAttribute('aria-pressed',!!cfg.auto);
   $('vw').textContent=cfg.view==='plunger'?'View: plunger':'View: lever';$('vw').setAttribute('aria-pressed',cfg.view==='plunger');
-  $('shw').textContent=cfg.show===false?'Celebrations off':pulls()<GATE?`Celebrations on (${pulls()}/${GATE})`:'Celebrations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
+  $('shw').textContent=cfg.show===false?'Animations off':pulls()<GATE?`Animations on (${pulls()}/${GATE})`:'Animations on';$('shw').setAttribute('aria-pressed',cfg.show!==false);
   $('tn').hidden=!tnOK;$('tn').textContent=cfg.tone?'Guide tone on':'Guide tone off';
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=e.target.value;if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
