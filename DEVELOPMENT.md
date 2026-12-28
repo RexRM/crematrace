@@ -1,7 +1,7 @@
 # CremaTrace
 
-A hands-free shot logger for manual lever espresso machines. It reads a Bluetooth scale,
-follows the shot from dose to yield without being touched, and keeps the record.
+A hands-free shot logger, designed specifically for dual lever espresso machines. It reads a Bluetooth
+scale, follows the shot from dose to yield without being touched, and keeps the record.
 
 Live at https://rexrm.github.io/crematrace/
 

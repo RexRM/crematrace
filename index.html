@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CremaTrace</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="512x512" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<meta name="description" content="CremaTrace: hands-free espresso shot logging with a Bookoo scale."><meta name="theme-color" content="#0f4c4a">
+<meta name="description" content="CremaTrace: hands-free espresso shot logging, designed specifically for dual lever machines."><meta name="theme-color" content="#0f4c4a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#fff;--bg:#0f4c4a;--line:rgba(255,255,255,.28);--flow:#ffd84a}
@@ -613,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='26.1';
+const VER='26.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};

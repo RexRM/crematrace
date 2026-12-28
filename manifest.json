@@ -1,7 +1,7 @@
 {
   "name": "CremaTrace",
   "short_name": "CremaTrace",
-  "description": "Hands-free espresso shot logging with a Bookoo scale",
+  "description": "Hands-free espresso shot logging, designed specifically for dual lever machines",
   "id": "./",
   "start_url": "./",
   "scope": "./",
