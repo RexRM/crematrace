@@ -27,6 +27,11 @@ the first five seconds, amber for hands on the levers, green to press. With no p
 flashing red takes the place of amber, because full pressure comes first. **Pause** works throughout, and
 changing the pre-infusion or ratio starts it again.
 
+## The first shot
+
+Nothing has to be set up. The first shot teaches the app the weight of the dosing cup and the shot glass. If one
+vessel does both jobs, it asks once. If the wrong thing goes on first, swap it before adding beans.
+
 ## Cups and glasses
 
 The app remembers the weight of the dosing cup and shot glass. If something else appears it asks whether it is

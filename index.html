@@ -613,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='25.9';
+const VER='26.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -952,7 +952,7 @@ function weigh(w){
   else if(M.cand&&w<M.cand.w-1&&settled(2))M.cand=null}
 /* the cups and glasses this person owns, so that the wrong one is noticed. Learned from finished shots,
    or from a Yes. Two grams either way, for a rinsed glass that is not quite dry */
-const SAME=2,MAXB=23,MAXG=.5,MAXV=600; /* nothing heavier than MAXV is a cup or a glass: it is a hand or a cloth */
+const SAME=2,MAXB=23,MAXG=.5,MAXV=600,USUAL=[20,350]; /* nothing heavier than MAXV is a cup or a glass: it is a hand or a cloth */
 const near=(l,w)=>l.some(x=>Math.abs(x-w)<SAME);
 const cups=()=>[...(cfg.cups||[]),...(cfg.cup>10?[cfg.cup]:[])],glasses=()=>cfg.glasses||[];
 const learn=(k,w)=>{const l=cfg[k]||[];if(!(w>10)||near(l,w))return;cfg[k]=[+w.toFixed(1),...l].slice(0,8);note('learned '+k+' '+w.toFixed(1))};
@@ -968,8 +968,12 @@ function vessel(k,raw){
   if(raw>MAXV){M.ask=null;return false}
   /* beans going into a cup still being asked about must not change what the cup itself weighed */
   if(cup&&q&&raw>q.w+.3&&now()-q.t>1.2)return false;
+  /* nothing known yet: an ordinary weight is taken without a word, an odd one is checked */
+  if(!mine.length&&raw<=10)return false;
+  if(!mine.length&&(raw<USUAL[0]||raw>USUAL[1])){ask(k,raw);return false}
   if(!mine.length||near(mine,raw))return true;
   if(cup&&near(glasses(),raw)){M.ask=null;tell("That\u2019s your shot glass. Waiting for the dosing cup.");return false}
+  if(!cup&&cfg.same&&near(cups(),raw))return true;
   if(!cup&&near(cups(),raw)){M.ask=null;tell("That\u2019s your dosing cup. Waiting for the glass.");return false}
   ask(k,raw);return false}
 /* the empty scale may have drifted since it was last zeroed. That drift is not part of the cup: left in,
@@ -1028,7 +1032,13 @@ function smooth(t,g,was){
   for(const p of M.trace.slice(i+1)){if(p.t<d.t+.3||p.w>g)p.w=Math.min(p.w,d.lo);p.f=Math.min(p.f,b.f)}
   note('knock of '+(d.pk-d.lo).toFixed(1)+' g taken off the curve')}
 let loopT=0;
-const go=s=>{if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;
+/* the first shot is the calibration: each weight is kept as soon as it has done its job, so even a shot that is
+   given up teaches it. The dosing cup once beans have been weighed in it, the glass once the press begins */
+function teach(s){if(demo)return;
+  if(s==='grind'&&M.cup>10&&M.dose>0){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}
+  else if((s==='pre'||s==='shot')&&M.vessel>10)learn('glasses',M.vessel);else return;
+  save('shot-cfg',cfg);vesselN()}
+const go=s=>{teach(s);if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;
   if(demo&&s==='glass')dialTo();
   /* leave the finished shot up long enough to read, then pull another */
   clearTimeout(loopT);
@@ -1174,18 +1184,18 @@ $('ask-y').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered yes to 
   if(q.k==='ground'){M.last=q.w;if(net()<-M.cup*.6)return lifted('ground');
     /* still on the scale: lifting it off is what saves it, as ever */
     M.okG=q.w;return paint()}
-  learn(q.k==='cup'?'cups':'glasses',q.w);save('shot-cfg',cfg);vesselN();
+  if(q.k==='same')cfg.same=true;else learn(q.k==='cup'?'cups':'glasses',q.w);save('shot-cfg',cfg);vesselN();
   const under=M.base&&Math.abs(M.base)<5?M.base:0;if(q.k==='cup'){takeCup(q.w+under);go('beans')}else{takeGlass(q.w+under);go('ready')}};
 $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '+q.k+' '+q.w.toFixed(1));
   if(q.k==='ground'){M.ground=0;M.arm=M.raw<5;go('grind');
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
-  M.arm=M.raw<5;go(q.k);if(!M.arm)M.stuck=M.raw;tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
+  M.arm=M.raw<5;go(q.k==='same'?'glass':q.k);if(!M.arm){M.stuck=M.raw;M.refused=true}tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
 /* a glass broken, or a Yes that should have been a No */
 function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
-  $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');
+  $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'')+(cfg.same?' The dosing cup is used for the shot too.':'');
   const fg=$('fgt');if(fg)fg.hidden=!(c.length||g.length)}
 $('wts').onclick=()=>{vesselN();if(!$('ves').textContent)$('ves').textContent='Nothing learned yet. They are learned from your shots.'};
-const forgetV=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
+const forgetV=()=>{cfg.same=false;cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
 $('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
@@ -1210,12 +1220,23 @@ function sample(raw){
   /* the scale reads nought with a cup or glass already on it, so nothing would ever happen */
   if(!demo&&(s==='cup'||s==='glass')&&el>6&&settled(20)&&Math.abs(raw)<5&&$('hint').dataset.s!==s){$('hint').dataset.s=s;
     $('hint').textContent=`If the ${s==='cup'?'cup':'glass'} is already on the scale, lift it off and put it back.`;$('hint').classList.remove('vh')}
-  if(raw<5){const was=M.arm;M.arm=true;if(!was&&!demo&&['cup','grind','glass'].includes(s))paint();
+  if(raw<5){const was=M.arm;M.arm=true;M.refused=false;if(!was&&!demo&&['cup','grind','glass'].includes(s))paint();
     /* taken off without an answer is as good as No */
     if(!demo&&['cup','grind','glass'].includes(s)&&(M.ask||M.say)&&!(s==='grind'&&M.say.startsWith('Put'))){M.ask=null;M.say='';paint()}}
   if(!demo&&s==='beans'&&!M.last&&el>1&&!SC.pend&&settled(10)&&net()<-.25&&net()>-12){const d=net();rebase(d);note('wiped with the cup on, rebased '+d.toFixed(1));M.raw=raw-=d;M.buf=[]}
   /* what was asked about has gone, even if a mat or some water keeps the scale off nought */
   if(!demo&&M.ask&&M.ask.k!=='ground'&&['cup','glass'].includes(s)&&settled(8)&&raw<Math.min(M.ask.w*.4,40)){note('question dropped, '+raw.toFixed(1)+' left on the scale');unask()}
+  /* first shot, and what was taken as the dosing cup has been swapped before any beans went in: the new one is the cup.
+     The same cup coming back with beans in it is left alone */
+  if(!demo&&s==='beans'&&!cups().length&&settled(8)&&!SC.pend){
+    if(raw<5)M.gone=true;
+    else if(raw>10&&raw<=MAXV&&(raw<M.cup-SAME||raw>M.cup+MAXB+SAME)&&(M.gone||raw<M.cup-SAME)){note('first shot: '+M.cup.toFixed(1)+' was not the cup, '+raw.toFixed(1)+' is');M.gone=false;
+      if(raw<USUAL[0]||raw>USUAL[1]){go('cup');M.arm=true;return}
+      takeCup(raw);go('beans');return}
+    /* it came back as it was, or with beans in: settled, and anything more is beans */
+    else if(raw>10)M.gone=false}
+  else if(s!=='beans')M.gone=false;
+  if(!demo&&(s==='cup'&&!cups().length||s==='glass'&&!glasses().length&&!cfg.same)&&M.arm&&!M.rough&&settled(15)&&raw>=5&&raw<=10)tell(`${raw.toFixed(1)} g is too light for a cup. If the scale is wet, tap Wipe scale.`);
   const w=net(),on=M.arm&&settled(8);
   /* A cloth pushes the empty scale far below nought, or far above any cup. Beans being poured do neither.
      So what is left after a wipe is water, and is taken as the empty scale. It is forgotten once the scale
@@ -1233,7 +1254,7 @@ function sample(raw){
   if(demo||M.arm||!['cup','grind','glass'].includes(s))M.stuck=null;
   else if(settled(15)){if(M.stuck===null||M.stuck===undefined)M.stuck=raw;
     /* swapped straight for the vessel this step wants: its weight is right, so the nought is too */
-    else if(Math.abs(raw-M.stuck)>5&&(s==='cup'&&near(cups(),raw)||s==='glass'&&near(glasses(),raw))){note('swapped without emptying, '+raw.toFixed(1)+' is known');M.arm=true;M.say='';M.stuck=null}
+    else if(Math.abs(raw-M.stuck)>5&&(M.refused||s==='cup'&&near(cups(),raw)||s==='glass'&&near(glasses(),raw))){note('swapped without emptying, '+raw.toFixed(1)+(M.refused?' after a No':' is known'));M.refused=false;M.arm=true;M.say='';M.stuck=null}
     else if(Math.abs(raw-M.stuck)>5&&!M.say.startsWith('That')){if(!/add up/.test(M.say)){note('weight does not add up: '+M.stuck.toFixed(1)+' then '+raw.toFixed(1)+' | '+tareState());beep(440,.16,2)}
       tell(`${raw.toFixed(1)} g does not add up. Tap Wipe scale to start again from an empty scale.`)}}
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
@@ -1270,7 +1291,7 @@ function sample(raw){
       else{weigh(w);if(w>3&&M.say)tell('')}
       if(M.last&&w>3&&settled(8)){if(heavy(M.last))ask('ground',M.last);else unask()}}}
   else if(s==='glass'){if(M.zeroing)return;
-    if(M.arm&&settled(12)&&raw>15&&(demo||Math.abs(raw-M.cup)<2||vessel('glass',raw-(M.base&&Math.abs(M.base)<5?M.base:0)))){if(Math.abs(raw-M.cup)<2){$('hint').textContent="That's your dosing cup. Waiting for the glass.";$('hint').classList.remove('vh')}
+    if(M.arm&&settled(12)&&raw>15&&(demo||Math.abs(raw-M.cup)<2||vessel('glass',raw-(M.base&&Math.abs(M.base)<5?M.base:0)))){if(!demo&&!cfg.same&&Math.abs(raw-M.cup)<2)ask('same',raw);
       else{takeGlass(raw);
         /* in the demo nobody is watching a real scale, so pause on the zero or it is never seen */
         if(demo){M.zeroing=true;paint();
@@ -1661,6 +1682,8 @@ function paint(){
   $('pi').hidden=$('ri').hidden=!(s==='glass'||s==='ready');
   $('piv').textContent=cfg.pre+' s';$('riv').textContent='1:'+RT().toFixed(1);
   if(s==='glass')$('hint').textContent=`${M.ground.toFixed(1)} g ground. `+T.glass[1];
+  if(!demo&&s==='cup'&&!cups().length)$('hint').textContent='First shot: put your dosing cup on. CremaTrace will remember it.';
+  if(!demo&&s==='glass'&&!glasses().length&&!cfg.same)$('hint').textContent+=' It will be remembered.';
   if(M.spilt&&!demo&&(s==='grind'||s==='glass'))$('hint').textContent=`${M.spilt.toFixed(1)} g left on the tray has been taken off the ${s==='grind'?'beans':'grounds'}. `+$('hint').textContent;
   /* stepping back with something still on the pan disarms the zero on purpose, so that the
      same object is not read straight back in. Without saying so it looks broken. */
@@ -1669,7 +1692,9 @@ function paint(){
     $('hint').classList.remove('vh')}
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
   {const q=demo?null:M.ask;$('ask').hidden=!q;$('hint').hidden=!!q;
-    if(q){const t=q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
+    if(q){const t=q.k==='same'?'This is exactly the same weight as your dosing cup. Is that correct?'
+      :(q.k==='cup'?!cups().length:q.k==='glass'&&!glasses().length)?`${q.w.toFixed(1)} g is ${q.w<USUAL[0]?'light':'heavy'} for a ${q.k==='cup'?'dosing cup':'shot glass'}. Is that correct?`
+      :q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
       :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else $('ask-t').textContent=''}
   if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent=lead();
   $('go').textContent=(s==='count'||(s==='ready'&&cfg.auto&&!demo&&!M.hold))?'Pause':'Start';
