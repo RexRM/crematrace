@@ -18,7 +18,8 @@ Add it to the Home Screen to run it as an app. It works offline once loaded.
 
 One control, a coffee bean, pushed like a joystick. Right goes on, left goes back or out, up does the
 useful thing on that screen, and down opens the menus. Tap it to go to the start page. Anything
-marked "hold" has to be held. After a shot, every direction saves it except **Discard**. There is no bean during a shot, so hands stay on the levers.
+marked "hold" has to be held. After a shot, every direction saves it except **Discard**;
+**Save and return to menu** is down. There is no bean during a shot, so hands stay on the levers.
 
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
 

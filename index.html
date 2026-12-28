@@ -613,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='26.3';
+const VER='26.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2561,7 +2561,7 @@ BN=(()=>{
     done:()=>({rest:'Push, tap for the start page, or hold to exit',tap:()=>{$('aexit').click();home('Shot saved')},
       up:{word:'Save and exit',hold:1,say:'Keep holding to save and exit',do:()=>{$('aexit').click();home('Shot saved');leave()}},
       right:{word:'Next shot',say:'Let go to save and start the next',do:press('again')},
-      down:{word:'Save and menus',say:'Let go to save and open the menus',do:()=>{filed();menus()}},
+      down:{word:'Save and return to menu',say:'Let go to save and return to the menu',do:()=>{filed();menus()}},
       left:{word:'Discard',hold:1,say:'Keep holding to discard',do:press('a-bin')}})};
   let over='',overT=0,layers=[],homeStep=null,wasAsk=false;
   const all=[];
