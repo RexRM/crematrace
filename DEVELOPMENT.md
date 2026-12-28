@@ -90,6 +90,10 @@ opening the saved copy.
 Maintenance shows how much of the beans' weight comes out as grounds, for the grinder named under Beans and
 recipe. Each grinder has its own figures. Shots with no grinder named are not counted.
 
+## Scale battery
+
+At 20% or less, a reminder to recharge appears once the scale connects. Tap it to put it away.
+
 ## Reporting a problem
 
 Maintenance → **Send scale report**. It writes a text file holding the version, the browser, the

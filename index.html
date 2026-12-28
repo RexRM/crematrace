@@ -95,6 +95,7 @@ body:not([data-demo=off]) #anyb{display:none}
 #app[data-m=count] #live,#app[data-m=count] #chart{display:none}
 /* red: wait. Amber: hands on the levers. Green: press. The place of the lit lamp says it as well as the colour */
 #br{position:relative}
+#lowb{width:100%;min-height:44px;padding:6px 12px;font-size:18px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503;border-radius:10px}#lowb[hidden]{display:none}
 #wpw{position:relative;height:0;margin-bottom:-12px;z-index:2}#wpw[hidden]{display:none}#wpb{position:absolute;left:0;top:4px;width:72px;min-height:60px;padding:4px;font-size:17px;line-height:1.15}
 #wp-go{width:100%;min-height:110px;font-size:30px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #app[data-lead][data-lead] #br{justify-content:flex-start;text-align:left}#app[data-lead][data-lead] #big{margin:0;padding-left:14px;width:auto;flex:none;text-align:left}
@@ -232,6 +233,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p>
 <div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div></div></div>
+<button id="lowb" role="status" hidden></button>
 <div id="wpw" hidden><button id="wpb">Wipe<br>scale</button></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
@@ -613,7 +615,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='26.5';
+const VER='26.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -801,7 +803,7 @@ async function attachOnce(tryN,ms){
     const e=new Error('the scale accepted the connection but never started sending');e.name='SubscribeTimeout';no(e)},ms))])}
   catch(e){note('startNotifications stalled: '+(e.name||'?'));try{g.disconnect()}catch{};throw e}
   note('notifications on'+took());
-  SC.on=true;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
+  SC.on=true;SC.batok=false;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
   try{const di=await g.getPrimaryService(uid(0x180a));
     for(const[c,n]of[[0x2a24,'model'],[0x2a26,'firmware'],[0x2a29,'maker']])
       try{note(n+' '+new TextDecoder().decode(await(await di.getCharacteristic(uid(c))).readValue()).trim())}catch{}}catch{}
@@ -1196,6 +1198,7 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
 function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
   $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'')+(cfg.same?' The dosing cup is used for the shot too.':'');
   const fg=$('fgt');if(fg)fg.hidden=!(c.length||g.length)}
+$('lowb').onclick=()=>{SC.batok=true;$('lowb').hidden=true};
 $('wts').onclick=()=>{vesselN();if(!$('ves').textContent)$('ves').textContent='Nothing learned yet. They are learned from your shots.'};
 const forgetV=()=>{cfg.same=false;cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
 $('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
@@ -1814,6 +1817,9 @@ function live_(){
   else if(s==='glass'&&M.raw>5&&!demo){v=M.raw.toFixed(1);u='g'}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('wpw').hidden=demo||!SC.on||!WIPE.includes(s);
+  /* a flat scale is the likeliest way to lose a shot, so it is said as soon as it connects. A tap puts it away
+     until the next connection. Nought or nothing means the scale did not say */
+  {const b=SC.bat,low=!demo&&SC.on&&b>0&&b<=20&&!SC.batok&&WIPE.includes(s);if(low){const t=`Scale battery ${b}%. Please recharge.`;if($('lowb').textContent!==t){$('lowb').textContent=t;note('battery low '+b+'%')}}$('lowb').hidden=!low}
   $('br').hidden=v==='–'&&!off||s==='ready'&&!leading();$('app').toggleAttribute('data-lead',leading());
   /* the green stays for the first two seconds of the press, while the levers come down, then the basket takes its place */
   {const t=M.trace.at(-1)?.t??0,l=leading()?0:s==='count'?1:(s==='pre'||s==='shot'&&!cfg.pre&&cfg.view!=='plunger')&&t<2?2:-1;
