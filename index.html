@@ -613,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='26.0';
+const VER='26.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1181,12 +1181,14 @@ function overfull(w){
     tell(`Too many beans: ${w.toFixed(1)} g. The most is ${MAXB} g. Take ${(w-MAXB).toFixed(1)} g out, then put the cup back.`)}
   else if(M.say)tell('')}
 $('ask-y').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered yes to '+q.k+' '+q.w.toFixed(1));M.ask=null;
+  if(q.k==='odd'){M.arm=M.raw<5;go('cup');return tell(`${M.arm?'Put':'Take everything off, then put'} your empty dosing cup on.`)}
   if(q.k==='ground'){M.last=q.w;if(net()<-M.cup*.6)return lifted('ground');
     /* still on the scale: lifting it off is what saves it, as ever */
     M.okG=q.w;return paint()}
   if(q.k==='same')cfg.same=true;else learn(q.k==='cup'?'cups':'glasses',q.w);save('shot-cfg',cfg);vesselN();
   const under=M.base&&Math.abs(M.base)<5?M.base:0;if(q.k==='cup'){takeCup(q.w+under);go('beans')}else{takeGlass(q.w+under);go('ready')}};
 $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '+q.k+' '+q.w.toFixed(1));
+  if(q.k==='odd'){M.came=null;M.ask=null;return paint()}
   if(q.k==='ground'){M.ground=0;M.arm=M.raw<5;go('grind');
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
   M.arm=M.raw<5;go(q.k==='same'?'glass':q.k);if(!M.arm){M.stuck=M.raw;M.refused=true}tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
@@ -1233,9 +1235,15 @@ function sample(raw){
     else if(raw>10&&raw<=MAXV&&(raw<M.cup-SAME||raw>M.cup+MAXB+SAME)&&(M.gone||raw<M.cup-SAME)){note('first shot: '+M.cup.toFixed(1)+' was not the cup, '+raw.toFixed(1)+' is');M.gone=false;
       if(raw<USUAL[0]||raw>USUAL[1]){go('cup');M.arm=true;return}
       takeCup(raw);go('beans');return}
-    /* it came back as it was, or with beans in: settled, and anything more is beans */
-    else if(raw>10)M.gone=false}
-  else if(s!=='beans')M.gone=false;
+    else if(raw>10&&M.gone){const w=raw-M.cup;M.gone=false;
+      /* nobody brings back two grams of beans: it is a different cup, a shade heavier */
+      if(w>.3&&w<=3){note('first shot: a cup '+w.toFixed(1)+' g heavier, taken as the cup');takeCup(raw);go('beans');return}
+      /* either the cup came back with beans in, or it is a heavier cup. What happens next tells which */
+      M.came=w>3?w:null}
+    /* a cup brought back full has no more than a trim to come. A whole dose on top means it was a heavier cup, empty */
+    if(M.came&&!M.ask&&raw>10&&net()-M.came>5){note('first shot: came back at '+M.came.toFixed(1)+', now '+net().toFixed(1)+' | '+tareState());ask('odd',net())}}
+  else if(s!=='beans')M.gone=false,M.came=null;
+  if(M.ask?.k==='odd')return;
   if(!demo&&(s==='cup'&&!cups().length||s==='glass'&&!glasses().length&&!cfg.same)&&M.arm&&!M.rough&&settled(15)&&raw>=5&&raw<=10)tell(`${raw.toFixed(1)} g is too light for a cup. If the scale is wet, tap Wipe scale.`);
   const w=net(),on=M.arm&&settled(8);
   /* A cloth pushes the empty scale far below nought, or far above any cup. Beans being poured do neither.
@@ -1692,7 +1700,7 @@ function paint(){
     $('hint').classList.remove('vh')}
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
   {const q=demo?null:M.ask;$('ask').hidden=!q;$('hint').hidden=!!q;
-    if(q){const t=q.k==='same'?'This is exactly the same weight as your dosing cup. Is that correct?'
+    if(q){const t=q.k==='odd'?'These weights do not add up. Start again with an empty dosing cup?':q.k==='same'?'This is exactly the same weight as your dosing cup. Is that correct?'
       :(q.k==='cup'?!cups().length:q.k==='glass'&&!glasses().length)?`${q.w.toFixed(1)} g is ${q.w<USUAL[0]?'light':'heavy'} for a ${q.k==='cup'?'dosing cup':'shot glass'}. Is that correct?`
       :q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
       :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else $('ask-t').textContent=''}

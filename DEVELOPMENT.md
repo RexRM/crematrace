@@ -30,7 +30,8 @@ changing the pre-infusion or ratio starts it again.
 ## The first shot
 
 Nothing has to be set up. The first shot teaches the app the weight of the dosing cup and the shot glass. If one
-vessel does both jobs, it asks once. If the wrong thing goes on first, swap it before adding beans.
+vessel does both jobs, it asks once. If the wrong thing goes on first, swap it before adding beans. If the
+weights then do not add up, it offers to start again.
 
 ## Cups and glasses
 
