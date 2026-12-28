@@ -231,7 +231,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <p id="tag">Lever Lovers, Trace that Crema</p>
 <button id="bean" aria-expanded="false"><span id="bname"></span><small id="bage"></small></button>
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p>
-<div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div><div class="row"><button id="ask-f" hidden>Forget my cup and glasses</button></div></div></div>
+<div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div></div></div>
 <div id="wpw" hidden><button id="wpb">Wipe<br>scale</button></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
@@ -332,6 +332,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #log .s.g{background:#ffe9a8;box-shadow:0 0 0 8px #ffe9a8;position:relative}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
+#ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #dq,#rsd,#wp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
 #dq::backdrop,#rsd::backdrop,#wp::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
@@ -546,6 +547,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="pt">Weights</p>
 <button id="wts" style="width:100%">Check weights</button>
 <p id="ves" role="status" style="margin:8px 0 0"></p>
+<button id="fgt" hidden style="width:100%;margin-top:8px">Forget my cup and glasses</button>
 </details>
 
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
@@ -611,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='25.8';
+const VER='25.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -726,7 +728,10 @@ const EXITED=(()=>{try{const v=JSON.parse(sessionStorage.getItem('shot-exit'));s
 /* The log used to die with the page, so a fault followed by an update or a close left nothing to look at. The last
    few sessions are kept on the phone and go into the report */
 const SID=Date.now(),OLDLOG=load('shot-logs',[]);
-const keepLog=()=>{if(SC.log.length<5)return;save('shot-logs',[{id:SID,ver:VER,log:SC.log.slice(-3000).map(r=>r.join(' '))},...OLDLOG.filter(x=>x.log?.length>12)].slice(0,4))};
+/* a weight that sits still is written once, with how long it sat */
+const brief=log=>{const o=[];let v=null,n=0,t0,t1;const end=()=>{if(n)o.push(t0+' '+v+(n>1?` \u00d7${n} to ${t1}`:''));n=0};
+  for(const[t,x]of log){if(typeof x==='number'&&n&&x===v){n++;t1=t}else{end();if(typeof x==='number'){v=x;n=1;t0=t1=t}else o.push(t+' '+x)}}end();return o};
+const keepLog=()=>{if(SC.log.length<5)return;save('shot-logs',[{id:SID,ver:VER,log:brief(SC.log).slice(-3000)},...OLDLOG.filter(x=>x.log?.length>12)].slice(0,4))};
 addEventListener('pagehide',keepLog);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepLog()});setInterval(keepLog,20000);
 async function send(p){const c=SC.cmd;if(!c)return;
   /* Bluefy, the iPhone browser, is reported to lack some of these */
@@ -1174,17 +1179,14 @@ $('ask-y').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered yes to 
 $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '+q.k+' '+q.w.toFixed(1));
   if(q.k==='ground'){M.ground=0;M.arm=M.raw<5;go('grind');
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
-  M.arm=M.raw<5;go(q.k);if(!M.arm)tell('Lift it off, then put the right one on.')};
+  M.arm=M.raw<5;go(q.k);if(!M.arm)M.stuck=M.raw;tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
 /* a glass broken, or a Yes that should have been a No */
 function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
   $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'');
   const fg=$('fgt');if(fg)fg.hidden=!(c.length||g.length)}
 $('wts').onclick=()=>{vesselN();if(!$('ves').textContent)$('ves').textContent='Nothing learned yet. They are learned from your shots.'};
 const forgetV=()=>{cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
-$('ask-f').onclick=()=>{forgetV();const k=M.ask?.k;note('forgot vessels at the query, '+M.raw.toFixed(1)+' on the scale');M.ask=null;
-  /* forgetting says nothing about what is on the scale now, so that is not taken as the new one */
-  if(k==='cup'||k==='glass'){M.arm=M.raw<5;go(k);return tell(`Forgotten. ${M.arm?'Put':'Lift everything off, then put'} the ${k==='cup'?'dosing cup':'shot glass'} on.`)}
-  paint()};
+$('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
   /* time with no readings, as when the scale drops out, must not look like a still shot */
@@ -1212,6 +1214,8 @@ function sample(raw){
     /* taken off without an answer is as good as No */
     if(!demo&&['cup','grind','glass'].includes(s)&&(M.ask||M.say)&&!(s==='grind'&&M.say.startsWith('Put'))){M.ask=null;M.say='';paint()}}
   if(!demo&&s==='beans'&&!M.last&&el>1&&!SC.pend&&settled(10)&&net()<-.25&&net()>-12){const d=net();rebase(d);note('wiped with the cup on, rebased '+d.toFixed(1));M.raw=raw-=d;M.buf=[]}
+  /* what was asked about has gone, even if a mat or some water keeps the scale off nought */
+  if(!demo&&M.ask&&M.ask.k!=='ground'&&['cup','glass'].includes(s)&&settled(8)&&raw<Math.min(M.ask.w*.4,40)){note('question dropped, '+raw.toFixed(1)+' left on the scale');unask()}
   const w=net(),on=M.arm&&settled(8);
   /* A cloth pushes the empty scale far below nought, or far above any cup. Beans being poured do neither.
      So what is left after a wipe is water, and is taken as the empty scale. It is forgotten once the scale
@@ -1252,6 +1256,8 @@ function sample(raw){
     if(glassHere(raw)){tell("That\u2019s your shot glass. Waiting for the cup with the ground coffee in it.");return}
     /* the tray came back along with the cup: grounds cannot outweigh the beans by exactly the tray */
     if(!demo&&M.mat&&M.dose&&w-M.dose>5&&Math.abs(w-M.mat-M.dose)<3){SC.off-=M.mat;note('tray back under the cup, less '+M.mat.toFixed(1)+' | '+tareState());M.mat=0;M.raw=SC.v+SC.off;M.buf=[];return}
+    /* far more than the beans were is no coffee: it is a tamper, a glass or some other cup */
+    if(!demo&&w>(M.dose||MAXB)+10){tell(`${raw.toFixed(1)} g is not your dosing cup with the grounds in. Take it off and put the cup on.`);return}
     beep(660);go('grounds');M.last=w}}
   else if(s==='grounds'){
     /* coffee only goes into the cup; a cup lifted or caught on the rim is partly supported and
@@ -1664,7 +1670,7 @@ function paint(){
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
   {const q=demo?null:M.ask;$('ask').hidden=!q;$('hint').hidden=!!q;
     if(q){const t=q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
-      :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t;$('ask-f').hidden=!(q.k==='cup'||q.k==='glass')}else $('ask-t').textContent=''}
+      :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else $('ask-t').textContent=''}
   if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent=lead();
   $('go').textContent=(s==='count'||(s==='ready'&&cfg.auto&&!demo&&!M.hold))?'Pause':'Start';
   if(s==='done'){const x=M.rec;$('hint').textContent=`${x.ground.toFixed(1)} g in, ${x.out.toFixed(1)} g out. First drips at ${x.drip===null?'?':x.drip.toFixed(0)} s, pre-infusion planned ${x.pre} s.`}
@@ -1771,6 +1777,8 @@ function live_(){
   /* one countdown to the first press: red runs straight on into amber without the number starting again */
   else if(leading()){v=cfg.count+Math.max(1,Math.ceil(LEAD-(now()-M.since)));u='s'}
   else if(off){v='–';u=''}
+  /* a glass is shown at its own weight, not as the difference from the dosing cup */
+  else if(s==='glass'&&M.raw>5&&!demo){v=M.raw.toFixed(1);u='g'}
   else v=(s==='grind'||s==='glass')&&w<-5?'–':(Math.abs(w)<.05?0:w).toFixed(1),u=v==='–'?'':'g';
   $('wpw').hidden=demo||!SC.on||!WIPE.includes(s);
   $('br').hidden=v==='–'&&!off||s==='ready'&&!leading();$('app').toggleAttribute('data-lead',leading());
@@ -2294,7 +2302,7 @@ function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith
    'connected: '+(SC.on?'yes':'no')+'   readings: '+SC.n+'   rate: '+SC.hz+'/s'+(SC.bat?'   battery: '+SC.bat+'%':''),
    'sound: '+(auOK===null?'not tried':auOK?'allowed':'blocked')+'   setting: '+(cfg.snd?'on':'off'),
    'resolution: '+(SC.drv===DRV.dot?(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'not worked out yet'):'fixed'),
-   'settings: '+JSON.stringify(cfg),'','--- log ---',...SC.log.map(r=>r.join(' ')),...OLDLOG.flatMap(x=>['',`--- earlier session, ${new Date(x.id).toISOString()}, version ${x.ver} ---`,...x.log])].join('\n')}
+   'settings: '+JSON.stringify(cfg),'','--- log ---',...brief(SC.log),...OLDLOG.flatMap(x=>['',`--- earlier session, ${new Date(x.id).toISOString()}, version ${x.ver} ---`,...x.log])].join('\n')}
 /* a page cannot send anything to anyone by itself. It can open the share menu, save a file or fill the
    clipboard, so each of those says plainly what it did */
 const saveLog=()=>{dl('crematrace-report.txt',report(),'text/plain');
@@ -2372,7 +2380,9 @@ let openWipe;
    /* what the app thinks is there may be the very thing that is wrong, so it can ask but never insist */
    if(SC.on&&SC.v+was>40&&!(sure!==null&&Math.abs(SC.v-sure)<2)){sure=SC.v;note('wipe: asked if empty at '+(SC.v+was).toFixed(1)+' | '+tareState());
      $('wp-go').textContent='Yes, it is empty';return say('Is the scale empty? If anything is still on it, take it off first.')}
-   SC.zc=null;SC.pend=null;SC.off=-SC.v;M.base=0;M.mat=0;M.raw=0;M.buf=[];M.last=M.cand=M.guess=null;M.rough=false;M.arm=true;M.ask=null;M.say='';M.since=now();
+   /* lighter than the empty scale was before: a mat or tray came off for the wipe, and it will be coming back */
+   const gone=-(SC.v+was);if(SC.on&&gone>3&&gone<=40)note('wipe: '+gone.toFixed(1)+' g taken off with it');
+   SC.zc=null;SC.pend=null;SC.off=-SC.v;M.base=0;M.mat=SC.on&&gone>3&&gone<=40?gone:0;M.raw=0;M.buf=[];M.last=M.cand=M.guess=null;M.rough=false;M.arm=true;M.ask=null;M.say='';M.since=now();
    note('wipe: done at '+M.s+' | '+tareState());$('wp').close();if(next)return nextShot();if(M.s==='ready')go('glass');paint();
    if(['beans','grounds'].includes(M.s))tell('Put the cup back on.')};
  $('wp-go').onclick=done;
@@ -2619,8 +2629,8 @@ BN=(()=>{
   const atHome=()=>!$('splash').hidden&&!$('splash').classList.contains('go');
   const appScreen=()=>demo?'none':M.ask?'ask':M.s==='done'?'done':['cup','beans','grind','grounds','glass'].includes(M.s)?'weigh':'none';
   make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);
-  function sync(){const k=appScreen();if(demo)$('anyb').hidden=true;$('cb-app').hidden=k==='none';document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
-    if($('ask-y').parentNode.hidden!==true)$('ask-y').parentNode.hidden=true;
+  function sync(){const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
+    $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */
     if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;if(M.s!==homeStep){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
     draw()}
