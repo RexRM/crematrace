@@ -16,10 +16,10 @@ Add it to the Home Screen to run it as an app. It works offline once loaded.
 
 ## Getting around
 
-One control, a coffee bean, pushed like a joystick. Right goes on, left goes back or out, up does the
-useful thing on that screen, and down opens the menus. Tap it to go to the start page. Anything
-marked "hold" has to be held. After a shot, every direction saves it except **Discard**;
-**Save and return to menu** is down. There is no bean during a shot, so hands stay on the levers.
+One control, a coffee bean. **Tap it for the menu, hold it to exit**, on every screen. In the menu, a tap goes back.
+It is also pushed like a joystick: right goes on, left goes back or out, and up does the useful thing on that
+screen. Anything marked "hold" has to be held. A finished shot is saved whatever you do next, unless you push left
+and hold for **Discard**. There is no bean during a shot, so hands stay on the levers.
 
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
 
@@ -72,7 +72,7 @@ the ones already there alone. It says so first, then opens the phone's own file 
 
 ## Closing the app
 
-Hold the bean still on any screen, or hold **Exit** on the start page. A finished shot is saved first. Chrome only lets a page close itself while its history has one entry, so
+Hold the bean still on any screen, or push to **Exit** on the start page and hold. A finished shot is saved first. Chrome only lets a page close itself while its history has one entry, so
 menus must not add to the history; they use `CloseWatcher` to hear the phone's back button.
 
 Exit lets go of the scale first, then tries to close. If Android keeps the window open, the app reloads

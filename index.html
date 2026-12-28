@@ -613,7 +613,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='26.4';
+const VER='26.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2539,29 +2539,27 @@ BN=(()=>{
   const REST=500,LEAVE=1600;
   const out=at=>{try{navigator.vibrate?.(30)}catch{}note('bean: held to exit at '+at);if(M.s==='done'&&!demo)$('aexit').click();leave()};
   const filed=()=>{if(M.rec&&M.s==='done'){M.rec.note=$('a-note').value;put(M.rec)}};
+  /* one rule on every screen: a tap is the menu, and from the menu it goes back; holding it still exits */
+  const TAP='Tap for the menu, hold to exit';
   const SC_={
-    home:()=>({rest:'Push, tap for the menus, or hold to exit',tap:()=>menus(),
+    home:()=>({rest:TAP,tap:()=>menus(),
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:press('sp-find')},
       right:{word:'Enter app',say:'Let go to enter',do:press('sp-con')},
-      down:{word:'Menus',say:'Let go for the menus',do:()=>menus()},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
-    menus:()=>({rest:atHome()?'Push, tap for the start page, or hold to exit':M.s==='done'?'Push, tap for the shot, or hold to exit':'Push, tap to go back, or hold to exit',tap:()=>up_(),
+    menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>page('sfile')},
       right:{word:'Beans and recipe',say:'Let go to open',do:()=>page('set')},
       down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
       left:{word:'Shot settings',say:'Let go to open',do:()=>page('panel')}}),
     ask:()=>({rest:'Push right for yes, left for no',
       right:{word:'Yes',say:'Let go for yes',do:press('ask-y')},left:{word:'No',say:'Let go for no',do:press('ask-n')}}),
-    weigh:()=>({rest:'Push, tap for the start page, or hold to exit',tap:()=>home(),
+    weigh:()=>({rest:TAP,tap:()=>menus(),
       up:!SC.on?{word:SC.dev?'Reconnect':'Connect scale',say:'Let go to connect',do:press('con')}
         :M.s==='glass'?null:{word:'Type the weight',say:'Let go to type it',do:press('man')},
       right:SC.on?{word:'Next',say:'Let go for next',do:next}:{word:'No scale',say:'Let go to log a shot by hand',do:press('noscale')},
-      down:{word:'Menus',say:'Let go for the menus',do:()=>menus()},
       left:{word:'Back',say:'Let go to go back',do:()=>M.s==='cup'?home():$('back').click()}}),
-    done:()=>({rest:'Push, tap for the start page, or hold to exit',tap:()=>{$('aexit').click();home('Shot saved')},
-      up:{word:'Save and exit',hold:1,say:'Keep holding to save and exit',do:()=>{$('aexit').click();home('Shot saved');leave()}},
+    done:()=>({rest:'Shot saved. '+TAP,tap:()=>{filed();menus()},
       right:{word:'Next shot',say:'Let go to save and start the next',do:press('again')},
-      down:{word:'Save and return to menu',say:'Let go to save and return to the menu',do:()=>{filed();menus()}},
       left:{word:'Discard',hold:1,say:'Keep holding to discard',do:press('a-bin')}})};
   let over='',overT=0,layers=[],homeStep=null,wasAsk=false;
   const all=[];
@@ -2587,7 +2585,7 @@ BN=(()=>{
         if(!same())return rest();held>=1?fire(d):draw_()},30)}
       draw_()};
     function draw_(){const s=now_();if(!s)return;
-      for(const d in B){const a=s[d],b=B[d],h=a?a.word+'|'+(a.sub||(a.hold?'hold':'')):'';b.style.visibility=a?'':'hidden';
+      for(const d in B){const a=s[d],b=B[d],h=a?a.word+'|'+(a.sub||(a.hold?'hold':'')):'';b.style.visibility=a?'':'hidden';if(d==='up'||d==='down')b.style.display=a?'':'none';
         if(b.dataset.h!==h){b.dataset.h=h;b.textContent=a?.word||'';if(a&&(a.sub||a.hold)){const m=document.createElement('small');m.textContent=a.sub||'hold';b.append(m)}}
         b.classList.toggle('lit',dir===d)}
       const n=mid?mid*RND:dir?(s[dir].hold?held*RND:RND*.16):0,turn={up:-90,right:0,down:90,left:180}[dir]??0;
