@@ -1,0 +1,16 @@
+{
+  "name": "CremaTrace",
+  "short_name": "CremaTrace",
+  "description": "Hands-free espresso shot logging with a Bookoo scale",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4c4a",
+  "theme_color": "#0f4c4a",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

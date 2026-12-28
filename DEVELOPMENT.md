@@ -1,0 +1,99 @@
+# CremaTrace
+
+A hands-free shot logger for manual lever espresso machines. It reads a Bluetooth scale,
+follows the shot from dose to yield without being touched, and keeps the record.
+
+Live at https://rexrm.github.io/crematrace/
+
+## What it needs
+
+- **Android, in Chrome.** Web Bluetooth is required. No browser on iPhone or iPad can reach
+  Bluetooth, so the app cannot run there.
+- **A supported scale**: Bookoo, or the Timemore Black Mirror Dot.
+- Nothing else. It can also be used with no scale at all, with weights typed in.
+
+Add it to the Home Screen to run it as an app. It works offline once loaded.
+
+## Getting around
+
+One control, a coffee bean, pushed like a joystick. Right goes on, left goes back or out, up does the
+useful thing on that screen, and down opens the menus. Tap it to go to the start page. Anything
+marked "hold" has to be held. There is no bean during a shot, so hands stay on the levers.
+
+With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
+
+With auto start on, zeroing the glass starts one countdown to the first press, with a traffic light: red for
+the first five seconds, amber for hands on the levers, green to press. With no pre-infusion,
+flashing red takes the place of amber, because full pressure comes first. **Pause** works throughout, and
+changing the pre-infusion or ratio starts it again.
+
+## Wiping the scale
+
+The app recognises a wipe while it waits for the dosing cup: let the scale settle, then put the cup on. At any
+step up to the shot, **Wipe scale** stops all weighing until **Done** is pressed, then takes the empty tray as
+nought and carries on from the same step. **Go back** leaves without changing anything. If a weight does not add up, the app says so and points to it.
+
+## What it is
+
+One HTML file, no framework and no build step, served as a static page. A service worker keeps
+an offline copy. Shots and settings are kept in the browser on the device; photos are kept in
+IndexedDB. Nothing is sent anywhere.
+
+- `index.html` — the whole app
+- `sw.js` — offline copy; its cache name changes with every release
+- `manifest.json`, `icon.png`, `snd/` — Home Screen app and sounds
+
+## Straight on to the next shot
+
+If anything is still on the scale, **Next shot** asks for it to be lifted off and the scale wiped, then goes on
+when **Done** is pressed. Putting the dosing cup on an empty scale starts the next shot without pressing anything.
+
+## The shot file
+
+With a shot open, swipe sideways or use the arrows at the top to turn to the next one. The order is the
+file as it was arranged when the shot was opened. Tap a photo to open it, and tap it again to enlarge it.
+
+There is no favourites mark. Sort by **Best taste first** to bring the best shots to the top.
+
+**Back up** saves every shot and photo to one file. **Restore** puts back any that are missing, and leaves
+the ones already there alone. It says so first, then opens the phone's own file chooser.
+
+## Closing the app
+
+Hold the bean still on any screen, or hold **Exit** on the start page. A finished shot is saved first. Chrome only lets a page close itself while its history has one entry, so
+menus must not add to the history; they use `CloseWatcher` to hear the phone's back button.
+
+Exit lets go of the scale first, then tries to close. If Android keeps the window open, the app reloads
+itself, so the next connection starts clean either way, and says to swipe up to leave.
+
+## Updating
+
+Maintenance → **Check for updates**. If there is a new version, the button to load it appears there.
+
+The app asks the site for the newest version as it opens, but waits no more than 2.5 seconds before
+opening the saved copy.
+
+## Grinder performance
+
+Maintenance shows how much of the beans' weight comes out as grounds, for the grinder named under Beans and
+recipe. Each grinder has its own figures. Shots with no grinder named are not counted.
+
+## Reporting a problem
+
+Maintenance → **Send scale report**. It writes a text file holding the version, the browser, the
+scale, and a timestamped log of the session, including every weight reading. Send that file
+with a line about what you saw and what you expected. It is far more use than a description
+on its own.
+
+The last few sessions are kept on the device and included, so it still helps after the app has been closed or updated.
+
+The report contains no personal information beyond the shot settings in use at the time.
+
+## Known limits
+
+- iPhone and iPad cannot run it, for the reason above.
+- Timemore Dot support has never been run against real hardware.
+- A connect can need more than one attempt. If it does not connect at all, turn the phone's
+  Bluetooth off, count to five, turn it on, and try again.
+
+© 2026 Rex R Marks
