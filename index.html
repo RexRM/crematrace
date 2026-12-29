@@ -335,8 +335,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
 #ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
-#dq,#rsd,#wp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
-#dq::backdrop,#rsd::backdrop,#wp::backdrop{background:rgba(0,0,0,.45)}
+#dq,#rsd,#wp,#va{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
+#dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
 @media print{body>*{display:none!important}#sheet{display:block!important;position:static;width:auto;left:0}
   #sheet svg{width:100%;height:auto}@page{margin:12mm}}
@@ -380,7 +380,10 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 .jl b{font-size:17px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jl i{font-style:normal;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .jl.ph{padding:0}.jl img{width:100%;height:100%;object-fit:cover;display:block}
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{display:inline-block;background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
-#otg-n,#otg-u,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
+#otg-n,#otg-u,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
+#vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
+#va-w{font-size:52px;line-height:1;text-align:center;display:block}#va-w:empty,#va-m:empty,#va-p:empty{display:none}#va input{width:100%;height:52px;font-size:22px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;margin-top:4px}#va-s{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
+#jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
 #jd-a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:center}#jd-a .jw{margin:0}#jd-f{margin:0;display:grid;gap:8px}#jd-f dt{font-size:14px;opacity:.75}#jd-f dd{margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 #jd-u{width:100%;min-height:72px;font-size:24px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503}#jd-w{margin-top:-6px!important;font-size:15px}
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
@@ -538,6 +541,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p>How a shot runs and what you hear. Set once and forget.</p>
 <div class="f"><label>Hands on levers, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="auto" aria-pressed="false">Auto start: no</button><button id="shw" aria-pressed="true">Animations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
+<button id="vt" aria-expanded="false" aria-controls="vl"><span>Cups and glasses</span><small id="vn"></small></button>
+<div id="vl" hidden><p class="pt">Dosing cups</p><div id="vc"></div><button id="vac">Add a cup</button><p class="pt">Shot glasses</p><div id="vg"></div><button id="vag">Add a glass</button>
+<div id="vsm" hidden><p>One vessel does both jobs.</p><button id="vsx">Use a separate glass</button></div><p id="vm" role="status"></p><button id="vu" hidden>Undo</button></div>
 <p class="pt">See an animation</p>
 <div class="row"><button id="pvrun">Run animations</button></div>
 </details>
@@ -553,10 +559,6 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
 <button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
-<p class="pt">Weights</p>
-<button id="wts" style="width:100%">Check weights</button>
-<p id="ves" role="status" style="margin:8px 0 0"></p>
-<button id="fgt" hidden style="width:100%;margin-top:8px">Forget my cup and glasses</button>
 </details>
 
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
@@ -619,6 +621,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p>Puts back shots and photos from a backup file you saved earlier. Nothing you have now is changed.</p>
 <p>Your phone will ask you to choose the file. To come back without choosing, swipe in from the edge of the screen.</p>
 <div class="row"><button value="" id="rsd-x">Cancel</button><button value="go" id="rsd-go">Choose the file</button></div></form></dialog>
+<dialog id="va" aria-labelledby="va-h"><div class="in"><h2 id="va-h"></h2><p id="va-p"></p><b id="va-w"></b>
+<label>Or type its weight, g<input id="va-v" type="number" inputmode="decimal" step="0.1" min="10" max="600"></label><p id="va-m" role="status"></p>
+<div class="row"><button id="va-x">Cancel</button><button id="va-s">Save</button></div></div></dialog>
 <dialog id="wp" aria-labelledby="wp-l"><div class="in"><h2 id="wp-l">Wipe the scale</h2>
 <p id="wp-p" role="status"></p><button id="wp-go">Done</button><button id="wp-x" style="width:100%;margin-top:12px">Go back</button></div></dialog>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Simulator</h2>
@@ -631,7 +636,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.3';
+const VER='27.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1210,14 +1215,40 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
   if(q.k==='ground'){M.ground=0;M.arm=M.raw<5;go('grind');
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
   M.arm=M.raw<5;go(q.k==='same'?'glass':q.k);if(!M.arm){M.stuck=M.raw;M.refused=true}tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
-/* a glass broken, or a Yes that should have been a No */
-function vesselN(){if(!$('ves'))return;const g=glasses(),c=[...new Set([...(cfg.cups||[]),...(cups().length&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])])],f=l=>l.map(x=>x.toFixed(1)+' g').join(', ');
-  $('ves').textContent=(c.length?`Dosing cup: ${f(c)}. `:'')+(g.length?`Shot glass: ${f(g)}.`:'')+(cfg.same?' The dosing cup is used for the shot too.':'');
-  const fg=$('fgt');if(fg)fg.hidden=!(c.length||g.length)}
+/* the cups and glasses the app knows, listed in Shot settings. A Yes to a new one while weighing adds it here */
+const cupL=()=>[...(cfg.cups||[]),...(cfg.cup>10&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])];
+let vWas=null;
+function vesselN(){if(!$('vn'))return;const c=cupL(),g=glasses(),q=(n,w)=>n?`${n} ${w}${n>1?w==='glass'?'es':'s':''}`:'';
+  $('vn').textContent=[q(c.length,'cup'),q(g.length,'glass')].filter(Boolean).join(', ')||'none yet';
+  const row=(k,l)=>l.map(w=>`<div class="v"><div><b>${w.toFixed(1)} g</b>${k==='cups'&&l.length>1&&Math.abs(w-cfg.cup)<SAME?'<span>last used</span>':''}</div><button data-k="${k}" data-w="${w}" aria-label="Delete the ${w.toFixed(1)} g ${k==='cups'?'cup':'glass'}">Delete</button></div>`).join('')||'<p>None yet. Your first shot adds it.</p>';
+  $('vc').innerHTML=row('cups',c);$('vg').innerHTML=row('glasses',g);$('vsm').hidden=!cfg.same;$('vu').hidden=!vWas}
+const vSay=t=>$('vm').textContent=t,vKeep=()=>({cups:[...(cfg.cups||[])],glasses:[...glasses()],cup:cfg.cup,same:!!cfg.same});
+$('vt').onclick=()=>{const o=$('vl').hidden;$('vl').hidden=!o;$('vt').setAttribute('aria-expanded',o);vWas=null;vSay('');vesselN()};
+$('vl').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,w=+b.dataset.w;vWas=vKeep();
+  cfg[k]=(cfg[k]||[]).filter(x=>Math.abs(x-w)>=.05);
+  if(k==='cups'&&Math.abs(cfg.cup-w)<SAME)cfg.cup=cfg.cups[0]||0;
+  if(!cupL().length)cfg.same=false;
+  note('deleted '+k+' '+w.toFixed(1));save('shot-cfg',cfg);vesselN();vSay(`${w.toFixed(1)} g ${k==='cups'?'cup':'glass'} deleted.`)};
+$('vu').onclick=()=>{if(vWas){Object.assign(cfg,vWas);save('shot-cfg',cfg)}vWas=null;vesselN();vSay('Put back.')};
+$('vsx').onclick=()=>{vWas=vKeep();cfg.same=false;save('shot-cfg',cfg);vesselN();vSay('CremaTrace will ask for a shot glass.')};
+/* adding one by hand: weighed on the scale if it is free, or typed. The shot is not weighed meanwhile, so the new
+   vessel is never taken for the start of one */
+let vk='',vT=0,vB=[];
+const vFree=()=>SC.on&&!SC.hold&&['cup','done'].includes(M.s),vNow=()=>{const b=M.base;return SC.v+SC.off-(b&&Math.abs(b)<5?b:0)};
+const vSteady=()=>vB.length>=10&&Math.max(...vB)-Math.min(...vB)<.25;
+function vAdd(k){wake();vk=k;vB=[];const n=k==='cups'?'dosing cup':'shot glass';$('va-h').textContent='Add a '+n;$('va-v').value='';$('va-m').textContent='';
+  $('va-p').textContent=vFree()?`Put the empty ${k==='cups'?'cup':'glass'} on the scale.`:SC.on?'The scale is busy with a shot, so type the weight.':'The scale is not connected, so type the weight.';
+  $('va-w').textContent='';clearInterval(vT);vT=setInterval(()=>{if(!vFree())return;const w=vNow();vB.push(w);if(vB.length>10)vB.shift();$('va-w').textContent=(Math.abs(w)<.05?0:w).toFixed(1)+' g'},100);$('va').showModal()}
+$('vac').onclick=()=>vAdd('cups');$('vag').onclick=()=>vAdd('glasses');$('va-x').onclick=()=>$('va').close();
+$('va-s').onclick=()=>{const t=$('va-v').value,typed=t!=='',w=typed?+t:vFree()?vNow():NaN,one=vk==='cups'?'cup':'glass',l=vk==='cups'?cupL():glasses(),say=x=>$('va-m').textContent=x;
+  if(!typed&&!vFree())return say('Type its weight first.');
+  if(!typed&&w<5)return say(`Put the ${one} on the scale, or type its weight.`);
+  if(!typed&&!vSteady())return say('Let it settle, then press Save.');
+  if(!(w>10&&w<=MAXV))return say(`A ${one} has to weigh between 10 and ${MAXV} g.`);
+  if(near(l,w))return say(`That ${one} is already on the list.`);
+  vWas=vKeep();learn(vk,w);save('shot-cfg',cfg);vesselN();vSay(`${w.toFixed(1)} g ${one} added.`);$('va').close()};
+$('va').onclose=()=>{clearInterval(vT);M.buf=[];if(SC.on){M.raw=SC.v+SC.off;if(M.raw>=5&&['cup','done'].includes(M.s)){M.arm=false;M.clear=false}}paint()};
 $('lowb').onclick=()=>{SC.batok=true;$('lowb').hidden=true};
-$('wts').onclick=()=>{vesselN();if(!$('ves').textContent)$('ves').textContent='Nothing learned yet. They are learned from your shots.'};
-const forgetV=()=>{cfg.same=false;cfg.cups=[];cfg.glasses=[];cfg.cup=0;save('shot-cfg',cfg);vesselN()};
-$('fgt').onclick=()=>{forgetV();$('ves').textContent='Forgotten. They are learned again from your next shot.'};
 function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
   /* time with no readings, as when the scale drops out, must not look like a still shot */
@@ -2603,7 +2634,7 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
     note(`watchdog ended pre-infusion: clock ${(now()-M.t0).toFixed(2)} s, last trace point ${lastT==null?'none':lastT.toFixed(2)+' s'}, ${M.trace.length} points, demo ${demo}`);
     beep(1250,.3,2,true);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
-  else if(SC.on&&SC.n&&!SC.hold&&!$('rsc').open&&!$('wp').open)sample(SC.v+SC.off);
+  else if(SC.on&&SC.n&&!SC.hold&&!$('rsc').open&&!$('wp').open&&!$('va').open)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot')&&!$('rsc').open){rescue();if(!$('rsc').open)finish()}
   live_();
   if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';

@@ -37,7 +37,8 @@ weights then do not add up, it offers to start again.
 ## Cups and glasses
 
 The app remembers the weight of the dosing cup and shot glass. If something else appears it asks whether it is
-new: **Yes** accepts it, **No** asks for the usual one. Maintenance → **Check weights** lists them, and can forget them.
+new: **Yes** accepts it, **No** asks for the usual one. **Shot settings** →
+**Cups and glasses** lists them. Each can be deleted, and a cup or glass can be added there by weighing it or typing its weight.
 
 ## Wiping the scale
 
