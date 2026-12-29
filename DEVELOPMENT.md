@@ -59,14 +59,17 @@ IndexedDB. Nothing is sent anywhere.
 ## Straight on to the next shot
 
 If anything is still on the scale, **Next shot** asks for it to be lifted off and the scale wiped, then goes on
-when **Done** is pressed. Putting the dosing cup on an empty scale starts the next shot without pressing anything.
+when **Done** is pressed. Then the pantry opens to choose the coffee. Putting the dosing cup on an empty scale starts the next shot, with the same coffee, without pressing anything.
 
 ## The bean pantry
 
-Push the bean right in the menu, or tap the coffee's name on a weighing screen. Each coffee in use has a jar. Touching one
-opens it: when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
+**Enter app** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to brew it. Hold it to
+open.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
+also in the menu, and behind the coffee's name on a weighing screen.
 
-**Let's brew this one** goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
+An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
+
+A tap, or **Let's brew this one** in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
 pre-infusion, guide flow and the line on the graph, and says what to set the grinder to. The recipe is the coffee's signature
 recipe, if one is saved from a shot's page. Without one it is a recipe typed in since the last shot, or else the best-scoring
 shot from this bag. The jar says which.

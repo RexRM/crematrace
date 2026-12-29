@@ -374,11 +374,11 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #panel[open]>summary::after,#maint[open]>summary::after,#set[open]>summary::after,#sfile[open]>summary::after{content:" \2212"}
 #panel[open]>summary,#maint[open]>summary,#set[open]>summary,#sfile[open]>summary{background:#12201f;color:#fff;margin:0 -13px 14px;padding:12px 13px;border-radius:8px 8px 0 0}
 #otg-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-bottom:14px}
-#otg-l button{align-self:start;border:0;background:none;padding:0;min-height:0;display:block;text-align:center;font-size:15px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+#otg-l button.hold .jw{transform:scale(.95)}#otg-l .jw{transition:transform .15s}#otg-l button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;align-self:start;border:0;background:none;padding:0;min-height:0;display:block;text-align:center;font-size:15px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
 .jw{display:block;position:relative;width:100%;max-width:170px;margin:0 auto 6px}.jw svg{display:block;width:100%;height:auto}
 .jl{position:absolute;left:19%;right:19%;top:36%;height:46%;background:#f7f0dd;color:#2a1608;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 5px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .jl b{font-size:17px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jl i{font-style:normal;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.jl.ph{padding:0}.jl img{width:100%;height:100%;object-fit:cover;display:block}
+.jl.ph{padding:0}.jl img{pointer-events:none;width:100%;height:100%;object-fit:cover;display:block}
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{display:inline-block;background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
 #otg-n,#otg-u,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
@@ -534,7 +534,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to open it.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><button id="otg-n">Add a jar</button></div><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to brew it. Hold it to open.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><button id="otg-n">Add a jar</button></div><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </details>
 <details id="panel"><summary>Shot settings</summary>
@@ -636,7 +636,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.4';
+const VER='27.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -824,7 +824,7 @@ async function attachOnce(tryN,ms){
     const e=new Error('the scale accepted the connection but never started sending');e.name='SubscribeTimeout';no(e)},ms))])}
   catch(e){note('startNotifications stalled: '+(e.name||'?'));try{g.disconnect()}catch{};throw e}
   note('notifications on'+took());
-  SC.on=true;SC.batok=false;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();
+  SC.on=true;SC.batok=false;SC.lost=0;SC.seen=now();SC.pend=null;note('connected '+(SC.dev.name||''));status();awake();BN?.connected();
   try{const di=await g.getPrimaryService(uid(0x180a));
     for(const[c,n]of[[0x2a24,'model'],[0x2a26,'firmware'],[0x2a29,'maker']])
       try{note(n+' '+new TextDecoder().decode(await(await di.getCharacteristic(uid(c))).readValue()).trim())}catch{}}catch{}
@@ -1433,7 +1433,7 @@ function plan(n){const b=setup(n);if(!b)return null;const g=BAGS[n]?.sig,all=ofB
 const says=p=>[p.grind?'grind '+p.grind:'','1:'+(+p.ratio).toFixed(1),p.pre+' s pre'].filter(Boolean).join(', ');
 function brew(n){if(midShot()||demo)return;const q=plan(n);if(!q||!switchTo(n,true))return;
   RK.forEach(k=>cfg[k]=q.p[k]??cfg[k]);if(q.id&&shots.some(x=>x.id===q.id&&x.tr?.length>1))ghost=q.id;note('brew this one');applied();
-  BN.shut();BN.enter();BN.say(`${n}.${cfg.grind?` Set the grinder to ${cfg.grind}.`:''}`);if(M.s==='done')$('again').click()}
+  BN.shut();BN.enter();BN.say(`${n}.${cfg.grind?` Set the grinder to ${cfg.grind}.`:''}`);if(M.s==='done')again_(true)}
 const midShot=()=>['count','pre','shot'].includes(M.s);
 function applied(){again5();save('shot-cfg',cfg);save('shot-ghost',ghost);grB=null;fill();paint();list();grindStats()}
 function switchTo(n,stay){if(midShot()||demo)return false;
@@ -1478,20 +1478,27 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
   if(document.activeElement!==$('jd-g'))$('jd-g').value=g===null?'':g.toFixed(0);$('jar-x').hidden=!jarPic(n)}
-$('otg-l').onclick=e=>{const b=e.target.closest('button');if(!b)return;unbag=null;J=b.dataset.n;$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
+/* one touch brews the coffee, a hold opens its jar. Moving the finger is scrolling, and does neither */
+{let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
+ const open=n=>{if($('jd').open)return;off();held=true;unbag=null;J=n;try{navigator.vibrate?.(30)}catch{}$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
+ L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');t=setTimeout(()=>open(b.dataset.n),550)};
+ L.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10){off();held=true}};
+ L.onpointerup=L.onpointercancel=L.onpointerleave=off;
+ L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b)open(b.dataset.n)};
+ L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;brew(b.dataset.n)}}
 $('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;otg()};
 $('jd-u').onclick=()=>{const n=J;if(midShot())return;$('jd').close();brew(n)};
 $('jd-l').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(s=>s.id===b.dataset.id);if(x)show(x)};
 $('jd-s').onclick=()=>{const n=J;$('jd').close();$('group').value='name';$('q').value=n;list();BN.page('sfile')};
 $('jd-g').onchange=e=>{const v=e.target.value,n=J;if(!n)return;BAGS[n]={...BAGS[n]};if(v===''||!(+v>=0))delete BAGS[n].left;else BAGS[n].left={g:Math.min(5000,+v),at:Date.now()};save('shot-bags',BAGS);jar();otg()};
 /* the recipe form belongs to the coffee in use, so this one is put in use first */
-$('jd-e').onclick=()=>{const n=J;if(midShot())return;$('jd').close();if(n!==cfg.name)switchTo(n,true);$('jar-h').scrollIntoView({block:'start'})};
+$('jd-e').onclick=()=>{const n=J;if(midShot())return;BN.browse();$('jd').close();if(n!==cfg.name)switchTo(n,true);$('jar-h').scrollIntoView({block:'start'})};
 $('jar-f').onclick=()=>{const n=J;if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;$('jd').close();$('otg').scrollIntoView({block:'start'})};
 $('jar-c').onclick=()=>{wake();camOpen({jar:J})};
 $('jar-g').onclick=()=>{pinFor={jar:J};save('shot-pin',jarId(J));$('pin').click()};
 $('jar-x').onclick=()=>{dropPics(jarId(J));$('jd-m').textContent='';jar();otg()};
 $('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot-bags',BAGS)}unbag=null;otg()};
-$('otg-n').onclick=()=>{if(midShot()||demo)return;unbag=null;keepBag();Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;applied();$('s-name').focus()};
+$('otg-n').onclick=()=>{if(midShot()||demo)return;unbag=null;keepBag();Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;BN.browse();applied();$('s-name').focus()};
 const GATE=100;
 const pulls=()=>Math.max(cfg.tot|0,shots.length);
 /* called once the new shot is already in the file, so the file's own length must not be added to */
@@ -2571,9 +2578,11 @@ let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.ta
    must come off first, or the shot glass would be taken for the dosing cup */
 /* Next shot does not leave the finished shot while anything is still on the scale: it is lifted off and the
    scale wiped first, so that every shot starts from a clean, empty nought */
-$('again').onclick=()=>{wake();if(M.s!=='done'||demo)return;
+let picked=false;
+const again_=p=>{wake();if(M.s!=='done'||demo)return;picked=p;
   if(SC.on&&M.raw>=5&&!$('wp').open)return openWipe(true);nextShot()};
-const nextShot=()=>{if(M.rec){M.rec.note=$('a-note').value;put(M.rec)}const empty=M.raw<5;restart();if(!empty){M.arm=false;paint()}
+$('again').onclick=()=>again_(false);
+const nextShot=()=>{if(M.rec){M.rec.note=$('a-note').value;put(M.rec)}const empty=M.raw<5;restart();if(!empty){M.arm=false;paint()}if(!picked)BN.jars();picked=false;
 
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}};
 /* The other button off the finish screen goes straight into another pull. This saves the same
@@ -2683,8 +2692,8 @@ BN=(()=>{
   const TAP='Tap for the menu, hold to exit';
   const SC_={
     home:()=>({rest:TAP,tap:()=>menus(),
-      up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:press('sp-find')},
-      right:{word:'Enter app',say:'Let go to enter',do:press('sp-con')},
+      up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
+      right:{word:'Enter app',say:'Let go to enter',do:()=>{$('sp-con').click();jars()}},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
     menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
@@ -2800,14 +2809,20 @@ BN=(()=>{
   const atHome=()=>!$('splash').hidden&&!$('splash').classList.contains('go');
   const appScreen=()=>demo?'none':M.ask?'ask':M.s==='done'?'done':['cup','beans','grind','grounds','glass'].includes(M.s)?'weigh':'none';
   make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);
-  function sync(){const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
+  /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
+     still be made without touching the phone */
+  let choosing=false,want=false;
+  const jars=()=>{want=false;if(demo||!onTheGo().length||layers.length||atHome()||M.s!=='cup')return;page('set');choosing=true};
+  function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+      if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
+    const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
     $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */
     if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;if(M.s!==homeStep){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
     draw()}
   {const b=document.createElement('button');b.id='cb-sim';b.textContent='Try the simulator';b.onclick=()=>{$('sp-con').click();wake();setDemo(true)};$('cb-home').after(b);}
   if(EXITED){note('started afresh after Exit');setTimeout(()=>{if(atHome())hush(EXITED.some(r=>String(r[1]).includes('exit: scale disconnected'))?'Scale disconnected. Swipe up to leave':'Swipe up to leave CremaTrace',8000)},1300)}
-  return{sync,page,home,say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{for(let i=layers.length;i--;)up_()}}})();
+  return{sync,page,home,say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
 BN.sync();
 
 navigator.storage?.persist?.().catch(()=>{});
