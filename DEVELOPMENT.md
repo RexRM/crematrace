@@ -62,12 +62,15 @@ when **Done** is pressed. Putting the dosing cup on an empty scale starts the ne
 
 ## The bean pantry
 
-Push the bean right in the menu, or tap the coffee's name on a weighing screen. Each coffee in use has a jar. Tapping one
-changes everything at once: grind, ratio, pre-infusion, guide flow, roaster, country and the line on the graph. It then
-says what to set the grinder to.
+Push the bean right in the menu, or tap the coffee's name on a weighing screen. Each coffee in use has a jar. Touching one
+opens it: when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
 
-A label shows the name, or a photo of the bag. Under the jars are the shots and the recipe for the one in use. A jar stays
-on the shelf for a month after its last use, or until **Bag finished**. Its shots stay in the file.
+**Use this coffee** changes everything at once: grind, ratio, pre-infusion, guide flow, roaster, country and the line on
+the graph. It then says what to set the grinder to.
+
+Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
+corrected at any time. A label shows the name, or a photo of the bag. A jar stays on the shelf for a month after its last
+use, or until **Bag finished**. Its shots stay in the file.
 
 ## The shot file
 
