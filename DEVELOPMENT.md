@@ -67,6 +67,10 @@ when **Done** is pressed. Then the pantry opens to choose the coffee. Putting th
 open.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
 also in the menu, and behind the coffee's name on a weighing screen.
 
+**None of these** goes straight to weighing with a coffee that has no name yet. It then has a jar of its own, called for
+example "Unnamed, 29 Dec". Hold that to give it a name: its shots follow, and if the name is one already in the pantry they
+join that jar.
+
 An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
 
 A tap, or **Let's brew this one** in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,

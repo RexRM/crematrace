@@ -387,7 +387,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
 #jd-a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:center}#jd-a .jw{margin:0}#jd-f{margin:0;display:grid;gap:8px}#jd-f dt{font-size:14px;opacity:.75}#jd-f dd{margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 #jd-u{width:100%;min-height:72px;font-size:24px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503}#jd-w{margin-top:-6px!important;font-size:15px}
-#jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
+#jd-r{width:100%}#jd-h .inl{width:100%}#jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
 #panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
 #panel .pt,#maint .pt,#set .pt,#sfile .pt{margin:22px 0 6px;font-weight:600;opacity:1}
@@ -575,6 +575,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div><p class="pt" id="jd-sh">Shots from this bag</p><div id="jd-l"></div><button id="jd-s">All its shots</button></div>
 <div class="f"><label class="w">Beans in the bag now, g. Leave empty if you would rather not count<input id="jd-g" type="number" inputmode="decimal" min="0" max="5000" step="1" placeholder="e.g. 250"></label></div>
 <div><p class="pt">Label</p><div class="row"><button id="jar-c">Photograph the bag</button><button id="jar-g">Pick a photo</button></div><button id="jar-x" hidden>Plain label</button><p id="jd-m" role="status"></p></div>
+<button id="jd-r">Rename</button>
 <div class="row"><button id="jd-e">Change its recipe</button><button id="jar-f">Bag finished</button></div>
 </div></dialog>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
@@ -639,7 +640,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.6';
+const VER='27.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1419,12 +1420,24 @@ const ofBag=n=>shots.filter(x=>!x.sample&&x.name===n),newest=l=>l.reduce((a,x)=>
 const bagOf=x=>({roaster:x.roaster||'',country:x.country||'',date:x.roast||'',grind:x.grind||'',grinder:x.grinder||cfg.grinder||'',pre:+x.pre,ratio:x.ratio||2,gflow:x.gflow||1});
 const setup=n=>{if(n===cfg.name)return cfg;const b=BAGS[n];if(b?.t)return b;const x=newest(ofBag(n));return x?bagOf(x):null};
 /* what is set now is kept under its own name before anything else takes its place */
-function keepBag(){const n=cfg.name;if(!n)return;const g=shots.find(x=>x.id===ghost);
+/* a coffee brewed without a name gets one of its own to stand in, so two of them are never mixed up */
+const noName=n=>/^Unnamed\b/.test(n||''),emptyJar=n=>noName(n)&&!ofBag(n).length;
+function freshName(){const d='Unnamed, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});let n=d,i=2;while(ofBag(n).length||BAGS[n])n=`${d} (${i++})`;return n}
+function brewNew(){if(midShot()||demo)return;if(!emptyJar(cfg.name)){keepBag();Object.assign(cfg,{name:freshName(),roaster:'',country:'',date:'',grind:''})}
+  ghost=null;note('none of these');applied();try{navigator.vibrate?.([40,60,40])}catch{}BN.shut();BN.enter();BN.say('Away you go. Name it later if you like.');if(M.s==='done')again_(true)}
+/* every shot follows the new name. If that coffee has a jar already they go into it, and take its details where they had none */
+function renameTo(old,nm){nm=nm.trim();if(!nm||nm===old)return 0;const l=ofBag(old),b=ofBag(nm).length||BAGS[nm]?.t?{...setup(nm)}:null;
+  l.forEach(x=>{x.name=nm;if(b){x.roaster=x.roaster||b.roaster||'';x.country=x.country||b.country||'';x.roast=x.roast||b.date||''}});
+  if(BAGS[old]){BAGS[nm]??=BAGS[old];delete BAGS[old];save('shot-bags',BAGS)}
+  if(!jarPic(nm))for(const p of [...pics(jarId(old))]){PX.delete(jarId(old));p.shot=jarId(nm);hold(p);keep(p).catch(()=>{})}
+  if((cfg.name||'')===old){cfg.name=nm;if(b)for(const k of['roaster','country','date'])cfg[k]=cfg[k]||b[k]||'';save('shot-cfg',cfg)}
+  openF.delete(old);openF.add(nm);cache();fill();paint();list();return l.length}
+function keepBag(){const n=cfg.name;if(!n||emptyJar(n))return;const g=shots.find(x=>x.id===ghost);
   BAGS[n]={...BAGS[n],t:Date.now(),ghost:g&&g.name===n?ghost:null};BAGK.forEach(k=>BAGS[n][k]=cfg[k]??'');save('shot-bags',BAGS)}
 function onTheGo(){const t0=Date.now()-MONTH,at={};
   for(const x of shots)if(!x.sample&&+x.id>t0)at[x.name]=Math.max(at[x.name]||0,+x.id);
   for(const n in BAGS)if(BAGS[n].t>t0)at[n]=Math.max(at[n]||0,BAGS[n].t);
-  if(cfg.name)at[cfg.name]=Infinity;
+  if(cfg.name&&!emptyJar(cfg.name))at[cfg.name]=Infinity;
   return Object.keys(at).filter(n=>!(BAGS[n]?.off&&!ofBag(n).some(x=>+x.id>BAGS[n].off))).sort((a,b)=>at[b]-at[a])}
 /* the line to follow: the one chosen for that coffee, or the best of this bag, or its latest shot. An old bag is no guide */
 function lineFor(n,b){const all=ofBag(n).filter(x=>x.tr?.length>1),k=all.find(x=>x.id===b.ghost);if(k)return k.id;
@@ -1475,7 +1488,7 @@ async function relabel(files,id){let ok=false;try{await openPics;const f=files[0
 function otg(){const l=onTheGo(),c=cfg.name;
   $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=[q.grind?'grind '+q.grind:'','1:'+(+q.ratio).toFixed(1)].filter(Boolean).join(', '),
       t=[d===null?'':d===1?'1 day old':d+' days old',g===null?'':g.toFixed(0)+' g left'].filter(Boolean).join(', ');
-    return`<button class="${on?'on':''}" data-n="${esc(n)}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,on)}<span class="cap">${jarPic(n)?`<b>${esc(n)}</b>`:''}${on?'In use, ':''}${esc(s)}${t?`<br>${esc(t)}`:''}</span></button>`}).join('');
+    return`<button class="${on?'on':''}" data-n="${esc(n)}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,on)}<span class="cap">${jarPic(n)?`<b>${esc(n)}</b>`:''}${on?'In use, ':''}${esc(s)}${t?`<br>${esc(t)}`:''}</span></button>`}).join('')+(l.length?`<button data-none aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(false,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
   $('otg-h').hidden=!l.length;$('otg-m').hidden=!(unbag||!l.length);$('otg-m').textContent=unbag?`${unbag} is off the shelf. Its shots are still in the shot file.`:'Each coffee you use gets a jar here.';$('otg-u').hidden=!unbag;
   $('jar-h').textContent=c?c+': recipe':'New jar'}
 /* a jar opened: when it was roasted, what is left, and the shots from this bag that are worth looking at */
@@ -1485,7 +1498,7 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd-f').innerHTML=[['Roasted',b.date?new Date(b.date).toLocaleDateString('en-GB',{day:'numeric',month:'long'})+(d===null?'':', '+days(d)):'no date given'],
     ['From',[b.roaster,b.country].filter(Boolean).join(', ')],['Brews at',says(plan(n).p)],
     ['Left',g===null?'':`${g.toFixed(0)} g, ${(k=>k<1?'not enough for a shot':k===1?'about 1 shot':`about ${k} shots`)(Math.floor(g/per+.05))}`]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  $('jd-w').textContent=plan(n).why+'.';
+  $('jd-w').textContent=plan(n).why+'.';$('jd-r').textContent=noName(n)?'Give it a name':'Rename';if(noName(n))$('jd-u').after($('jd-w'),$('jd-r'));else $('jd-e').parentNode.before($('jd-r'));
   const all=ofBag(n).sort((p,q)=>q.id-p.id),bag=all.filter(x=>(x.roast||'')===(b.date||'')),l=bag.length?bag:all,top=l.filter(x=>+x.rate>0).sort((p,q)=>q.rate-p.rate||q.id-p.id)[0],show3=[top,...l.filter(x=>x!==top).slice(0,top?2:3)].filter(Boolean);
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
@@ -1493,11 +1506,12 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
 /* one touch brews the coffee, a hold opens its jar. Moving the finger is scrolling, and does neither */
 {let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
  const open=n=>{if($('jd').open)return;off();held=true;unbag=null;J=n;try{navigator.vibrate?.(30)}catch{}$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
- L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');t=setTimeout(()=>open(b.dataset.n),550)};
+ L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');if(b.dataset.n)t=setTimeout(()=>open(b.dataset.n),550)};
  L.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10){off();held=true}};
  L.onpointerup=L.onpointercancel=L.onpointerleave=off;
- L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b)open(b.dataset.n)};
- L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;brew(b.dataset.n)}}
+ L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n)};
+ L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;b.dataset.n?brew(b.dataset.n):brewNew()}}
+$('jd-r').onclick=()=>{const old=J;$('jd').scrollTop=0;askIn($('jd-h'),noName(old)?'':old,'Name of the coffee',nm=>{if(J!==old||!nm||nm===old)return;const met=ofBag(nm).length>0;renameTo(old,nm);J=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:''})};
 $('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;otg()};
 $('jd-u').onclick=()=>{const n=J;if(midShot())return;$('jd').close();brew(n)};
 $('jd-l').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(s=>s.id===b.dataset.id);if(x)show(x)};
@@ -2193,16 +2207,8 @@ $('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
 $('d-name').onclick=()=>{const x=D;if(!x)return;
   askIn($('d-name'),x.name,'Coffee name',nm=>{
     if(!nm||nm===x.name)return;
-    const old=x.name,others=shots.filter(s=>s!==x&&s.name===old);
-    /* a name is corrected because the bag was mislabelled, so every shot of it follows */
-    x.name=nm;others.forEach(s=>s.name=nm);
-    if(BAGS[old]){BAGS[nm]??=BAGS[old];delete BAGS[old];save('shot-bags',BAGS)}
-    if(!jarPic(nm))for(const p of [...pics(jarId(old))]){PX.delete(jarId(old));p.shot=jarId(nm);hold(p);keep(p).catch(()=>{})}
-    $('d-pmsg').textContent=others.length
-      ?`Renamed this and the other ${others.length} shot${others.length>1?'s':''} filed under ${old}.`
-      :`Renamed from ${old}.`;
-    openF.delete(old);openF.add(nm);
-    if((cfg.name||'')===old){cfg.name=nm;save('shot-cfg',cfg);fill();$('bname').textContent=nm}
+    const old=x.name,n=renameTo(old,nm)-1;
+    $('d-pmsg').textContent=n>0?`Renamed this and the other ${n} shot${n>1?'s':''} filed under ${old}.`:`Renamed from ${old}.`;
     put(x);detail();dplot()})};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
 
@@ -2617,6 +2623,8 @@ $('pvrun').disabled=(cfg.show===false);
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff();otg()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=k==='name'?e.target.value.trim():e.target.value;
   /* a name already in the file brings that coffee's own setting; a new one leaves the last coffee as it was */
+  if(k==='name'&&v&&noName(cfg.name)&&v!==cfg.name){renameTo(cfg.name,v);return}
+  if(v&&cfg.name&&['roaster','country','date'].includes(k)){const f=k==='date'?'roast':k;let c=0;for(const x of ofBag(cfg.name))if(!x[f]&&+x.id>Date.now()-MONTH&&(k!=='date'||new Date(v)<=+x.id)){x[f]=v;c++}if(c){cache();list()}}
   if(k==='name'&&v!==cfg.name){if(v&&ofBag(v).length&&switchTo(v))return;if(ofBag(cfg.name).length)keepBag();if(ghost){ghost=null;save('shot-ghost',null)}}
   if(lo===undefined)cfg[k]=v;else if(v!==''&&isFinite(v))cfg[k]=Math.min(hi,Math.max(lo,+v));save('shot-cfg',cfg);if(cfg.name&&['grind','pre','ratio','gflow'].includes(k)){BAGS[cfg.name]={...BAGS[cfg.name],ed:Date.now()};save('shot-bags',BAGS)}fill();paint();if(k==='name'){list()}if(k==='grinder'){grB=null;grindStats()}});
 $('gde').onclick=()=>{cfg.guide=!cfg.guide;save('shot-cfg',cfg);fill();if(M.s==='done'||M.s==='pre'||M.s==='shot')live_();dplot()};
