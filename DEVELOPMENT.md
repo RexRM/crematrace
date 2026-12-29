@@ -65,8 +65,10 @@ when **Done** is pressed. Putting the dosing cup on an empty scale starts the ne
 Push the bean right in the menu, or tap the coffee's name on a weighing screen. Each coffee in use has a jar. Touching one
 opens it: when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
 
-**Use this coffee** changes everything at once: grind, ratio, pre-infusion, guide flow, roaster, country and the line on
-the graph. It then says what to set the grinder to.
+**Let's brew this one** goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
+pre-infusion, guide flow and the line on the graph, and says what to set the grinder to. The recipe is the coffee's signature
+recipe, if one is saved from a shot's page. Without one it is a recipe typed in since the last shot, or else the best-scoring
+shot from this bag. The jar says which.
 
 Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
 corrected at any time. A label shows the name, or a photo of the bag. A jar stays on the shelf for a month after its last
