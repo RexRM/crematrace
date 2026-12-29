@@ -335,8 +335,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
 #ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
-#dq,#rsd,#wp,#va{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
-#dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop{background:rgba(0,0,0,.45)}
+#dq,#rsd,#wp,#va,#vp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
+#dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop,#vp::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
 @media print{body>*{display:none!important}#sheet{display:block!important;position:static;width:auto;left:0}
   #sheet svg{width:100%;height:auto}@page{margin:12mm}}
@@ -382,6 +382,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{display:inline-block;background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
 #otg-n,#otg-u,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
+#vl .v>div{flex:1;min-width:0}#vl .v .vt{flex:none;width:64px;min-width:64px;height:64px;min-height:0;padding:2px;font-size:14px;font-weight:500;line-height:1.15;overflow:hidden}.vt img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}#vp-i{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#dfe6e3}#vp-i[hidden],#vp-d[hidden],#vp-m:empty{display:none}
 #va-w{font-size:52px;line-height:1;text-align:center;display:block}#va-w:empty,#va-m:empty,#va-p:empty{display:none}#va input{width:100%;height:52px;font-size:22px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;margin-top:4px}#va-s{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
 #jd-a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:center}#jd-a .jw{margin:0}#jd-f{margin:0;display:grid;gap:8px}#jd-f dt{font-size:14px;opacity:.75}#jd-f dd{margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
@@ -621,6 +622,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p>Puts back shots and photos from a backup file you saved earlier. Nothing you have now is changed.</p>
 <p>Your phone will ask you to choose the file. To come back without choosing, swipe in from the edge of the screen.</p>
 <div class="row"><button value="" id="rsd-x">Cancel</button><button value="go" id="rsd-go">Choose the file</button></div></form></dialog>
+<dialog id="vp" aria-labelledby="vp-h"><div class="in"><h2 id="vp-h"></h2><img id="vp-i" alt="" hidden><div class="row"><button id="vp-c">Take a photo</button><button id="vp-g">Pick a photo</button></div><p id="vp-m" role="status"></p>
+<div class="row"><button id="vp-d" hidden>Remove photo</button><button id="vp-x">Done</button></div></div></dialog>
 <dialog id="va" aria-labelledby="va-h"><div class="in"><h2 id="va-h"></h2><p id="va-p"></p><b id="va-w"></b>
 <label>Or type its weight, g<input id="va-v" type="number" inputmode="decimal" step="0.1" min="10" max="600"></label><p id="va-m" role="status"></p>
 <div class="row"><button id="va-x">Cancel</button><button id="va-s">Save</button></div></div></dialog>
@@ -636,7 +639,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.5';
+const VER='27.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1216,15 +1219,22 @@ $('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
   M.arm=M.raw<5;go(q.k==='same'?'glass':q.k);if(!M.arm){M.stuck=M.raw;M.refused=true}tell(`${M.arm?'Put':'Take it off and put'} your ${q.k==='cup'?'dosing cup':'shot glass'} on.`)};
 /* the cups and glasses the app knows, listed in Shot settings. A Yes to a new one while weighing adds it here */
+const vesId=(k,w)=>`ves:${k}:${(+w).toFixed(1)}`,vesPic=(k,w)=>pics(vesId(k,w)).at(-1);
 const cupL=()=>[...(cfg.cups||[]),...(cfg.cup>10&&!near(cfg.cups||[],cfg.cup)?[cfg.cup]:[])];
 let vWas=null;
 function vesselN(){if(!$('vn'))return;const c=cupL(),g=glasses(),q=(n,w)=>n?`${n} ${w}${n>1?w==='glass'?'es':'s':''}`:'';
   $('vn').textContent=[q(c.length,'cup'),q(g.length,'glass')].filter(Boolean).join(', ')||'none yet';
-  const row=(k,l)=>l.map(w=>`<div class="v"><div><b>${w.toFixed(1)} g</b>${k==='cups'&&l.length>1&&Math.abs(w-cfg.cup)<SAME?'<span>last used</span>':''}</div><button data-k="${k}" data-w="${w}" aria-label="Delete the ${w.toFixed(1)} g ${k==='cups'?'cup':'glass'}">Delete</button></div>`).join('')||'<p>None yet. Your first shot adds it.</p>';
+  const row=(k,l)=>l.map(w=>`<div class="v"><button class="vt" data-p="${vesId(k,w)}" aria-label="Photo of the ${w.toFixed(1)} g ${k==='cups'?'cup':'glass'}">${vesPic(k,w)?`<img src="${url(vesPic(k,w))}" alt="">`:'Add photo'}</button><div><b>${w.toFixed(1)} g</b>${k==='cups'&&l.length>1&&Math.abs(w-cfg.cup)<SAME?'<span>last used</span>':''}</div><button data-k="${k}" data-w="${w}" aria-label="Delete the ${w.toFixed(1)} g ${k==='cups'?'cup':'glass'}">Delete</button></div>`).join('')||'<p>None yet. Your first shot adds it.</p>';
   $('vc').innerHTML=row('cups',c);$('vg').innerHTML=row('glasses',g);$('vsm').hidden=!cfg.same;$('vu').hidden=!vWas}
 const vSay=t=>$('vm').textContent=t,vKeep=()=>({cups:[...(cfg.cups||[])],glasses:[...glasses()],cup:cfg.cup,same:!!cfg.same});
 $('vt').onclick=()=>{const o=$('vl').hidden;$('vl').hidden=!o;$('vt').setAttribute('aria-expanded',o);vWas=null;vSay('');vesselN()};
-$('vl').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,w=+b.dataset.w;vWas=vKeep();
+/* the photo is only there to tell one from another. It goes when its cup or glass has gone and the app is next opened */
+let vId='';
+function vPic(){const p=pics(vId).at(-1),cup=vId.includes(':cups:');$('vp-h').textContent=`${vId.split(':')[2]} g ${cup?'cup':'glass'}`;$('vp-i').hidden=$('vp-d').hidden=!p;if(p)$('vp-i').src=url(p);else $('vp-i').removeAttribute('src')}
+$('vp-c').onclick=()=>{wake();camOpen({one:vId})};$('vp-g').onclick=()=>{pinFor={one:vId};save('shot-pin',vId);$('pin').click()};
+$('vp-d').onclick=()=>{dropPics(vId);vesselN();vPic()};$('vp-x').onclick=()=>$('vp').close();
+$('vl').onclick=e=>{const t=e.target.closest('[data-p]');if(t){vId=t.dataset.p;$('vp-m').textContent='';vPic();return $('vp').showModal()}
+  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,w=+b.dataset.w;vWas=vKeep();
   cfg[k]=(cfg[k]||[]).filter(x=>Math.abs(x-w)>=.05);
   if(k==='cups'&&Math.abs(cfg.cup-w)<SAME)cfg.cup=cfg.cups[0]||0;
   if(!cupL().length)cfg.same=false;
@@ -1457,9 +1467,11 @@ function spent(x,k){const l=BAGS[x.name]?.left;if(l&&+x.id>l.at){l.g+=k*used(x);
 const age=d=>{const n=d?Math.round((new Date(iso(new Date()))-new Date(d))/864e5):NaN;return n>=0?n:null};
 const days=n=>n===0?'today':n===1?'yesterday':n+' days ago';
 const jarFace=(n,on)=>{const p=jarPic(n),b=setup(n)||{},g=left(n);return`<span class="jw">${JAR(on,g===null?1:g/Math.max(250,BAGS[n].left.g))}<span class="jl${p?' ph':''}">${p?`<img src="${url(p)}" alt="">`:`<b>${esc(n)}</b>${b.roaster?`<i>${esc(b.roaster)}</i>`:''}`}</span></span>`};
-async function relabel(files,n){let ok=false;try{await openPics;const f=files[0],old=[...pics(jarId(n))],p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:jarId(n),at:Date.now(),blob:await shrink(f)};await keep(p);
-    PX.delete(jarId(n));old.forEach(q=>{if(q.url)URL.revokeObjectURL(q.url);tx('readwrite',o=>o.delete(q.id)).catch(()=>{})});hold(p);ok=true}catch(e){note('label photo failed '+(e?.message||''))}
-  otg();jar();$('jd-m').textContent=ok?'The photo is on the jar.':'That picture could not be used. Try a JPEG or a screenshot of it.'}
+async function relabel(files,id){let ok=false;try{await openPics;const f=files[0],old=[...pics(id)],p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:id,at:Date.now(),blob:await shrink(f)};await keep(p);
+    PX.delete(id);old.forEach(q=>{if(q.url)URL.revokeObjectURL(q.url);tx('readwrite',o=>o.delete(q.id)).catch(()=>{})});hold(p);ok=true}catch(e){note('label photo failed '+(e?.message||''))}
+  const no='That picture could not be used. Try a JPEG or a screenshot of it.';
+  if(id.startsWith('ves:')){vesselN();vPic();$('vp-m').textContent=ok?'':no;return}
+  otg();jar();$('jd-m').textContent=ok?'The photo is on the jar.':no}
 function otg(){const l=onTheGo(),c=cfg.name;
   $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=[q.grind?'grind '+q.grind:'','1:'+(+q.ratio).toFixed(1)].filter(Boolean).join(', '),
       t=[d===null?'':d===1?'1 day old':d+' days old',g===null?'':g.toFixed(0)+' g left'].filter(Boolean).join(', ');
@@ -1494,8 +1506,8 @@ $('jd-g').onchange=e=>{const v=e.target.value,n=J;if(!n)return;BAGS[n]={...BAGS[
 /* the recipe form belongs to the coffee in use, so this one is put in use first */
 $('jd-e').onclick=()=>{const n=J;if(midShot())return;BN.browse();$('jd').close();if(n!==cfg.name)switchTo(n,true);$('jar-h').scrollIntoView({block:'start'})};
 $('jar-f').onclick=()=>{const n=J;if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;$('jd').close();$('otg').scrollIntoView({block:'start'})};
-$('jar-c').onclick=()=>{wake();camOpen({jar:J})};
-$('jar-g').onclick=()=>{pinFor={jar:J};save('shot-pin',jarId(J));$('pin').click()};
+$('jar-c').onclick=()=>{wake();camOpen({one:jarId(J)})};
+$('jar-g').onclick=()=>{pinFor={one:jarId(J)};save('shot-pin',jarId(J));$('pin').click()};
 $('jar-x').onclick=()=>{dropPics(jarId(J));$('jd-m').textContent='';jar();otg()};
 $('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot-bags',BAGS)}unbag=null;otg()};
 $('otg-n').onclick=()=>{if(midShot()||demo)return;unbag=null;keepBag();Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;BN.browse();applied();$('s-name').focus()};
@@ -1532,7 +1544,7 @@ const beanPics=()=>new Promise(ok=>{if(!beanIn)return ok();const q=indexedDB.ope
   q.onsuccess=()=>{try{const g=q.result.transaction('pics').objectStore('pics').getAll();g.onerror=()=>ok();
     g.onsuccess=async()=>{for(const p of g.result)try{await tx('readwrite',o=>o.put(p))}catch{}q.result.close();ok()}}catch{ok()}}});
 const openPics=new Promise(ok=>{try{const r=indexedDB.open('crematrace',1);r.onupgradeneeded=()=>r.result.createObjectStore('pics',{keyPath:'id'});r.onerror=()=>ok();
-  r.onsuccess=async()=>{pdb=r.result;try{await beanPics();(await tx('readonly',o=>o.getAll())).forEach(hold);load('shot-trash',[]).forEach(id=>{if(!shots.some(x=>x.id===id))dropPics(id)});save('shot-trash',[]);list();otg()}catch{}ok()}}catch{ok()}});
+  r.onsuccess=async()=>{pdb=r.result;try{await beanPics();(await tx('readonly',o=>o.getAll())).forEach(hold);load('shot-trash',[]).forEach(id=>{if(!shots.some(x=>x.id===id))dropPics(id)});save('shot-trash',[]);for(const k of [...PX.keys()])if(k.startsWith('ves:')&&![...cupL().map(w=>vesId('cups',w)),...glasses().map(w=>vesId('glasses',w))].includes(k))dropPics(k);list();otg();vesselN()}catch{}ok()}}catch{ok()}});
 /* the time the camera wrote into the picture, if there is one */
 async function taken(f){try{const v=new DataView(await f.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xffd8)throw 0;
   for(let p=2;p<v.byteLength-12;){const m=v.getUint16(p),n=v.getUint16(p+2);if(m===0xffe1&&v.getUint32(p+4)===0x45786966){
@@ -1674,7 +1686,7 @@ const thumbs=(el,x)=>{const a=x?pics(x.id):[];
     /* left to themselves people photograph the full glass, which tells them nothing later */
     :(el.id==='d-pics'&&x?'<p>Worth a picture: the spent puck, the bag and its label, the grind, the crema as it falls. More use in a month than another full glass.</p>':'')};
 /* a shot is easier to recognise by its puck than by its date, so the file can be read as pictures */
-const lostPics=()=>[...PX].filter(([k])=>!k.startsWith('jar:')&&!shots.some(x=>x.id===k)).flatMap(([,a])=>a).sort((u,v)=>v.at-u.at);
+const lostPics=()=>[...PX].filter(([k])=>!/^(jar|ves):/.test(k)&&!shots.some(x=>x.id===k)).flatMap(([,a])=>a).sort((u,v)=>v.at-u.at);
 const anyPic=id=>{for(const a of PX.values()){const p=a.find(q=>q.id===id);if(p)return p}return null};
 const nearShot=t=>[...shots].filter(x=>!x.sample).sort((a,b)=>Math.abs(+a.id-t)-Math.abs(+b.id-t))[0];
 function wall(a){const all=a.flatMap(x=>pics(x.id).map(p=>({p,x}))).sort((u,v)=>v.p.at-u.p.at),L=lostPics();
@@ -1683,7 +1695,7 @@ function wall(a){const all=a.flatMap(x=>pics(x.id).map(p=>({p,x}))).sort((u,v)=>
   const lost=L.length?`<p class="pt">${L.length===1?'One picture is':`${L.length} pictures are`} not with any shot. Tap ${L.length===1?'it':'one'} to put it with one.</p><div class="pics wall">${L.map(p=>`<button data-p="${esc(p.id)}" aria-label="Not with a shot, ${stamp(p.at)}"><img src="${url(p)}" alt=""><span>Not with a shot</span></button>`).join('')}</div>`:'';
   return grid+lost}
 function redraw(){jar();if(M.rec)thumbs($('a-pics'),M.rec);if(D){thumbs($('d-pics'),D);headThumb(D)}list()}
-async function addPics(files,x){if(x.jar)return relabel(files,x.jar);let ok=0,bad=0,why='';
+async function addPics(files,x){if(x.one)return relabel(files,x.one);let ok=0,bad=0,why='';
   for(const f of files){try{await openPics;const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,8),shot:x.id,at:await taken(f),blob:await shrink(f)};await keep(p);hold(p);ok++}
     catch(e){bad++;if(e&&e.message&&!why)why=e.message}}
   note('photos saved '+ok+(bad?', failed '+bad+' ('+why+')':''));
@@ -2417,7 +2429,7 @@ $('cam').onclose=()=>{camStop();$('cam-msg').textContent=''};
 $('d-cam').onclick=()=>{wake();camOpen(D)};
 $('a-cam').onclick=()=>{wake();camOpen(M.rec)};
 $('pin').onchange=e=>{const f=[...e.target.files];e.target.value='';if(!f.length)return;
-  const pin=String(load('shot-pin','')||''),want=pinFor||(pin.startsWith('jar:')?{jar:pin.slice(4)}:null)||shots.find(x=>x.id===pin)||(M.rec&&!M.rec.sample?M.rec:null)||shots[0];
+  const pin=String(load('shot-pin','')||''),want=pinFor||(/^(jar|ves):/.test(pin)?{one:pin}:null)||shots.find(x=>x.id===pin)||(M.rec&&!M.rec.sample?M.rec:null)||shots[0];
   if(!want){$('hint').textContent='There is no shot to put that picture with yet.';return}
   addPics(f,want)};
 /* the picture on its own page: tap it to go in at that spot, drag to look round, tap again to come out */
