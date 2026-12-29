@@ -60,6 +60,15 @@ IndexedDB. Nothing is sent anywhere.
 If anything is still on the scale, **Next shot** asks for it to be lifted off and the scale wiped, then goes on
 when **Done** is pressed. Putting the dosing cup on an empty scale starts the next shot without pressing anything.
 
+## The bean pantry
+
+Push the bean right in the menu, or tap the coffee's name on a weighing screen. Each coffee in use has a jar. Tapping one
+changes everything at once: grind, ratio, pre-infusion, guide flow, roaster, country and the line on the graph. It then
+says what to set the grinder to.
+
+A label shows the name, or a photo of the bag. Under the jars are the shots and the recipe for the one in use. A jar stays
+on the shelf for a month after its last use, or until **Bag finished**. Its shots stay in the file.
+
 ## The shot file
 
 With a shot open, swipe sideways or use the arrows at the top to turn to the next one. The order is the
@@ -87,8 +96,8 @@ opening the saved copy.
 
 ## Grinder performance
 
-Maintenance shows how much of the beans' weight comes out as grounds, for the grinder named under Beans and
-recipe. Each grinder has its own figures. Shots with no grinder named are not counted.
+Maintenance shows how much of the beans' weight comes out as grounds, for the grinder named in the Bean
+pantry. Each grinder has its own figures. Shots with no grinder named are not counted.
 
 ## Scale battery
 
