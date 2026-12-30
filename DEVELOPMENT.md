@@ -16,8 +16,8 @@ Add it to the Home Screen to run it as an app. It works offline once loaded.
 
 ## Getting around
 
-One control, a coffee bean. On the front page, tap it or push right to **Brew**; **Maintenance** is below it. Once in,
-**tap it for the menu, hold it to exit**. In the menu, a tap goes back.
+One control, a coffee bean. The front page has **Menu**, which leads to **Brew**, the shot file, shot settings and maintenance.
+On a weighing screen, **tap the bean for the menu, hold it to exit**. In the menu, a tap goes back.
 It is also pushed like a joystick: right goes on, left goes back or out, and up does the useful thing on that
 screen. Anything marked "hold" has to be held. A finished shot is saved whatever you do next, unless you push left
 and hold for **Discard**. There is no bean during a shot, so hands stay on the levers.

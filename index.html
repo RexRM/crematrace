@@ -527,7 +527,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 #god .mess{position:absolute;left:173px;top:158px;width:142px;transform-origin:50% 60%;animation:gms 6.4s linear 4.6s both}
 @keyframes gms{0%,43%{transform:scale(0)}64%,74%{transform:scale(1);opacity:1}96%,100%{transform:scale(1);opacity:0}}
 </style>
-<div id="menus" hidden><h2>Menus</h2><div id="cb-menus" class="cb"></div></div>
+<div id="menus" hidden><h2>Menu</h2><div id="cb-menus" class="cb"></div></div>
 <section id="more"><div class="in"><h2 id="pg-h" tabindex="-1"></h2>
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
@@ -640,7 +640,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.9';
+const VER='28.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2711,15 +2711,14 @@ BN=(()=>{
   /* one rule on every screen: a tap is the menu, and from the menu it goes back; holding it still exits */
   const TAP='Tap for the menu, hold to exit';
   const SC_={
-    /* the front page has no menu: the shot file and settings are in the one behind the weighing screens. A tap on the bean brews */
-    home:()=>({rest:'',tap:()=>SC_.home().right.do(),
-      down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
+    home:()=>({rest:'',tap:()=>menus(),
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
-      right:{word:'Brew',say:'Let go to brew',do:()=>{$('sp-con').click();jars()}},
+      right:{word:'Menu',say:'Let go for the menu',do:()=>menus()},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
     menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
-      right:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
+      /* from the front page this goes in and opens the jars; from a weighing screen it is the same jars */
+      right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars()}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
       down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
       left:{word:'Shot settings',say:'Let go to open',do:()=>page('panel')}}),
     ask:()=>({rest:'Push right for yes, left for no',
@@ -2797,7 +2796,7 @@ BN=(()=>{
    const v=$('chk').previousElementSibling;$('cred').classList.add('only-m');v.style.marginTop='0';$('maint').querySelector('summary').after(v,$('chk'),$('upm'),$('vmsg'));
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
-  const back={menus:'Back to the menus',panel:'Back to shot settings',set:'Back to the pantry'};
+  const back={menus:'Back to the menu',panel:'Back to shot settings',set:'Back to the pantry'};
   function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg==='set')otg();
     $('menus').hidden=!layers.includes('menus');
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
