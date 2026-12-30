@@ -63,7 +63,7 @@ when **Done** is pressed. Then the pantry opens to choose the coffee. Putting th
 
 ## The bean pantry
 
-**Enter app** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to brew it. Hold it to
+**Brew** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to brew it. Hold it to
 open.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
 also in the menu, and behind the coffee's name on a weighing screen.
 

@@ -86,7 +86,7 @@ body:not([data-demo=off]) #anyb{display:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="cb-bean"><g transform="rotate(18 70 80)"><ellipse cx="70" cy="80" rx="51" ry="70" fill="#4a2410"/><path d="M70 10C98 10 121 41 121 80S98 150 70 150C88 128 92 104 78 82S62 36 70 10Z" fill="#7a3d1a"/><path d="M70 11C56 36 60 60 74 80S86 124 70 149" fill="none" stroke="#1f0d05" stroke-width="8" stroke-linecap="round"/><path d="M100 42C107 54 110 68 109 82" fill="none" stroke="#c98544" stroke-width="6" stroke-linecap="round"/></g></g></defs></svg>
 <div id="splash"><svg id="spsvg" viewBox="0 0 320 230" aria-hidden="true"></svg>
 <b>CremaTrace</b><i>Lever Lovers, Trace that Crema</i>
-<div id="spb"><button id="sp-find">Connect scale</button><button id="sp-con">Enter App</button><button id="sp-play">Enter Simulation</button></div><div id="cb-home" class="cb"></div><small id="sp-cred"></small></div>
+<div id="spb"><button id="sp-find">Connect scale</button><button id="sp-con">Brew</button><button id="sp-play">Enter Simulation</button></div><div id="cb-home" class="cb"></div><small id="sp-cred"></small></div>
 <style>
 #app{background:var(--bg);color:var(--ink);transition:background .25s;min-height:calc(100svh - 136px);display:flex}
 #app[data-m=count]{--bg:#ffc93c;--ink:#1c1503;--line:rgba(0,0,0,.3)}
@@ -640,7 +640,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.7';
+const VER='27.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2713,7 +2713,7 @@ BN=(()=>{
   const SC_={
     home:()=>({rest:TAP,tap:()=>menus(),
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
-      right:{word:'Enter app',say:'Let go to enter',do:()=>{$('sp-con').click();jars()}},
+      right:{word:'Brew',say:'Let go to brew',do:()=>{$('sp-con').click();jars()}},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
     menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
