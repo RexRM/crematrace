@@ -73,11 +73,13 @@ example "Unnamed, 29 Dec". Hold its name to give it a proper one: its shots foll
 join that jar.
 
 An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
+Everything on it can be changed there: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
+roaster and country go to all of that coffee's shots. If a new roast date could be either a correction or a new bag, it asks.
 
 A tap, or **Let's brew this one** in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
-pre-infusion, guide flow and the line on the graph, and says what to set the grinder to. The recipe is the coffee's signature
-recipe, if one is saved from a shot's page. Without one it is a recipe typed in since the last shot, or else the best-scoring
-shot from this bag. The jar says which.
+pre-infusion, guide flow and the line on the graph, and says what to set the grinder to. The recipe is one
+typed in since the last shot, if there is one. After that it is the coffee's signature recipe, if one is saved from a shot's
+page, or else the best-scoring shot from this bag. The jar says which.
 
 Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
 corrected at any time. A label shows the name, or a photo of the bag. A jar stays on the shelf for a month after its last
