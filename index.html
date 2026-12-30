@@ -379,12 +379,12 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 .jl{position:absolute;left:19%;right:19%;top:36%;height:46%;background:#f7f0dd;color:#2a1608;border-radius:5px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:4px 5px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .jl b{font-size:17px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jl i{font-style:normal;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .jl.ph{padding:0}.jl img{pointer-events:none;width:100%;height:100%;object-fit:cover;display:block}
-#otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{display:inline-block;background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
+#otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
 #otg-n,#otg-u,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
 #vl .v>div{flex:1;min-width:0}#vl .v .vt{flex:none;width:64px;min-width:64px;height:64px;min-height:0;padding:2px;font-size:14px;font-weight:500;line-height:1.15;overflow:hidden}.vt img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}#vp-i{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#dfe6e3}#vp-i[hidden],#vp-d[hidden],#vp-m:empty{display:none}
 #va-w{font-size:52px;line-height:1;text-align:center;display:block}#va-w:empty,#va-m:empty,#va-p:empty{display:none}#va input{width:100%;height:52px;font-size:22px;border:2px solid #7d8d8b;border-radius:10px;padding:0 12px;background:#fff;margin-top:4px}#va-s{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
-#jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
+#jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none;flex:1;min-width:0;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none}#jd-h input{user-select:text;-webkit-user-select:text}#otg-l .cap{padding:4px 6px;display:block}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
 #jd-a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:center}#jd-a .jw{margin:0}#jd-f{margin:0;display:grid;gap:8px}#jd-f dt{font-size:14px;opacity:.75}#jd-f dd{margin:0;font-size:18px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 #jd-u{width:100%;min-height:72px;font-size:24px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503}#jd-w{margin-top:-6px!important;font-size:15px}
 #jd-r{width:100%}#jd-h .inl{width:100%}#jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
@@ -535,7 +535,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to brew it. Hold it to open.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><button id="otg-n">Add a jar</button></div><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to brew it. Hold the jar to open it, or its name to rename it.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><button id="otg-n">Add a jar</button></div><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </details>
 <details id="panel"><summary>Shot settings</summary>
@@ -640,7 +640,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.0';
+const VER='28.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1488,7 +1488,7 @@ async function relabel(files,id){let ok=false;try{await openPics;const f=files[0
 function otg(){const l=onTheGo(),c=cfg.name;
   $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=[q.grind?'grind '+q.grind:'','1:'+(+q.ratio).toFixed(1)].filter(Boolean).join(', '),
       t=[d===null?'':d===1?'1 day old':d+' days old',g===null?'':g.toFixed(0)+' g left'].filter(Boolean).join(', ');
-    return`<button class="${on?'on':''}" data-n="${esc(n)}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,on)}<span class="cap">${jarPic(n)?`<b>${esc(n)}</b>`:''}${on?'In use, ':''}${esc(s)}${t?`<br>${esc(t)}`:''}</span></button>`}).join('')+(l.length?`<button data-none aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(false,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
+    return`<button class="${on?'on':''}" data-n="${esc(n)}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,on)}<span class="cap"><b>${esc(n)}</b>${on?'In use, ':''}${esc(s)}${t?`<br>${esc(t)}`:''}</span></button>`}).join('')+(l.length?`<button data-none aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(false,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
   $('otg-h').hidden=!l.length;$('otg-m').hidden=!(unbag||!l.length);$('otg-m').textContent=unbag?`${unbag} is off the shelf. Its shots are still in the shot file.`:'Each coffee you use gets a jar here.';$('otg-u').hidden=!unbag;
   $('jar-h').textContent=c?c+': recipe':'New jar'}
 /* a jar opened: when it was roasted, what is left, and the shots from this bag that are worth looking at */
@@ -1503,15 +1503,22 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
   if(document.activeElement!==$('jd-g'))$('jd-g').value=g===null?'':g.toFixed(0);$('jar-x').hidden=!jarPic(n)}
-/* one touch brews the coffee, a hold opens its jar. Moving the finger is scrolling, and does neither */
+/* one touch brews the coffee, a hold opens its jar, and a hold on the name under it renames it. The box to type in is
+   opened as the finger lifts, because a phone only brings up its keyboard for a touch. Moving the finger is scrolling, and does neither */
 {let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
- const open=n=>{if($('jd').open)return;off();held=true;unbag=null;J=n;try{navigator.vibrate?.(30)}catch{}$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
- L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');if(b.dataset.n)t=setTimeout(()=>open(b.dataset.n),550)};
+ const open=(n,name)=>{if($('jd').open)return;off();held=true;
+  if(name){const ev=['pointerup','pointercancel','touchend'],go=()=>{ev.forEach(k=>removeEventListener(k,go,true));setTimeout(()=>{if(J===n)$('jd-r').click()})};ev.forEach(k=>addEventListener(k,go,true))}
+  unbag=null;J=n;try{navigator.vibrate?.(30)}catch{}$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
+ L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');if(b.dataset.n){const nm=!!e.target.closest('.cap');t=setTimeout(()=>open(b.dataset.n,nm),550)}};
  L.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10){off();held=true}};
  L.onpointerup=L.onpointercancel=L.onpointerleave=off;
- L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n)};
+ /* the finger that opened the jar is still down, and lifting it must not press whatever has appeared beneath */
+ const D_=$('jd'),eat=e=>{if(held&&e.isTrusted&&e.detail){e.preventDefault();e.stopPropagation();if(e.type==='click')held=false}};
+ D_.addEventListener('pointerdown',()=>{held=false},true);D_.addEventListener('mousedown',eat,true);D_.addEventListener('click',eat,true);
+ L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n,!!e.target.closest('.cap'))};
  L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;b.dataset.n?brew(b.dataset.n):brewNew()}}
 $('jd-r').onclick=()=>{const old=J;$('jd').scrollTop=0;askIn($('jd-h'),noName(old)?'':old,'Name of the coffee',nm=>{if(J!==old||!nm||nm===old)return;const met=ofBag(nm).length>0;renameTo(old,nm);J=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:''})};
+$('jd-h').onclick=()=>$('jd-r').click();$('jd-h').oncontextmenu=e=>{if(!e.target.closest('input'))e.preventDefault()};
 $('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;otg()};
 $('jd-u').onclick=()=>{const n=J;if(midShot())return;$('jd').close();brew(n)};
 $('jd-l').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(s=>s.id===b.dataset.id);if(x)show(x)};
@@ -2191,7 +2198,7 @@ function askIn(el,val,ph,done){
   const fin=ok=>{if(i.dataset.d)return;i.dataset.d='1';const v=i.value.trim();
     el.textContent=prev;if(ok)done(v)};
   i.onkeydown=e=>{e.stopPropagation();
-    if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape')fin(false)};
+    if(e.key==='Enter'){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}};
   i.onblur=()=>fin(true);i.onclick=e=>e.stopPropagation()}
 function setField(f,v){
   const n=shots.filter(s=>s.name===D.name);n.forEach(s=>s[f]=v);
