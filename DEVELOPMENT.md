@@ -25,8 +25,8 @@ and hold for **Discard**. There is no bean during a shot, so hands stay on the l
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
 
 With auto start on, zeroing the glass starts one countdown to the first press, with a traffic light: red for
-the first five seconds, amber for hands on the levers, green to press. With no pre-infusion,
-flashing red takes the place of amber, because full pressure comes first. **Pause** works throughout, and
+the first five seconds, red and amber together for hands on the levers, green to press. The simulator and a hand-pressed
+**Start** show the same order in a shorter countdown. With no pre-infusion, flashing red takes the place of red and amber, because full pressure comes first. **Pause** works throughout, and
 changing the pre-infusion or ratio starts it again.
 
 ## The first shot

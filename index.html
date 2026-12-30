@@ -93,7 +93,7 @@ body:not([data-demo=off]) #anyb{display:none}
 /* the whole screen is yellow in the countdown, so Pause is dark, and it takes the room of a graph that has nothing on it yet */
 #app[data-m=count] #go{background:#1c1503;color:#ffc93c;border-color:#1c1503;min-height:140px;margin-top:auto}
 #app[data-m=count] #live,#app[data-m=count] #chart{display:none}
-/* red: wait. Amber: hands on the levers. Green: press. The place of the lit lamp says it as well as the colour */
+/* the British order. Red: wait. Red and amber: hands on the levers. Green: press. The place of the lit lamp says it as well as the colour */
 #br{position:relative}
 #lowb{width:100%;min-height:44px;padding:6px 12px;font-size:18px;font-weight:700;background:#ffc93c;border-color:#ffc93c;color:#1c1503;border-radius:10px}#lowb[hidden]{display:none}
 #wpw{position:relative;height:0;margin-bottom:-12px;z-index:2}#wpw[hidden]{display:none}#wpb{position:absolute;left:0;top:4px;width:72px;min-height:60px;padding:4px;font-size:17px;line-height:1.15}
@@ -102,7 +102,7 @@ body:not([data-demo=off]) #anyb{display:none}
 #tl{position:absolute;right:11%;width:auto;overflow:visible;pointer-events:none}#tl[hidden]{display:none}
 #app[data-lit] #art{visibility:hidden}
 #tl .lp{fill:#2c3a38}
-#tl[data-on="0"] .lp0{fill:#ff3b30}#tl[data-on="1"] .lp1{fill:#ffb300}#tl[data-on="2"] .lp2{fill:#2fe06b}
+#tl[data-on="0"] .lp0,#tl[data-on="1"] .lp0{fill:#ff3b30}#tl[data-on="1"] .lp1{fill:#ffb300}#tl[data-on="2"] .lp2{fill:#2fe06b}
 #tl[data-on="f"] .lp0{fill:#ff3b30;animation:lpf 1s steps(1) infinite}@keyframes lpf{50%{fill:#2c3a38}}
 #tl[data-on="0"] .hand{display:none}
 #tl .arm{transform-box:view-box;transform-origin:100px 76px;transition:transform 1.5s cubic-bezier(.35,0,.4,1)}
@@ -647,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.3';
+const VER='28.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1376,7 +1376,7 @@ function sample(raw){
   else if(s==='ready'){if(w<-15){if(++M.low>2)go('glass')}else M.low=0;
     /* something was zeroed before the glass arrived, so zero again with the glass on */
     if(!demo&&w>15&&settled(12)&&!SC.pend){M.tare=raw;M.vessel=null;M.since=now();note('glass added at ready '+raw.toFixed(1)+' | '+tareState());zero();beep(880)}
-    else if(cfg.auto&&!M.hold&&Math.abs(w)<2&&now()-M.since>LEAD&&!SC.pend){note('auto start on zero');start()}}
+    else if(cfg.auto&&!M.hold&&Math.abs(w)<2&&now()-M.since>LEAD&&!SC.pend){note('auto start on zero');start(true)}}
   else if(s==='count'){if(w<-15){if(++M.low>2)go('glass');return}M.low=0;
     const n=Math.ceil(cfg.count-el);if(n!==tick0&&n>0){tick0=n;beep(520,.07)}
     if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.drip=null;M.r1=0;M.eased=false;M.m3=[];M.wet=0;M.top=0;M.lift=0;M.quiet=0;M.prev=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
@@ -1413,7 +1413,8 @@ function finish(lift){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
-function start(){if(M.s!=='ready')return;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
+/* led: the red has already been shown. If not, as in the simulator or when Start is pressed, the countdown opens with it */
+function start(led){if(M.s!=='ready')return;M.led=led===true;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
 function restart(){if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
@@ -2037,8 +2038,9 @@ function live_(){
   {const b=SC.bat,low=!demo&&SC.on&&b>0&&b<=20&&!SC.batok&&WIPE.includes(s);if(low){const t=`Scale battery ${b}%. Please recharge.`;if($('lowb').textContent!==t){$('lowb').textContent=t;note('battery low '+b+'%')}}$('lowb').hidden=!low}
   $('br').hidden=v==='–'&&!off||s==='ready'&&!leading();$('app').toggleAttribute('data-lead',leading());
   /* the green stays for the first two seconds of the press, while the levers come down, then the basket takes its place */
-  {const t=M.trace.at(-1)?.t??0,l=leading()?0:s==='count'?1:(s==='pre'||s==='shot'&&!cfg.pre)&&t<2?2:-1;
-    $('tl').toggleAttribute('hidden',l<0);/* no pre-infusion: red flashes in place of amber, as full pressure is next */
+  {const t=M.trace.at(-1)?.t??0,l=leading()||s==='count'&&!M.led&&now()-M.since<cfg.count*.4?0:s==='count'?1:(s==='pre'||s==='shot'&&!cfg.pre)&&t<2?2:-1;
+    if(s==='count'){const x=l?T.count[0]:'Get ready';if($('title').textContent!==x)$('title').textContent=x}
+    $('tl').toggleAttribute('hidden',l<0);/* no pre-infusion: red flashes in place of red and amber, as full pressure is next */
     $('tl').dataset.on=l===1&&!cfg.pre?'f':l;$('br').toggleAttribute('data-go',l===2);$('app').toggleAttribute('data-lit',l>=0);
     /* it stands over the picture and the number's row, so neither has to move */
     if(l>=0){const y=$('tl').parentNode.getBoundingClientRect().top,B=$('br').getBoundingClientRect(),a=($('art').hasAttribute('hidden')?B:$('art').getBoundingClientRect()).top-y,h=B.bottom-y-a;$('tl').style.top=a+'px';$('tl').style.height=h+'px'}}glass();
