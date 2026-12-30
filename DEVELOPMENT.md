@@ -47,6 +47,12 @@ The app recognises a wipe while it waits for the dosing cup: let the scale settl
 step up to the shot, **Wipe scale** stops all weighing until **Done** is pressed, then takes the empty tray as
 nought and carries on from the same step. **Go back** leaves without changing anything. If a weight does not add up, the app says so and points to it.
 
+## Two views of a shot
+
+**Shot settings** → **View** switches between the lever drawing and the plunger. The plunger view is drawn to scale: the levers,
+plunger and water move with the coffee that has come out, and the shot glass is marked at 30, 45 and 60 ml. Its level is the
+weight on the scale, which is the flow added up over the time, taking 1 g as 1 ml. Crema is not counted.
+
 ## What it is
 
 One HTML file, no framework and no build step, served as a static page. A service worker keeps

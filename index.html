@@ -107,7 +107,7 @@ body:not([data-demo=off]) #anyb{display:none}
 #tl[data-on="0"] .hand{display:none}
 #tl .arm{transform-box:view-box;transform-origin:100px 76px;transition:transform 1.5s cubic-bezier(.35,0,.4,1)}
 #tl[data-on="2"] .al{transform:rotate(-72deg)}#tl[data-on="2"] .ar{transform:rotate(72deg)}
-#br[data-go] #pf,#br[data-go] #sg{visibility:hidden!important}
+#br[data-go] #pf,#br[data-go] #sg,#br[data-go] #pl{visibility:hidden!important}
 #app[data-m=pre]{--bg:#1746c9}
 #app[data-m=shot]{--bg:#1746c9}
 #app[data-m=done]{--bg:#f3f5f4;--ink:#12201f;--line:rgba(0,0,0,.2);--flow:#a63c00}
@@ -144,10 +144,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 #spb #sp-find{flex:1 0 100%;background:#fff;color:#12201f;border-color:#fff}
 @media (max-height:700px){#splash svg{width:min(62vw,250px)}#splash b{font-size:26px;margin-top:8px}}
 #sg{height:clamp(165px,54vw,290px);width:auto;flex:none;margin-right:10px;overflow:visible}
-#pl{width:100%;max-width:330px;height:auto;margin:0 auto 4px;display:block}
-#plnum{display:flex;gap:10px;text-align:center;margin:2px 0 8px}
-#plnum div{flex:1}#plnum b{display:block;font-size:30px;font-weight:700;line-height:1.05}
-#plnum span{font-size:13px;opacity:.75}
+#pl{height:clamp(200px,66vw,300px);width:auto;flex:none;min-width:0}#pl[hidden]{display:none}@media (max-height:670px){#pl{height:clamp(150px,46vw,200px)}}
 @media (max-height:670px){#sg{height:clamp(125px,38vw,196px)}}
 #sgk{opacity:0;transform:scaleY(.1);transform-box:fill-box}#sgk.on{opacity:1;transform:none;transition:opacity .9s,transform 1.6s ease-out}
 #art{flex:1 1 0;min-height:150px;max-height:400px;width:100%;display:block}
@@ -244,10 +241,18 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <g id="armr"><path d="M45 -50L67 -88.1" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="67" cy="-88.1" r="5" fill="currentColor"/></g>
 <path d="M33 -56q0-10 12-10t12 10v34q0 5-5 5H38q-5 0-5-5Z" fill="currentColor" fill-opacity=".9"/>
 <rect x="36" y="-19" width="18" height="9" rx="2" fill="currentColor" fill-opacity=".55"/>
-<circle cx="45" cy="-50" r="5" fill="var(--bg)"/></g><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><path id="sgs" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg></div>
-<svg id="pl" viewBox="0 0 150 180" role="img" aria-label="Plunger descending and the glass filling" hidden><defs><clipPath id="plgc"><path d="M92 44h44l-6 96q-1 8-9 8h-14q-8 0-9-8Z"/></clipPath></defs><rect x="14" y="20" width="46" height="128" rx="4" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><rect id="pl-w" x="17" y="32" width="40" height="113" fill="var(--flow)" opacity=".2"/><g id="pl-p"><rect x="30" y="-30" width="14" height="34" rx="3" fill="currentColor" fill-opacity=".65"/><rect x="15" y="2" width="44" height="10" rx="3" fill="currentColor" fill-opacity=".9"/></g><path d="M92 44h44l-6 96q-1 8-9 8h-14q-8 0-9-8Z" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><rect id="pl-l" x="90" y="148" width="48" height="0" fill="var(--flow)" opacity=".8" clip-path="url(#plgc)"/><path d="M113 150v14" stroke="currentColor" stroke-width="2" opacity=".35" fill="none"/><path d="M37 152v10" stroke="currentColor" stroke-width="2" opacity=".35" fill="none"/><path d="M30 168h14l-3 8h-8Z" fill="currentColor" fill-opacity=".45"/></svg>
+<circle cx="45" cy="-50" r="5" fill="var(--bg)"/></g><clipPath id="sgc"><path d="M16 0L26.5 92H63.5L74 0Z"/></clipPath><path id="sgs" fill="#7a3d1a"/><g clip-path="url(#sgc)"><rect id="sgl" x="10" y="92" width="70" height="92" fill="#32160a"/><g id="sgt"><g id="sgk"><rect x="10" y="-1" width="70" height="11" fill="#c98544"/><rect x="10" y="-1" width="70" height="3.5" fill="#eebb7c"/></g></g></g><path d="M12 4L22.5 97Q23.5 104 30 104H60Q66.500 104 67.5 97L78 4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 94H64L63 102H27Z" fill="currentColor" opacity=".35"/></svg>
+<svg id="pl" viewBox="42 0 162 244" role="img" aria-label="Levers pressing the plunger down, and a marked shot glass filling" hidden><defs><linearGradient id="pl-s" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#7f898d"/><stop offset=".18" stop-color="#eef1f2"/><stop offset=".42" stop-color="#aab2b6"/><stop offset=".7" stop-color="#dfe3e5"/><stop offset="1" stop-color="#6f797d"/></linearGradient><linearGradient id="pl-h" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#eef1f2"/><stop offset=".5" stop-color="#b4bcc0"/><stop offset="1" stop-color="#737d81"/></linearGradient><clipPath id="plgc"><path d="M89 158L98 231.500Q98.500 234 101 234H139Q141.500 234 142 231.500L151 158Z"/></clipPath></defs>
+<g stroke="#4d575b" stroke-width="1"><g id="pl-a"><path d="M88 50L85 6Q88 1 92 6L96 50Z" fill="url(#pl-s)" transform="rotate(-30 92 48)"/></g><g id="pl-b"><path d="M144 50L148 6Q152 1 155 6L152 50Z" fill="url(#pl-s)" transform="rotate(30 148 48)"/></g></g>
+<rect x="88" y="62" width="64" height="70" fill="#fff" fill-opacity=".9"/><rect id="pl-w" x="88" y="74" width="64" height="44" fill="#8cc6e0"/>
+<g id="pl-p" stroke="#4d575b" stroke-width="1"><rect x="114" y="8" width="12" height="60" rx="3" fill="url(#pl-s)"/><rect x="89" y="66" width="62" height="8" rx="2" fill="#2b3336"/></g>
+<rect x="82" y="38" width="76" height="20" rx="8" fill="url(#pl-h)" stroke="#4d575b"/><circle cx="92" cy="48" r="4" fill="#4d575b"/><circle cx="148" cy="48" r="4" fill="#4d575b"/>
+<rect x="88" y="118" width="64" height="14" fill="#4a2410"/>
+<path d="M83 60h5v72h-5ZM152 60h5v72h-5Z" fill="url(#pl-s)" stroke="#4d575b" stroke-width="1"/>
+<g stroke="#4d575b" stroke-width="1"><path d="M160 133H170L176 130H195Q202 130 202 136.500T195 143H176L170 140H160Z" fill="url(#pl-h)"/><path d="M78 126Q78 124 80 124H86V130H154V124H160Q162 124 162 126V139Q162 146 155 146H85Q78 146 78 139Z" fill="url(#pl-s)"/></g>
+<path id="pl-f" fill="#7a3d1a"/><g clip-path="url(#plgc)"><rect id="pl-l" x="84" y="234" width="72" height="0" fill="#32160a"/><rect id="pl-c" x="84" y="234" width="72" height="3" fill="#c98544"/></g>
+<path d="M87 158L96 232Q97 238 103 238H137Q143 238 144 232L153 158" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g id="pl-m" font-size="13" font-weight="700" fill="currentColor"></g></svg></div>
 <div id="phase" hidden><span id="ph-l"></span><b id="ph-n"></b></div>
-<div id="plnum" hidden><div><b id="pv">0</b><span>ml out</span></div><div><b id="pr">0.0</b><span>ml / second</span></div><div><b id="pq">1:0.0</b><span>ratio</span></div></div>
 <div id="live" hidden><div><b id="lf" style="color:var(--flow)">0.0</b><span>flow, g/s</span></div><div><b id="lt">0</b><span>seconds</span></div><div><b id="lw">0.0</b><span>grams out</span></div></div>
 <svg id="chart" role="img" aria-label="Weight and flow during the shot" hidden></svg>
 <div id="after" hidden><div id="a-q" style="margin-bottom:6px">How did it taste?</div><div id="rate"></div><button id="god-g" hidden style="width:100%;margin-top:8px">Chase this one next time</button><div id="a-won" class="won" hidden></div><label for="a-note" style="display:block;margin-top:10px">Comments<textarea id="a-note" rows="2" placeholder="Sour, bitter, what to change next time"></textarea></label><div id="a-pics" class="pics"></div><p id="a-pmsg" role="status" style="margin:10px 0 0" hidden></p><div class="row" style="margin-top:10px"><button id="a-cam">Take a photo</button><button id="a-add">From the gallery</button><button id="a-bin">Don't keep it</button></div></div>
@@ -642,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.2';
+const VER='28.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1968,8 +1973,13 @@ function rainDrop(){const r=$('rain');if(!r||M.s!=='pre')return rainStop();
 function rainStart(){if(rainT||!$('rain'))return;rainDrop();
   rainT=setInterval(()=>{if(M.s!=='pre')return rainStop();
     if(Math.random()<Math.min(.72,.07+rainF*.85))rainDrop()},300)}
+/* the marked glass in the plunger view. It widens upwards, so equal amounts take less height the higher it gets: the marks and
+   the level both come from this. What is in it is the weight on the scale, which is the flow added up over the time */
+const GH=76,GR=[22,31],GFULL=75,glassH=(()=>{const v=x=>{const r=GR[0]+(GR[1]-GR[0])*x;return(r**3-GR[0]**3)/(GR[1]**3-GR[0]**3)};
+  return ml=>{const t=Math.max(0,Math.min(1,ml/GFULL));let a=0,b=1;for(let i=0;i<18;i++){const m=(a+b)/2;v(m)<t?a=m:b=m}return a*GH}})();
+$('pl-m').innerHTML=[30,45,60].map(m=>{const y=234-glassH(m),x=142.3+(234-y)*.12;return`<path d="M${(x-13).toFixed(1)} ${y.toFixed(1)}H${(x+5).toFixed(1)}" stroke="#fff" stroke-width="4"/><path d="M${(x-13).toFixed(1)} ${y.toFixed(1)}H${(x+5).toFixed(1)}" stroke="#12201f" stroke-width="1.800"/><text x="162" y="${(y+4.5).toFixed(1)}">${m} ml</text>`}).join('');
 function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big').hidden=false;const pv=cfg.view==='plunger';$('sg').toggleAttribute('hidden',!on||pv);
-  $('pl').toggleAttribute('hidden',!on||!pv);$('plnum').toggleAttribute('hidden',!on||!pv);if(!on)return;
+  $('pl').toggleAttribute('hidden',!on||!pv);if(!on)return;
   const p=end?{w:M.rec.out,f:0}:M.trace.at(-1)||{w:0,f:0},full=(M.ground||18)*RT();
   /* Liquid does not compress, so what leaves the cylinder is what arrives in the glass:
      the piston, the arms and the level must all move with the same quantity. One fraction
@@ -1982,13 +1992,15 @@ function glass(){const s=M.s,end=s==='done',on=end||s==='shot';basket();$('big')
   /* The second view is the honest one about travel: 57.8 mm bore gives 0.3811 mm of
      piston movement per gram, against roughly 40 mm of usable stroke, so a normal shot
      moves the plunger about a third of the way down and the drawing says so. */
-  if(cfg.view==='plunger'){const ml=p.w,mm=ml*MMG,fr=Math.min(1,mm/STROKE),py=fr*110;
-    $('pl-p').setAttribute('transform',`translate(0 ${(20+py).toFixed(1)})`);
-    $('pl-w').setAttribute('y',(32+py).toFixed(1));$('pl-w').setAttribute('height',Math.max(0,113-py).toFixed(1));
-    const gh=Math.min(104,k/1.12*104);
-    $('pl-l').setAttribute('y',(148-gh).toFixed(1));$('pl-l').setAttribute('height',gh.toFixed(1));
-    $('pv').textContent=ml.toFixed(0);$('pr').textContent=(p.f||0).toFixed(1);
-    $('pq').textContent='1:'+(M.ground?(p.w/M.ground):0).toFixed(1)}
+  if(pv){const ml=p.w,fr=Math.min(1,ml*MMG/STROKE),py=fr*44,y=234-glassH(ml);
+    /* drawn to scale: 44 units of travel for the 40 mm stroke. The levers are geared to the plunger, so all move together */
+    $('pl-p').setAttribute('transform',`translate(0 ${py.toFixed(1)})`);
+    $('pl-w').setAttribute('y',(74+py).toFixed(1));$('pl-w').setAttribute('height',(44-py).toFixed(1));
+    $('pl-a').setAttribute('transform',`rotate(${(-fr*120).toFixed(1)} 92 48)`);$('pl-b').setAttribute('transform',`rotate(${(fr*120).toFixed(1)} 148 48)`);
+    $('pl-l').setAttribute('y',y.toFixed(1));$('pl-l').setAttribute('height',(234-y).toFixed(1));
+    $('pl-c').setAttribute('y',y.toFixed(1));$('pl-c').setAttribute('opacity',ml>.5?1:0);
+    const on=p.f>.12,a=Math.min(5,1.4+p.f*1.4),b=a*.45;$('pl-f').setAttribute('opacity',on?1:0);
+    if(on)$('pl-f').setAttribute('d',`M${(120-a).toFixed(1)} 146H${(120+a).toFixed(1)}L${(120+b).toFixed(1)} ${(y+1).toFixed(1)}H${(120-b).toFixed(1)}Z`);}
   $('arml').setAttribute('transform',`rotate(${-sw} 45 -50)`);
   $('armr').setAttribute('transform',`rotate(${sw} 45 -50)`);
   $('sgl').setAttribute('y',y);$('sgt').setAttribute('transform',`translate(0 ${y})`);
@@ -2025,7 +2037,7 @@ function live_(){
   {const b=SC.bat,low=!demo&&SC.on&&b>0&&b<=20&&!SC.batok&&WIPE.includes(s);if(low){const t=`Scale battery ${b}%. Please recharge.`;if($('lowb').textContent!==t){$('lowb').textContent=t;note('battery low '+b+'%')}}$('lowb').hidden=!low}
   $('br').hidden=v==='–'&&!off||s==='ready'&&!leading();$('app').toggleAttribute('data-lead',leading());
   /* the green stays for the first two seconds of the press, while the levers come down, then the basket takes its place */
-  {const t=M.trace.at(-1)?.t??0,l=leading()?0:s==='count'?1:(s==='pre'||s==='shot'&&!cfg.pre&&cfg.view!=='plunger')&&t<2?2:-1;
+  {const t=M.trace.at(-1)?.t??0,l=leading()?0:s==='count'?1:(s==='pre'||s==='shot'&&!cfg.pre)&&t<2?2:-1;
     $('tl').toggleAttribute('hidden',l<0);/* no pre-infusion: red flashes in place of amber, as full pressure is next */
     $('tl').dataset.on=l===1&&!cfg.pre?'f':l;$('br').toggleAttribute('data-go',l===2);$('app').toggleAttribute('data-lit',l>=0);
     /* it stands over the picture and the number's row, so neither has to move */
@@ -2671,7 +2683,7 @@ $('quit').onclick=()=>{
   try{window.close()}catch{}
   setTimeout(()=>{if(!document.hidden)$('qmsg').textContent='Android will not let a web app close itself from here. Swipe up from the bottom of the screen and flick the CremaTrace card away.'},450)};
 $('vw').onclick=()=>{cfg.view=cfg.view==='plunger'?'lever':'plunger';save('shot-cfg',cfg);fill();
-  psay(cfg.view==='plunger'?'A plunger and a glass, with millilitres, millilitres a second and the ratio. The plunger shows true travel: a 40 ml shot moves it about a third of its stroke.':'The lever device.')};
+  psay(cfg.view==='plunger'?'The plunger, its levers and a shot glass marked at 30, 45 and 60 ml, drawn to scale. A 40 ml shot moves the plunger and levers about a third of their travel.':'The lever device.')};
 let pvq=false;
 $('pvrun').onclick=()=>{pvq=true;verdict({rate:6,sample:true})};
 /* one menu at a time: a page of four open menus is the long strip again */
