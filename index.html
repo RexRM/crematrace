@@ -640,7 +640,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='27.8';
+const VER='27.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2711,7 +2711,9 @@ BN=(()=>{
   /* one rule on every screen: a tap is the menu, and from the menu it goes back; holding it still exits */
   const TAP='Tap for the menu, hold to exit';
   const SC_={
-    home:()=>({rest:TAP,tap:()=>menus(),
+    /* the front page has no menu: the shot file and settings are in the one behind the weighing screens. A tap on the bean brews */
+    home:()=>({rest:'',tap:()=>SC_.home().right.do(),
+      down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
       right:{word:'Brew',say:'Let go to brew',do:()=>{$('sp-con').click();jars()}},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
@@ -2761,7 +2763,7 @@ BN=(()=>{
       ring.setAttribute('stroke-dasharray',n.toFixed(1)+' '+RND*2);ring.setAttribute('transform',`rotate(${(turn-n/RND*180).toFixed(1)} 50 50)`);
       grip.style.transform=`translate(${pos[0].toFixed(1)}px,${pos[1].toFixed(1)}px) rotate(${(pos[0]*.35).toFixed(1)}deg)`;grip.classList.toggle('live',!!st);
       const t=mid?'Keep holding to exit':dir?s[dir].say:over||s.rest;if(was!==t)say.textContent=was=t;
-      const L='Bean selector. '+s.rest+'. '+['up','right','down','left'].filter(d=>s[d]).map(d=>(s[d].hold?'hold ':'')+d+': '+s[d].word).join(', ')+'. Arrow keys work too.';
+      const L='Bean selector. '+(s.rest?s.rest+'. ':'')+['up','right','down','left'].filter(d=>s[d]).map(d=>(s[d].hold?'hold ':'')+d+': '+s[d].word).join(', ')+'. Arrow keys work too.';
       if(grip.getAttribute('aria-label')!==L)grip.setAttribute('aria-label',L)}
     grip.onpointerdown=e=>{if(e.button)return;st=[e.clientX,e.clientY,e.pointerId];most=0;aimed=false;on=which()+M.s;over='';try{grip.setPointerCapture(e.pointerId)}catch{}
       calm();const t0=performance.now();midT=setInterval(()=>{const t=performance.now()-t0;if(t<REST)return;
@@ -2802,7 +2804,7 @@ BN=(()=>{
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
       if(pg!=='sfile'&&pg!=='set')$(pg).append($('panmsg'));$('panmsg').textContent='';
-      const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(M.s==='done'?'Back to the shot':'Back to weighing');
+      const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
       more.scrollTop=0}
     else delete document.body.dataset.page;
     sync()}
