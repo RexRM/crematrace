@@ -662,7 +662,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.5';
+const VER='29.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2834,7 +2834,7 @@ BN=(()=>{
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
       right:{word:'Menu',say:'Let go for the menu',do:()=>menus()},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
-    menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
+    menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':atHome()?'Tap for the start page, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
       /* from the front page this goes in and opens the jars; from a weighing screen it is the same jars */
       right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars()}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
@@ -2941,6 +2941,9 @@ BN=(()=>{
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
       more.scrollTop=0}
     else delete document.body.dataset.page;
+    /* Brew leaves the start page for the weighing before it opens the jars. Backing out of them to the menu with
+       nothing begun undoes that, so the next tap goes to the start page and not to a scale nobody asked for */
+    if(fresh_&&pg!=='set'){fresh_=false;if(top==='menus'&&M.s==='cup'&&!M.ask&&!demo)return home()}
     sync()}
   /* Chrome only lets a page close itself while its history holds one entry, so opening a menu must not
      add one or Exit stops working. A CloseWatcher hears the phone's back button without touching the
@@ -2969,11 +2972,11 @@ BN=(()=>{
   make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);make($('cb-set'),()=>'shelf');
   /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
      still be made without touching the phone */
-  let choosing=false,want=false,early=false;
+  let choosing=false,want=false,early=false,fresh_=false;
   /* Brew is reached from the menu, so the jars open on top of it rather than instead of it: the
      back tab then reads Back to the menu and goes there, instead of dropping to the weighing
      screen the user has not asked for yet. */
-  const jars=()=>{want=false;if(demo||!(onTheGo().length||empties().length)||layers.length||atHome()||M.s!=='cup')return;menus();page('set');choosing=true};
+  const jars=()=>{want=false;if(demo||!(onTheGo().length||empties().length)||layers.length||atHome()||M.s!=='cup')return;menus();page('set');choosing=fresh_=true};
   /* the panel ends where the weight would be, and starts at the tray of the scale in the drawing. A long message grows upwards */
   function offAt(){if(!document.body.hasAttribute('data-off'))return;const a=$('art').getBoundingClientRect(),b=$('br').getBoundingClientRect().bottom,
       tray=a.height?a.top+a.height/2+(189-115)*Math.min(a.width/320,a.height/230)-6:b-96,S=document.body.style;
@@ -2983,8 +2986,8 @@ BN=(()=>{
      it. Another page is left alone while it is being read, and closing it goes to the weighing. A menu opened
      once the weighing has begun stays until it is closed */
   function sync(){if(!layers.length||demo)early=false;else if(M.s==='cup'&&!M.ask)early=true;
-    else if(early&&layers.at(-1)==='menus'){early=false;note('menu closed for the cup');for(let i=layers.length;i--;)up_()}
-    if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=early=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+    else if(early&&layers.at(-1)==='menus'){early=fresh_=false;note('menu closed for the cup');for(let i=layers.length;i--;)up_()}
+    if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=early=fresh_=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
       /* the cup went on with another jar picked out, so that is the coffee it is for */
       if(n&&n!==cfg.name){SEL=n;brewPicked();return}
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
@@ -2992,13 +2995,13 @@ BN=(()=>{
     const k=appScreen();if(demo)$('anyb').hidden=true;/* a question about a weight has its own Yes and No buttons, so the bean steps aside for it */
     $('cb-app').hidden=k==='none'||k==='ask'&&!!M.ask;document.body.toggleAttribute('data-off',k==='weigh'&&!SC.on);offAt();document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */
-    if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;if(M.s!==homeStep){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
+    if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;/* or a question about the cup, which would be hidden behind it */if(M.s!==homeStep||M.ask){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
     draw()}
   {const b=document.createElement('button');b.id='cb-sim';b.textContent='Try the simulator';b.onclick=()=>{$('sp-con').click();wake();setDemo(true)};$('cb-home').after(b);}
   if(EXITED){note('started afresh after Exit');setTimeout(()=>{if(atHome())hush(EXITED.some(r=>String(r[1]).includes('exit: scale disconnected'))?'Scale disconnected. Swipe up to leave':'Swipe up to leave CremaTrace',8000)},1300)}
   /* the front page with the menu open: where Brew and the simulator are both reached from,
      so where leaving either of them lands */
-  return{sync,page,home,toMenu:()=>{home();menus()},say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=early=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
+  return{sync,page,home,toMenu:()=>{home();menus()},say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=early=fresh_=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
 BN.sync();
 
 navigator.storage?.persist?.().catch(()=>{});
