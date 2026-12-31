@@ -92,7 +92,7 @@ also in the menu, and behind the coffee's name on a weighing screen.
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
 **Scan a bag** takes one photograph of the whole label and fills in what it can clearly read: name, roaster, country and roast date. Anything
-unclear is left blank. If the name and the date are on different sides, **Photograph the other side** adds the second to the first. A photo already on
+unclear is left blank. If anything is missing, **Photograph the other side** adds what that side says. A photo already on
 the phone can be used instead. It shows what it read and asks **Add to the pantry?**
 **Yes** makes the jar and opens it for checking. If the coffee already has a jar, it offers to put the new roast date on that one instead.
 
@@ -125,11 +125,11 @@ typed in since the last shot, if there is one. After that it is the coffee's sig
 page, or else the best-scoring shot from this bag. The jar says which.
 
 Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
-corrected at any time. A label shows the name, or a photo of the bag. A jar stays on the shelf for a month after its last
+corrected at any time. A label shows the name and roaster. A jar stays on the shelf for a month after its last
 use, or until it is removed. Its shots stay in the file.
 
 An open jar has two ways to clear it. **Remove, store label** takes it off the shelf and keeps the label under **Stored labels**.
-**Delete**, tapped twice, gets rid of the jar, label, photo and settings for good. Neither touches its shots.
+**Delete**, tapped twice, gets rid of the jar, label and settings for good. Neither touches its shots.
 
 When there are too few beans left for a shot, the jar is stored as empty: it goes to **Stored labels**, with no leftover grams kept.
 Its recipe can still be brewed and the shots are logged, but the jar stays off the shelf until the new beans are entered. If beans
