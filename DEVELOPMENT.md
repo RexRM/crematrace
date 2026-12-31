@@ -85,7 +85,7 @@ also in the menu, and behind the coffee's name on a weighing screen.
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
 The pantry has its own bean, which acts on the jar picked out: right is **Let's brew**, up **Add another**, left **Store jar**, and down, held,
-**Delete jar**. A tap in the middle closes the pantry and goes back to the menu. The dosing cup going on closes the pantry
+**Delete jar**. A tap in the middle goes back to the screen the pantry was opened from. Just after a jar is stored, **Undo** or a tap in the middle goes back to the same place on the shelf. The dosing cup going on closes the pantry
 and shows the weighing, with the jar picked, or the last coffee if none was.
 It closes the menu too, if that was open first. Any other page stays open, and closing it goes to the weighing.
 

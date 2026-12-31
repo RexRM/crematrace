@@ -662,7 +662,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.6';
+const VER='29.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1509,7 +1509,7 @@ function switchTo(n,stay){if(midShot()||demo)return false;
   applied();try{navigator.vibrate?.([40,60,40])}catch{}
   if(stay)return true;
   BN.shut();BN.say(`${n}.${cfg.grind?` Set the grinder to ${cfg.grind}.`:''}`);return true}
-let unbag=null;
+let unbag=null,spot=null;
 /* a jar's label is its name, or a photo of the bag. The photo is kept with the shot photos, under the jar's name */
 const jarId=n=>'jar:'+n,jarPic=n=>pics(jarId(n)).at(-1);
 /* full is 1. With no weight given the jar is simply drawn full */
@@ -1603,7 +1603,9 @@ $('jd').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)e.
 $('jd-ny').onclick=()=>{const q=newBag;askBag(null);if(q){freshBag(q.n);jar();otg()}};
 $('jd-nn').onclick=()=>{const q=newBag;askBag(null);if(!q)return;shots.forEach(x=>{if(q.ids.includes(x.id))x.roast=q.v});cache();list();jar();otg()};
 $('jar-f').onclick=()=>{const n=J;if(noBeans(n)){BAGS[n]={...BAGS[n]};delete BAGS[n].off;delete BAGS[n].left;save('shot-bags',BAGS);$('jd').close();return}storeJar(n);$('jd').close()};
-function storeJar(n){if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;otg();BN.sync();$('otg-m').scrollIntoView({block:'center'})}
+/* the message about a stored jar is below the shelf. Undo, or a tap on the bean, goes back to where the jar was */
+const toSpot=()=>{const y=spot;unbag=spot=null;otg();BN.sync();if(y!==null)$('more').scrollTop=y};
+function storeJar(n){if(!unbag||spot===null)spot=$('more').scrollTop;if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;otg();BN.sync();$('otg-m').scrollIntoView({block:'center'})}
 /* deleted means no jar and no label. Only the name is noted, because its shots stay in the file and would otherwise
    bring the jar back. Adding a jar with that name starts it afresh */
 $('jar-d').onclick=()=>{const n=J,b=$('jar-d');if(!n||midShot())return;if(b.textContent==='Delete'){b.textContent='Tap again to delete';return}
@@ -1618,7 +1620,7 @@ $('jar-c').onclick=()=>{wake();camOpen({one:jarId(J)})};
 $('jar-g').onclick=()=>{pinFor={one:jarId(J)};save('shot-pin',jarId(J));$('pin').click()};
 $('jar-x').onclick=()=>{dropPics(jarId(J));$('jd-m').textContent='';jar();otg()};
 $('otg-e').querySelector('div').onclick=e=>{const b=e.target.closest('button');if(!b||$('jd').open)return;unbag=null;J=b.dataset.n;$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
-$('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot-bags',BAGS)}unbag=null;otg()};
+$('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot-bags',BAGS)}toSpot()};
 /* the form for a new jar is folded away until it is wanted, to leave the page to the shelf. Closed without a name,
    the coffee that was in use comes back */
 let before=null;
@@ -2837,10 +2839,10 @@ BN=(()=>{
     menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':atHome()?'Tap for the start page, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
       /* from the front page this goes in and opens the jars; from a weighing screen it is the same jars */
-      right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars()}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
+      right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars(true)}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
       down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
       left:{word:'Shot settings',say:'Let go to open',do:()=>page('panel')}}),
-    shelf:()=>{const n=jarSel(),j=n&&n!==NONE;return{rest:(j?n+'. ':n?'No name yet. ':'')+'Tap for the menu',tap:toMenus,
+    shelf:()=>{const n=jarSel(),j=n&&n!==NONE,off=unbag&&spot!==null;return{rest:off?'Tap to go back to the jars':(j?n+'. ':n?'No name yet. ':'')+(layers.includes('menus')?'Tap for the menu':'Tap to go back'),tap:off?toSpot:()=>up_(),
       up:{word:onTheGo().length?'Add another':'Add a jar',say:'Let go to add a jar',do:press('otg-n')},
       right:n?{word:'Let\u2019s brew',say:'Let go to brew',do:brewPicked}:null,
       left:j?{word:'Store jar',say:'Let go to store its label',do:()=>storeJar(n)}:null,
@@ -2930,7 +2932,7 @@ BN=(()=>{
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
   const back={menus:'Back to the menu',panel:'Back to shot settings',set:'Back to the pantry'};
-  function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set'){jarForm(false);SEL=null}
+  function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set'){jarForm(false);SEL=spot=null}
     /* however the pantry was reached, the dosing cup going on closes it and shows the weighing */
     else if(top==='set'&&M.s==='cup'&&!demo&&$('jar-n').hidden)choosing=true;if(pg==='set')otg();
     $('menus').hidden=!layers.includes('menus');
@@ -2941,9 +2943,9 @@ BN=(()=>{
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
       more.scrollTop=0}
     else delete document.body.dataset.page;
-    /* Brew leaves the start page for the weighing before it opens the jars. Backing out of them to the menu with
-       nothing begun undoes that, so the next tap goes to the start page and not to a scale nobody asked for */
-    if(fresh_&&pg!=='set'){fresh_=false;if(top==='menus'&&M.s==='cup'&&!M.ask&&!demo)return home()}
+    /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
+       out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
+    if(fresh_&&pg!=='set'){fresh_=false;if((!top||top==='menus')&&M.s==='cup'&&!M.ask&&!demo)return home()}
     sync()}
   /* Chrome only lets a page close itself while its history holds one entry, so opening a menu must not
      add one or Exit stops working. A CloseWatcher hears the phone's back button without touching the
@@ -2955,8 +2957,6 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
-  /* the middle of the pantry's bean closes it and leaves the menu showing, however the pantry was reached */
-  function toMenus(){const m=layers.includes('menus');up_();if(!m)setTimeout(menus,CW?0:80)}
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */
@@ -2973,10 +2973,9 @@ BN=(()=>{
   /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
      still be made without touching the phone */
   let choosing=false,want=false,early=false,fresh_=false;
-  /* Brew is reached from the menu, so the jars open on top of it rather than instead of it: the
-     back tab then reads Back to the menu and goes there, instead of dropping to the weighing
-     screen the user has not asked for yet. */
-  const jars=()=>{want=false;if(demo||!(onTheGo().length||empties().length)||layers.length||atHome()||M.s!=='cup')return;menus();page('set');choosing=fresh_=true};
+  /* the middle of the pantry's bean goes to the screen the jars were opened from. Brew is reached from the menu, so
+     there they open on top of it. When the scale connects that is the start page, and after Next shot the weighing */
+  const jars=menu=>{const from=want;want=false;if(demo||!(onTheGo().length||empties().length)||layers.length||atHome()||M.s!=='cup')return;if(menu)menus();page('set');choosing=true;fresh_=!!menu||from};
   /* the panel ends where the weight would be, and starts at the tray of the scale in the drawing. A long message grows upwards */
   function offAt(){if(!document.body.hasAttribute('data-off'))return;const a=$('art').getBoundingClientRect(),b=$('br').getBoundingClientRect().bottom,
       tray=a.height?a.top+a.height/2+(189-115)*Math.min(a.width/320,a.height/230)-6:b-96,S=document.body.style;
