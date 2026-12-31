@@ -90,6 +90,10 @@ also in the menu, and behind the coffee's name on a weighing screen.
 
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
+**Scan a bag** reads the QR code on a coffee bag. It then asks which coffee it is, and remembers the code against that jar, so the next bag
+opens the same jar. If the code holds a name, roaster, country or roast date, a new jar is filled in from it. The link in a code is never opened.
+The button only appears on phones whose Chrome can read codes; everything can still be typed.
+
 The pantry has its own bean, which acts on the jar picked out: right is **Let's brew**, up **Add another**, left **Store jar**, and down, held,
 **Delete jar**. A tap in the middle goes back to the screen the pantry was opened from. Just after a jar is stored, **Undo** or a tap in the middle goes back to the same place on the shelf. The dosing cup going on closes the pantry
 and shows the weighing, with the jar picked, or the last coffee if none was.

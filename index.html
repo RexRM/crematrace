@@ -400,6 +400,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 .jl b{font-size:17px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jl i{font-style:normal;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .jl.ph{padding:0}.jl img{pointer-events:none;width:100%;height:100%;object-fit:cover;display:block}
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
+#qr-b[hidden],#qr-v[hidden]{display:none}#qr-b{width:100%;margin-bottom:14px}#qr .in{display:block;padding:18px;box-sizing:border-box}#qr h3{margin:0 0 10px;font-size:28px}#qr-v{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px;background:#000}#qr-m{margin:10px 0;overflow-wrap:anywhere}#qr button{width:100%;margin-bottom:8px;overflow-wrap:anywhere}#qr-l .first{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #otg-x[hidden]{display:none}#otg-n,#otg-u,#otg-x,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
 #vl .v>div{flex:1;min-width:0}#vl .v .vt{flex:none;width:64px;min-width:64px;height:64px;min-height:0;padding:2px;font-size:14px;font-weight:500;line-height:1.15;overflow:hidden}.vt img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}#vp-i{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#dfe6e3}#vp-i[hidden],#vp-d[hidden],#vp-m:empty{display:none}
@@ -555,7 +556,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to rename it.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to rename it.</p><button id="qr-b" hidden>Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </div></details>
 <details id="panel"><summary>Shot settings</summary>
@@ -657,12 +658,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
 <div id="rain" aria-hidden="true"></div>
+<dialog id="qr" aria-labelledby="qr-h"><div class="in"><h3 id="qr-h">Scan a bag</h3><video id="qr-v" playsinline autoplay muted></video><p id="qr-m" role="status"></p><div id="qr-l"></div><button id="qr-x">Close</button></div></dialog>
 <dialog id="cam" aria-label="Camera"><video id="cam-v" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover"></video><p id="cam-msg" role="status" style="margin:.5em 0"></p><div class="row"><button id="cam-x">Close</button><button id="cam-go" style="flex:2">Take the picture</button></div></dialog>
 <dialog id="pvd" aria-label="Photo"><div id="pv-z"><img id="pv-i" alt="Photo. Tap to enlarge" role="button" tabindex="0"></div><p id="pv-t"></p><small id="pv-h"></small><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.8';
+const VER='29.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1634,12 +1636,58 @@ $('otg-e').querySelector('div').onclick=e=>{const b=e.target.closest('button');i
 $('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot-bags',BAGS)}toSpot()};
 /* the form for a new jar is folded away until it is wanted, to leave the page to the shelf. Closed without a name,
    the coffee that was in use comes back */
-let before=null;
-function jarForm(open){const f=$('jar-n');if(f.hidden!==open)return;f.hidden=!open;BN.sync();$('otg-n').textContent=open?'Close':'Add a jar';$('otg-n').setAttribute('aria-expanded',open);
+let before=null,qrNew=null;
+function jarForm(open){const f=$('jar-n');if(f.hidden!==open)return;qrNew=null;f.hidden=!open;BN.sync();$('otg-n').textContent=open?'Close':'Add a jar';$('otg-n').setAttribute('aria-expanded',open);
   if(!open){const b=before;before=null;if(b&&!cfg.name&&!midShot()&&!demo){Object.assign(cfg,b.c);ghost=b.g;applied()}}}
 $('otg-n').onclick=()=>{if(!$('jar-n').hidden)return jarForm(false);if(midShot()||demo)return;
   unbag=null;keepBag();const c={name:cfg.name};BAGK.forEach(k=>c[k]=cfg[k]);before={c,g:ghost};
   Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;BN.browse();applied();jarForm(true);$('s-name').focus()};
+/* ---- scan a bag ----------------------------------------------------------------------
+   Reads the QR code on a bag with the reader built into Chrome. Not every phone has one, so the button only shows
+   where it is there. The code is never opened or sent anywhere. What it says is used if it holds details; if it is just
+   a link it is remembered against the jar. A roaster may print one code on every bag, so it always asks */
+const codesOf=n=>[].concat(BAGS[n]?.qr||[]);
+function readBag(t){const o={},K={name:'name',coffee:'name',bean:'name',beans:'name',roaster:'roaster',roastery:'roaster',country:'country',origin:'country',
+    date:'date',roast:'date',roasted:'date',roastdate:'date',roastedon:'date'},
+  put=(k,v)=>{k=K[String(k).toLowerCase().replace(/[^a-z]/g,'')];v=['string','number'].includes(typeof v)?String(v).trim().slice(0,60):'';if(!k||!v||o[k])return;
+    if(k==='date'){const m=/^(\d{4})-(\d\d?)-(\d\d?)/.exec(v),u=/^(\d\d?)[\/.-](\d\d?)[\/.-](\d{4})$/.exec(v),a=m?[+m[1],+m[2],+m[3]]:u?[+u[3],+u[2],+u[1]]:null;if(!a)return;
+      const d=new Date(a[0],a[1]-1,a[2]);if(d.getMonth()!==a[1]-1||a[0]<2000||d>Date.now())return;v=iso(d)}
+    o[k]=v};
+  let j=null,u=null;try{j=JSON.parse(t)}catch{}
+  if(j&&typeof j==='object'){for(const k in j)put(k,j[k]);return o}
+  try{u=new URL(t)}catch{}
+  if(u&&/^https?:$/.test(u.protocol)){u.searchParams.forEach((v,k)=>put(k,v));
+    const p=/\/(?:products?|coffees?)\/([^\/]+)\/?$/i.exec(u.pathname);let n='';if(p)try{n=decodeURIComponent(p[1]).replace(/[-_+]+/g,' ').trim()}catch{}
+    if(/[a-z]/i.test(n))put('name',n.replace(/(^|\s)\S/g,c=>c.toUpperCase()));return o}
+  t.split(/[\n;]/).forEach(l=>{const m=/^\s*([^:=]{2,20})[:=](.+)$/.exec(l);if(m)put(m[1],m[2])});return o}
+let qrS=null,qrT=0,qrD=null;
+const qrStop=()=>{clearTimeout(qrT);qrS?.getTracks().forEach(t=>t.stop());qrS=null;$('qr-v').srcObject=null};
+const qrMark=(n,t)=>{if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],qr:[t,...codesOf(n).filter(x=>x!==t)].slice(0,5)};save('shot-bags',BAGS)};
+function qrGot(t){qrStop();$('qr-v').hidden=true;try{navigator.vibrate?.(30)}catch{}
+  const all=[...onTheGo(),...empties()],hit=all.filter(n=>codesOf(n).includes(t)),o=readBag(t),L=$('qr-l');note('bag code read, '+(hit.length?'known':'new'));
+  $('qr-m').textContent=hit.length===1?`This is the code on your ${hit[0]}.`:hit.length?'More than one of your coffees has this code. Which is it?':'A new code. Which coffee is it?';
+  const add=(w,f,first)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{$('qr').close();if(!midShot()&&!demo)f()};L.append(b)};
+  const old=n=>()=>{qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd-m').textContent='New bag? Check the roast date.';$('jd').showModal();$('jd').scrollTop=0};
+  const fresh=()=>add(o.name?`New coffee: ${o.name}`:'New coffee',()=>qrJar(t,o),!hit.length);
+  hit.forEach((n,i)=>add(n,old(n),!i));fresh();all.filter(n=>!hit.includes(n)).forEach(n=>add(n,old(n)))}
+/* the form is filled in as if it had been typed, so everything that follows from a name or a date still happens */
+function qrJar(t,o){if($('jar-n').hidden||cfg.name&&!noName(cfg.name)){jarForm(false);$('otg-n').click()}if($('jar-n').hidden)return;
+  qrNew=t;for(const k of['name','roaster','country','date'])if(o[k]){const i=$('s-'+k);i.value=o[k];i.dispatchEvent(new Event('change'))}
+  $('jar-n').scrollIntoView({block:'start'});$(o.name?'s-date':'s-name').focus({preventScroll:true})}
+/* once the name has been taken in, which happens after this hears of it */
+$('s-name').addEventListener('change',()=>{const t=qrNew;if(t)setTimeout(()=>{if(qrNew===t&&cfg.name&&!noName(cfg.name)){qrNew=null;qrMark(cfg.name,t)}})});
+$('qr-b').onclick=async()=>{if(midShot()||demo)return;wake();$('qr-l').textContent='';$('qr-v').hidden=false;$('qr-m').textContent='Starting the camera...';$('qr').showModal();
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});
+    if(!$('qr').open)return s.getTracks().forEach(t=>t.stop());
+    qrS=s;const v=$('qr-v');v.srcObject=s;await v.play().catch(()=>{});$('qr-m').textContent='Hold the QR code in view.';let bad=0;
+    const look=async()=>{if(qrS!==s)return;let c=[];try{if(v.videoWidth)c=await qrD.detect(v);bad=0}catch{if(++bad>20){qrStop();$('qr-m').textContent='This phone could not read codes. Close this and use Add a jar.';return}}
+      if(qrS!==s)return;const t=c.map(x=>x.rawValue).find(x=>x&&x.length<3000);if(t)qrGot(t);else qrT=setTimeout(look,200)};look()}
+  catch(e){const n=e&&e.name;note('bag scan: '+(n||'?'));$('qr-m').textContent=n==='NotAllowedError'?'Chrome has not been given the camera. Turn Camera on for this site in Chrome\u2019s settings, or use Add a jar.'
+    :n==='NotFoundError'?'No camera was found on this device.':'The camera would not start ('+(n||'unknown')+'). Use Add a jar instead.'}};
+$('qr-x').onclick=()=>$('qr').close();$('qr').onclose=qrStop;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('qr').open&&qrS)$('qr').close()});
+(async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!('BarcodeDetector'in window)||!(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))return note('no QR reader in this browser');
+  qrD=new BarcodeDetector({formats:['qr_code']});$('qr-b').hidden=false}catch{}})();
 const GATE=100;
 const pulls=()=>Math.max(cfg.tot|0,shots.length);
 /* called once the new shot is already in the file, so the file's own length must not be added to */
@@ -2612,7 +2660,7 @@ $('rsd-go').onclick=()=>$('rsf').click();
 $('rsf').addEventListener('cancel',()=>say('Nothing was restored. Your shots are as they were.'));
 $('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.shots))throw 0}catch{return say('That is not a CremaTrace backup file.')}
   const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));shots=[...shots,...add].sort((p,q)=>q.id-p.id);cache();await openPics;let n=0,bad=0;
-  if(j.bags&&typeof j.bags==='object'&&!Array.isArray(j.bags))for(const k in j.bags){const b=j.bags[k];if(BAGS[k]||k==='__proto__'||!b||typeof b!=='object')continue;const c={t:+b.t||0,ghost:b.ghost?String(b.ghost):null};if(b.off)c.off=+b.off;if(b.gone){BAGS[k]={gone:+b.gone};continue}if(b.left&&isFinite(b.left.g)&&b.left.g>=0)c.left={g:+b.left.g,at:+b.left.at||0};for(const f of BAGK)c[f]=['pre','ratio','gflow'].includes(f)?(isFinite(b[f])&&b[f]!==''?+b[f]:{pre:8,ratio:2,gflow:1}[f]):String(b[f]??'');if(b.sig&&typeof b.sig==='object'){const g=b.sig;c.sig={grind:String(g.grind??''),grinder:String(g.grinder??''),pre:+g.pre||0,ratio:+g.ratio||2,gflow:+g.gflow||1,id:String(g.id||'')}}BAGS[k]=c}
+  if(j.bags&&typeof j.bags==='object'&&!Array.isArray(j.bags))for(const k in j.bags){const b=j.bags[k];if(BAGS[k]||k==='__proto__'||!b||typeof b!=='object')continue;const c={t:+b.t||0,ghost:b.ghost?String(b.ghost):null};if(b.off)c.off=+b.off;if(Array.isArray(b.qr))c.qr=b.qr.map(String).slice(0,5);if(b.gone){BAGS[k]={gone:+b.gone};continue}if(b.left&&isFinite(b.left.g)&&b.left.g>=0)c.left={g:+b.left.g,at:+b.left.at||0};for(const f of BAGK)c[f]=['pre','ratio','gflow'].includes(f)?(isFinite(b[f])&&b[f]!==''?+b[f]:{pre:8,ratio:2,gflow:1}[f]):String(b[f]??'');if(b.sig&&typeof b.sig==='object'){const g=b.sig;c.sig={grind:String(g.grind??''),grinder:String(g.grinder??''),pre:+g.pre||0,ratio:+g.ratio||2,gflow:+g.gflow||1,id:String(g.id||'')}}BAGS[k]=c}
   save('shot-bags',BAGS);
   for(const p of Array.isArray(j.photos)?j.photos:[]){const id=String(p?.id||''),shot=String(p?.shot||'');if(!id||!(shot.startsWith('jar:')?!pics(shot).length:shots.some(x=>x.id===shot))||pics(shot).some(q=>q.id===id))continue;
     try{if(!/^data:image\/jpeg;base64,/.test(p.data))throw 0;const q={id,shot,at:+p.at||+shot||Date.now(),blob:await(await fetch(p.data)).blob()};await keep(q);hold(q);n++}catch{bad++}}
@@ -3010,8 +3058,8 @@ BN=(()=>{
      it. Another page is left alone while it is being read, and closing it goes to the weighing. A menu opened
      once the weighing has begun stays until it is closed */
   function sync(){if(!layers.length||demo)early=false;else if(M.s==='cup'&&!M.ask)early=true;
-    else if(early&&layers.at(-1)==='menus'){early=fresh_=false;note('menu closed for the cup');for(let i=layers.length;i--;)up_()}
-    if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=early=fresh_=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+    else if(early&&layers.at(-1)==='menus'){early=fresh_=false;if($('qr').open)$('qr').close();note('menu closed for the cup');for(let i=layers.length;i--;)up_()}
+    if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=early=fresh_=false;const n=SEL;if($('jd').open)$('jd').close();if($('qr').open)$('qr').close();for(let i=layers.length;i--;)up_();
       /* the cup went on with another jar picked out, so that is the coffee it is for */
       if(n&&n!==cfg.name){SEL=n;brewPicked();return}
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
