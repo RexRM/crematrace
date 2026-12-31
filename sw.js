@@ -1,8 +1,10 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is used when the network cannot answer, or is slow to. */
-const C='crematrace-v244',FILES=['./','./index.html','./manifest.json','./icon.png',
+const C='crematrace-v245',FILES=['./','./index.html','./manifest.json','./icon.png',
   './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
+/* the label reader is several megabytes and does not change with a release, so it is kept apart and fetched once */
+const OCR='crematrace-ocr-1';
 const key=u=>new URL(u,self.location).pathname;
 self.addEventListener('install',e=>{self.skipWaiting();
   e.waitUntil((async()=>{const c=await caches.open(C);
@@ -11,7 +13,7 @@ self.addEventListener('install',e=>{self.skipWaiting();
       try{const r=await fetch(f,{cache:'reload'});
         if(r&&r.status===200)await c.put(key(f),r)}catch{}}))})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
-  for(const k of await caches.keys())if(k!==C)await caches.delete(k);
+  for(const k of await caches.keys())if(k!==C&&k!==OCR)await caches.delete(k);
   await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{const r=e.request;
   if(r.method!=='GET')return;
@@ -21,6 +23,8 @@ self.addEventListener('fetch',e=>{const r=e.request;
   if(r.headers.has('range'))return;
   /* the update check has to reach the site or fail: the saved copy would always say it is up to date */
   if(u.searchParams.has('check'))return;
+  if(/\/ocr\//.test(u.pathname)){e.respondWith((async()=>{const c=await caches.open(OCR),h=await c.match(key(r.url));if(h)return h;
+    const res=await fetch(r);if(res.status===200)try{await c.put(key(r.url),res.clone())}catch{}return res})());return}
   e.respondWith((async()=>{
     /* GitHub Pages lets a page sit in Chrome's own cache for ten minutes; the shell must
        come from the network every launch or a new build goes unseen */

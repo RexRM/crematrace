@@ -75,6 +75,7 @@ IndexedDB. Nothing is sent anywhere.
 
 - `index.html` — the whole app
 - `sw.js` — offline copy; its cache name changes with every release
+- `ocr/` — the label reader, Tesseract.js, under the Apache 2.0 licence
 - `manifest.json`, `icon.png`, `snd/` — Home Screen app and sounds
 
 ## Straight on to the next shot
@@ -90,9 +91,14 @@ also in the menu, and behind the coffee's name on a weighing screen.
 
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
-**Scan a bag** reads the QR code on a coffee bag. It then asks which coffee it is, and remembers the code against that jar, so the next bag
-opens the same jar. If the code holds a name, roaster, country or roast date, a new jar is filled in from it. The link in a code is never opened.
-The button only appears on phones whose Chrome can read codes; everything can still be typed.
+**Scan a bag** takes one photograph of the whole label and fills in what it can clearly read: name, roaster, country and roast date. Anything
+unclear is left blank. If the name and the date are on different sides, **Photograph the other side** adds the second to the first. A photo already on
+the phone can be used instead. It then asks which coffee it is, and a jar already in the pantry gets the new roast date.
+
+The reading is done on the phone. The reader, in `ocr/`, is about 7 MB and is fetched the first time it is used, then kept, so it works offline after that.
+The photo is not kept or sent. A QR code in the picture is read too where Chrome can do it, and remembered against the jar. Its link is never opened.
+
+Beans in the bag can be given in g or kg. A number of 5 or less is taken as kilograms.
 
 The pantry has its own bean, which acts on the jar picked out: right is **Let's brew**, up **Add another**, left **Store jar**, and down, held,
 **Delete jar**. A tap in the middle goes back to the screen the pantry was opened from. Just after a jar is stored, **Undo** or a tap in the middle goes back to the same place on the shelf. The dosing cup going on closes the pantry

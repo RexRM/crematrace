@@ -400,7 +400,8 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 .jl b{font-size:17px;line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jl i{font-style:normal;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .jl.ph{padding:0}.jl img{pointer-events:none;width:100%;height:100%;object-fit:cover;display:block}
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
-#qr-b[hidden],#qr-v[hidden]{display:none}#qr-b{width:100%;margin-bottom:14px}#qr .in{display:block;padding:18px;box-sizing:border-box}#qr h3{margin:0 0 10px;font-size:28px}#qr-v{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px;background:#000}#qr-m{margin:10px 0;overflow-wrap:anywhere}#qr button{width:100%;margin-bottom:8px;overflow-wrap:anywhere}#qr-l .first{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
+#jd-gw{display:flex;gap:8px}#jd-gw input{flex:1;min-width:0}#jd-gk{flex:none;width:84px;font:inherit;font-size:20px;font-weight:600;border:2px solid #7d8d8b;border-radius:10px;background:#fff;color:#12201f;padding:0 8px;margin-top:4px}
+#qr-v[hidden]{display:none}#qr-b{width:100%;margin-bottom:14px}#qr .in{display:block;padding:18px;box-sizing:border-box}#qr h3{margin:0 0 10px;font-size:28px}#qr-v{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px;background:#000}#qr-m{margin:10px 0;overflow-wrap:anywhere}#qr button{width:100%;margin-bottom:8px;overflow-wrap:anywhere}#qr-go[hidden],#qr-f[hidden]{display:none}#qr .first{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #otg-x[hidden]{display:none}#otg-n,#otg-u,#otg-x,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
 #vl .v>div{flex:1;min-width:0}#vl .v .vt{flex:none;width:64px;min-width:64px;height:64px;min-height:0;padding:2px;font-size:14px;font-weight:500;line-height:1.15;overflow:hidden}.vt img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}#vp-i{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#dfe6e3}#vp-i[hidden],#vp-d[hidden],#vp-m:empty{display:none}
@@ -556,7 +557,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to rename it.</p><button id="qr-b" hidden>Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to rename it.</p><button id="qr-b">Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </div></details>
 <details id="panel"><summary>Shot settings</summary>
@@ -596,7 +597,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="jd-k"><label>Grind<input data-k="grind" placeholder="Add"></label><label>Ratio, 1 to<input data-k="ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Pre, seconds<input data-k="pre" type="number" inputmode="numeric" min="0" max="60"></label></div>
 <button id="jd-u">Let’s brew this one</button><p id="jd-w"></p>
 <div><p class="pt" id="jd-sh">Shots from this bag</p><div id="jd-l"></div><button id="jd-s">All its shots</button></div>
-<div class="f"><label class="w">Beans in the bag now, g. Leave empty if you would rather not count<input id="jd-g" type="number" inputmode="decimal" min="0" max="5000" step="1" placeholder="e.g. 250"></label><p id="jd-lf" class="w"></p><label class="w">Grinder<input data-k="grinder" placeholder="Optional" list="l-grinder"></label></div>
+<div class="f"><label class="w">Beans in the bag now. Leave empty if you would rather not count<span id="jd-gw"><input id="jd-g" type="number" inputmode="decimal" min="0" max="5000" step="any" placeholder="e.g. 250"><select id="jd-gk" aria-label="Grams or kilograms"><option value="1">g</option><option value="1000">kg</option></select></span></label><p id="jd-lf" class="w"></p><label class="w">Grinder<input data-k="grinder" placeholder="Optional" list="l-grinder"></label></div>
 <div><p class="pt">Label</p><div class="row"><button id="jar-c">Photograph the bag</button><button id="jar-g">Pick a photo</button></div><button id="jar-x" hidden>Plain label</button><p id="jd-m" role="status"></p></div>
 <button id="jd-r">Rename</button>
 <div class="row"><button id="jar-f">Remove, store label</button><button id="jar-d">Delete</button></div><p class="w" id="jd-dm">Delete gets rid of the jar, label and settings. Either way its shots stay in the shot file.</p>
@@ -658,13 +659,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
 <div id="rain" aria-hidden="true"></div>
-<dialog id="qr" aria-labelledby="qr-h"><div class="in"><h3 id="qr-h">Scan a bag</h3><video id="qr-v" playsinline autoplay muted></video><p id="qr-m" role="status"></p><div id="qr-l"></div><button id="qr-x">Close</button></div></dialog>
+<dialog id="qr" aria-labelledby="qr-h"><div class="in"><h3 id="qr-h">Scan a bag</h3><video id="qr-v" playsinline autoplay muted></video><p id="qr-m" role="status"></p><div id="qr-l"></div><button id="qr-go" class="first" hidden>Take the picture</button><button id="qr-f">Use a photo you already have</button><button id="qr-x">Close</button><input id="qr-i" type="file" accept="image/*" hidden></div></dialog>
 <dialog id="cam" aria-label="Camera"><video id="cam-v" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover"></video><p id="cam-msg" role="status" style="margin:.5em 0"></p><div class="row"><button id="cam-x">Close</button><button id="cam-go" style="flex:2">Take the picture</button></div></dialog>
 <dialog id="pvd" aria-label="Photo"><div id="pv-z"><img id="pv-i" alt="Photo. Tap to enlarge" role="button" tabindex="0"></div><p id="pv-t"></p><small id="pv-h"></small><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.9';
+const VER='30.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1570,7 +1571,7 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   const all=ofBag(n).sort((p,q)=>q.id-p.id),bag=all.filter(x=>(x.roast||'')===(b.date||'')),l=bag.length?bag:all,top=l.filter(x=>+x.rate>0).sort((p,q)=>q.rate-p.rate||q.id-p.id)[0],show3=[top,...l.filter(x=>x!==top).slice(0,top?2:3)].filter(Boolean);
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
-  if(document.activeElement!==$('jd-g'))$('jd-g').value=dry||g===null?'':g.toFixed(0);$('jar-x').hidden=!jarPic(n)}
+  if(document.activeElement!==$('jd-g')&&document.activeElement!==$('jd-gk')){const kg=!dry&&g>=1000;$('jd-gk').value=kg?'1000':'1';$('jd-g').value=dry||g===null?'':kg?+(g/1000).toFixed(2):g.toFixed(0)}$('jar-x').hidden=!jarPic(n)}
 /* a tap picks a jar out, and a second tap or a hold opens it. None of them brews. a hold on the name under it renames it. The box to type in is
    opened as the finger lifts, because a phone only brings up its keyboard for a touch. Moving the finger is scrolling, and does neither */
 {let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
@@ -1591,7 +1592,8 @@ $('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;askBag(null);o
 $('jd-u').onclick=()=>{const n=J;if(midShot())return;$('jd').close();brew(n)};
 $('jd-l').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(s=>s.id===b.dataset.id);if(x)show(x)};
 $('jd-s').onclick=()=>{const n=J;$('jd').close();$('group').value='name';$('q').value=n;list();BN.page('sfile')};
-$('jd-g').onchange=e=>{const v=e.target.value,n=J;if(!n)return;BAGS[n]={...BAGS[n]};if(v===''||!(+v>=0))delete BAGS[n].left;else{BAGS[n].left={g:Math.min(5000,+v),at:Date.now()};if(+v>=1)delete BAGS[n].off}save('shot-bags',BAGS);jar();otg()};
+/* nobody counts a bag of 5 g or less, so a number that small is kilograms, whatever the box beside it says */
+$('jd-g').onchange=$('jd-gk').onchange=()=>{const x=$('jd-g').value,n=J;if(!n)return;if(x!==''&&+x>0&&+x<=5)$('jd-gk').value='1000';if(+x>5&&$('jd-gk').value==='1000')$('jd-gk').value='1';const v=x===''?'':String(+x*+$('jd-gk').value);BAGS[n]={...BAGS[n]};if(v===''||!(+v>=0))delete BAGS[n].left;else{BAGS[n].left={g:Math.min(5000,+v),at:Date.now()};if(+v>=1)delete BAGS[n].off}save('shot-bags',BAGS);jar();otg()};
 /* everything about an open jar is changed where it is shown. A coffee has one roaster and country, so all its shots follow */
 let newBag=null;
 const bagSet=(n,o)=>{const c=n===cfg.name;if(!BAGS[n]?.t){const s=setup(n)||{},b={};BAGK.forEach(k=>b[k]=s[k]??'');BAGS[n]={...b,...BAGS[n],t:+newest(ofBag(n))?.id||Date.now()}}
@@ -1643,9 +1645,10 @@ $('otg-n').onclick=()=>{if(!$('jar-n').hidden)return jarForm(false);if(midShot()
   unbag=null;keepBag();const c={name:cfg.name};BAGK.forEach(k=>c[k]=cfg[k]);before={c,g:ghost};
   Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;BN.browse();applied();jarForm(true);$('s-name').focus()};
 /* ---- scan a bag ----------------------------------------------------------------------
-   Reads the QR code on a bag with the reader built into Chrome. Not every phone has one, so the button only shows
-   where it is there. The code is never opened or sent anywhere. What it says is used if it holds details; if it is just
-   a link it is remembered against the jar. A roaster may print one code on every bag, so it always asks */
+   One photograph of the whole label. The print is read on the phone itself, by the reader in ocr/, which is only fetched
+   the first time it is wanted. A QR code in the same picture is read as well where Chrome can do it. The photo is not
+   kept or sent, and a link in a code is never opened. Only what the pantry has a place for is taken, and only if it is
+   clear: a blank is quicker to fill in than a mistake is to spot */
 const codesOf=n=>[].concat(BAGS[n]?.qr||[]);
 function readBag(t){const o={},K={name:'name',coffee:'name',bean:'name',beans:'name',roaster:'roaster',roastery:'roaster',country:'country',origin:'country',
     date:'date',roast:'date',roasted:'date',roastdate:'date',roastedon:'date'},
@@ -1660,34 +1663,116 @@ function readBag(t){const o={},K={name:'name',coffee:'name',bean:'name',beans:'n
     const p=/\/(?:products?|coffees?)\/([^\/]+)\/?$/i.exec(u.pathname);let n='';if(p)try{n=decodeURIComponent(p[1]).replace(/[-_+]+/g,' ').trim()}catch{}
     if(/[a-z]/i.test(n))put('name',n.replace(/(^|\s)\S/g,c=>c.toUpperCase()));return o}
   t.split(/[\n;]/).forEach(l=>{const m=/^\s*([^:=]{2,20})[:=](.+)$/.exec(l);if(m)put(m[1],m[2])});return o}
-let qrS=null,qrT=0,qrD=null;
-const qrStop=()=>{clearTimeout(qrT);qrS?.getTracks().forEach(t=>t.stop());qrS=null;$('qr-v').srcObject=null};
+let qrS=null,qrD=null,qrRun=0,qrW=null;
+const qrCam=()=>{qrS?.getTracks().forEach(t=>t.stop());qrS=null;$('qr-v').srcObject=null;$('qr-v').hidden=$('qr-go').hidden=true};
+const qrStop=()=>{qrRun++;qrCam();qrW?.terminate().catch?.(()=>{});qrW=null};
 const qrMark=(n,t)=>{if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],qr:[t,...codesOf(n).filter(x=>x!==t)].slice(0,5)};save('shot-bags',BAGS)};
-function qrGot(t){qrStop();$('qr-v').hidden=true;try{navigator.vibrate?.(30)}catch{}
-  const all=[...onTheGo(),...empties()],hit=all.filter(n=>codesOf(n).includes(t)),o=readBag(t),L=$('qr-l');note('bag code read, '+(hit.length?'known':'new'));
-  $('qr-m').textContent=hit.length===1?`This is the code on your ${hit[0]}.`:hit.length?'More than one of your coffees has this code. Which is it?':'A new code. Which coffee is it?';
-  const add=(w,f,first)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{$('qr').close();if(!midShot()&&!demo)f()};L.append(b)};
-  const old=n=>()=>{qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd-m').textContent='New bag? Check the roast date.';$('jd').showModal();$('jd').scrollTop=0};
-  const fresh=()=>add(o.name?`New coffee: ${o.name}`:'New coffee',()=>qrJar(t,o),!hit.length);
+const flat=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+/* every date in the print that could be a roast date: not to come, and not over a year and a half old */
+function datesIn(t){const out=[],add=(y,m,d)=>{y=+y;if(y<100)y+=2000;const x=new Date(y,m-1,+d);if(m>=1&&m<=12&&x.getMonth()===m-1&&x<=Date.now()&&x>Date.now()-550*864e5)out.push(iso(x))};
+  for(const m of t.matchAll(/(?<!\d)(\d ?\d|\d)(?:st|nd|rd|th)?[\s.\/-]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s.,'\/-]*(20\d\d|\d\d)(?!\d)/gi))add(m[3],MON.indexOf(m[2].toLowerCase())+1,m[1].replace(' ',''));
+  for(const m of t.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? +(\d\d?)(?:st|nd|rd|th)?,? +(20\d\d)\b/gi))add(m[3],MON.indexOf(m[1].toLowerCase())+1,m[2]);
+  for(const m of t.matchAll(/(?<![\d.\/-])(\d\d?)([.\/-])(\d\d?)\2(20\d\d|\d\d)(?![\d.\/-])/g))add(m[4],+m[3],m[1]);
+  for(const m of t.matchAll(/(?<!\d)(20\d\d)([.\/-])(\d\d?)\2(\d\d?)(?!\d)/g))add(m[1],+m[3],m[4]);
+  return out}
+/* words that head a line on a label without being the coffee's name */
+const NOTNAME=/\b(roast(ed|ery|ers?|ing)?|date|recycl\w*|scan|qr|code|details?|information|transparency|producers?|process|washed|natural|honey|anaerobic|elevation|altitude|masl|variet\w*|varietal|price|market|score|cup|relationship|since|net|weight|wt|grams?|whole|beans?|ground|best|before|use|within|months?|tasting|notes?|region|farm|origin|country|batch|coffees?|espresso|filter|arabica|speciality|specialty|united|kingdom|england|scotland|wales|ltd|limited|www|com|street|road|store|keep|enjoy|brew\w*|recipe|shipping|learn|more|electricity|pacamara|bourbon|caturra|catuai|catimor|typica|gei?sha|castillo|heirloom|pacas|maragogi?ype|sl ?\d\d|mundo|parainema|producer)\b/i;
+/* passes: for each look at the photo, its lines as {t text, c confidence, h height, y 0 at the top to 1} */
+function readLabel(passes){const o={},all=passes.flat(),txt=all.filter(l=>l.c>=45).map(l=>l.t);
+  const when=[...new Set(txt.flatMap(datesIn))];
+  if(when.length===1)o.date=when[0];else if(when.length){const n=new Set(txt.filter(t=>/roast/i.test(t)).flatMap(datesIn));if(n.size===1)o.date=[...n][0]}
+  const words=' '+all.filter(l=>l.c>=75).map(l=>flat(l.t)).join(' | ')+' ',where=Object.keys(ORIGIN).filter(k=>k.length>3&&words.includes(' '+flat(k)+' '));
+  if(where.length===1)o.country=where[0].replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
+  /* a roaster already in the pantry is looked for by name; a new one only where the label says who roasted it */
+  /* a known roaster is let off one wrong letter: many print their name in lettering of their own */
+  const bits=[...new Set(all.filter(l=>l.c>=20).flatMap(l=>flat(l.t).split(' ')))],near1=k=>k.length>5&&!k.includes(' ')&&bits.some(w=>{if(w===k)return true;if(Math.abs(w.length-k.length)>1)return false;let i=0;while(i<k.length&&w[i]===k[i])i++;
+    return w.slice(i+1)===k.slice(i+1)||w.slice(i+1)===k.slice(i)||w.slice(i)===k.slice(i+1)});
+  const mine=[...new Set([...shots.map(x=>x.roaster),...Object.values(BAGS).map(b=>b.roaster),cfg.roaster].filter(x=>x&&flat(x).length>3))].filter(x=>words.includes(' '+flat(x)+' ')||near1(flat(x)));
+  if(mine.length===1)o.roaster=mine[0];
+  else{const by=all.filter(l=>l.c>=82).map(l=>/(?:[Rr]o)?asted (?:by|at)[:.;]? +([A-Z][\w&'\u2019]*(?: [A-Z&][\w&'\u2019]*){0,3})/.exec(l.t)?.[1]).filter(Boolean),n=new Set(by.map(flat));if(n.size===1)o.roaster=by[0]}
+  /* the name: big print, or capitals, that is not some other heading. It may run over two lines */
+  const G={},hs=all.filter(l=>l.c>=75&&/\p{L}{3}/u.test(l.t)).map(l=>l.h).sort((a,b)=>a-b),mid=hs.length>5?hs[hs.length>>1]:0;
+  const tidy=l=>l.t.replace(/\s+[^\p{L}\d\s]+(\s+\S)?\s*$/u,'').replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,''),can=(l,least,part)=>{const t=tidy(l),k=flat(t);
+    return!(l.c<70||k.replace(/[^a-z]/g,'').length<least||k.length>32||!/^\p{Lu}/u.test(t)||/[:\d%$\u00a3]/.test(t)||NOTNAME.test(k)||(k.match(/[a-z]+/g)||[]).some(w=>w.length>3&&!/[aeiouy]/.test(w))||k.split(' ').filter(w=>w.length<3).length>1||ORIGIN[k]||!part&&t!==t.toUpperCase()&&l.h<mid*1.25||o.roaster&&(flat(o.roaster).includes(k)||k.includes(flat(o.roaster))))};
+  passes.forEach((p,i)=>{const put=(t,l,up)=>{const g=G[flat(t)]??={t,c:0,h:0,in:new Set(),y:l.y,up};g.in.add(i);if(l.c>g.c)Object.assign(g,{c:l.c,h:l.h,t,y:l.y})};
+    for(const l of p){if(can(l,4))put(tidy(l),l,1);
+      if(can(l,3,1))for(const m of p)if(m!==l&&can(m,3,1)&&(can(l,3)||can(m,3))&&m.y0>l.y0+l.h*.5&&m.y0-l.y1<l.h*.9&&Math.abs(m.x0-l.x0)<l.h*.8&&m.h/l.h>.6&&m.h/l.h<1.6)put(tidy(l)+' '+tidy(m),{...l,c:Math.min(l.c,m.c)},1.5)}});
+  const best=Object.entries(G).filter(([k,g])=>(g.c>=88||g.c>=75&&g.in.size>1)&&!/^(finca|hacienda|fazenda|santa|san|los|las|el|la)$/.test(k)).map(([,g])=>({...g,p:g.h*g.up*(g.t===g.t.toUpperCase()?1.35:1)*(g.in.size>1?1.4:1)*(g.y<.5?1.25:1)})).sort((a,b)=>b.p-a.p)[0];
+  if(best)o.name=best.t===best.t.toUpperCase()?best.t.toLowerCase().replace(/(^|[\s-])\p{L}/gu,c=>c.toUpperCase()).replace(/\b(Aa|Ab|Pb)\b/g,c=>c.toUpperCase()):best.t;
+  return o}
+/* the photo four ways, because no one of them suits every label. grey: as it is, best for a stamped date. dark: by its
+   darkest colour, which turns white print on any strong colour into white on black. white: how white each spot is however
+   brightly it is lit, which sees white print straight through a shadow. even: each part against its own surroundings, for
+   a shadow or a brown bag on a pale worktop. The last two read better at half size. turn is in quarter turns */
+function qrLooks(src,w,h,turn=0){const k=Math.min(1,2200/Math.max(w,h)),w1=Math.round(w*k),h1=Math.round(h*k),W=turn%2?h1:w1,H=turn%2?w1:h1,mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const base=mk(),x=base.getContext('2d',{willReadFrequently:true});x.translate(W/2,H/2);x.rotate(turn*Math.PI/2);x.drawImage(src,-w1/2,-h1/2,w1,h1);const D=x.getImageData(0,0,W,H).data;
+  const each=f=>{const c=mk(),y=c.getContext('2d'),m=y.createImageData(W,H),e=m.data;for(let i=0;i<D.length;i+=4){e[i]=e[i+1]=e[i+2]=f(D[i],D[i+1],D[i+2]);e[i+3]=255}y.putImageData(m,0,0);return c};
+  const half=c=>{const o=mk(W>>1,H>>1),y=o.getContext('2d');y.imageSmoothingQuality='high';y.filter='blur(.6px)';y.drawImage(c,0,0,W>>1,H>>1);return o};
+  return{W,H,grey:()=>each((r,g,b)=>r*.3+g*.59+b*.11),dark:()=>each((r,g,b)=>Math.min(r,g,b)),
+    white:()=>half(each((r,g,b)=>255*(Math.min(r,g,b)+6)/(Math.max(r,g,b)+6))),
+    even(){const a=half(each((r,g,b)=>Math.log(Math.min(r,g,b)+8)*46)),w=a.width,h=a.height,sw=Math.max(8,w/12|0),sh=Math.max(8,h/12|0),t=mk(sw,sh),u=t.getContext('2d');u.imageSmoothingQuality='high';u.filter='blur(1px)';u.drawImage(a,0,0,sw,sh);
+      const f=mk(w,h),g=f.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(t,0,0,w,h);const P=a.getContext('2d').getImageData(0,0,w,h).data,q=g.getImageData(0,0,w,h),Q=q.data;
+      for(let i=0;i<P.length;i+=4)Q[i]=Q[i+1]=Q[i+2]=Math.max(0,Math.min(255,128+(P[i]-Q[i])*2.4));g.putImageData(q,0,0);return f}}}
+async function qrCode(L){if(!qrD)return null;try{const n=document.createElement('canvas');n.width=L.W;n.height=L.H;const x=n.getContext('2d');x.filter='invert(1)';
+  const g=L.grey(),b=L.dark();for(const pic of[g,b,n]){if(pic===n)x.drawImage(b,0,0);const t=(await qrD.detect(pic)).map(c=>c.rawValue).find(t=>t&&t.length<3000);if(t)return t}}catch(e){note('bag code: '+(e.name||'?'))}return null}
+const qrLib=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='ocr/tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('fetch'))};document.head.append(e)});
+async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(on())$('qr-m').textContent=t};$('qr-f').hidden=true;$('qr-l').textContent='';say('Reading the label...');
+  let t=null,o={},fail=false;try{let L=qrLooks(src,w,h);const pic0=document.createElement('canvas');pic0.width=w;pic0.height=h;pic0.getContext('2d').drawImage(src,0,0);qrCam();$('qr-f').hidden=true;await wait(30);t=await qrCode(L);if(!on())return;
+    const at=p=>new URL('ocr/'+p,location.href).href,slow=setTimeout(()=>say('Fetching the label reader. This is only needed the first time...'),1500);
+    let W;try{await qrLib();W=await Tesseract.createWorker('eng',1,{workerPath:at('worker.min.js'),corePath:at('tesseract-core-simd-lstm.wasm.js'),langPath:new URL('ocr',location.href).href,gzip:true,workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}})}finally{clearTimeout(slow)}
+    if(!on()){W.terminate();return}qrW=W;const P=[];
+    const look=async(pic,mode,K)=>{await W.setParameters({tessedit_pageseg_mode:mode});const d=(await W.recognize(pic,{},{blocks:true})).data,f=K.H/pic.height;
+      return(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>{const hs=l.words.map(v=>v.bbox.y1-v.bbox.y0).sort((p,q)=>p-q);return{t:l.text.trim(),c:l.confidence,h:(hs[hs.length>>1]||0)*f,y:l.bbox.y0*f/K.H,x0:l.bbox.x0*f,y0:l.bbox.y0*f,y1:l.bbox.y1*f}})};
+    /* which way up: the way that gives the most clear words. Most photos are upright, and then the others are not tried */
+    const sense=p=>p.filter(l=>l.c>=80).reduce((n,l)=>n+(l.t.match(/\p{L}{4,}/gu)||[]).join('').length,0);let top=-1;
+    for(const turn of[0,3,1,2]){const K=turn?qrLooks(pic0,w,h,turn):L;say(turn?'Turning the photo the right way up...':'Reading the label...');const p=await look(K.even(),'11',K);if(!on())return;const n=sense(p);if(n>top){top=n;L=K;P[0]=p}if(top>=30)break}
+    for(const[f,mode]of[['grey','11'],['dark','3'],['white','11']]){say(`Reading the label, ${P.length+1} of 4...`);const p=await look(L[f](),mode,L);if(!on())return;P.push(p)}
+    W.terminate();qrW=null;window.DBG?.(P);o=readLabel(P)}
+  catch(e){fail=true;note('label: '+(e?.name||'?')+' '+(e?.message||e||''))}
+  if(on())qrGot(t,o,fail)}
+/* what the first side of a bag gave, while the other side is being photographed */
+let qrHad=null;
+function qrGot(t,o,fail){qrStop();if(qrHad){t=qrHad.t||t;o={...o,...qrHad.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
+  /* the print is the better witness for this bag; the code fills in what the print did not give */
+  if(t){const c=readBag(t);for(const k in c)o[k]??=c[k]}
+  const all=[...onTheGo(),...empties()],code=t?all.filter(n=>codesOf(n).includes(t)):[],same=o.name?all.filter(n=>flat(n)===flat(o.name)):[],hit=same.length?same:o.name?[]:code,L=$('qr-l');
+  /* a code shared by all of a roaster's bags still says who the roaster is */
+  if(code.length&&!o.roaster){const w=new Set(code.map(n=>n===cfg.name?cfg.roaster:setup(n)?.roaster));if(w.size===1&&[...w][0])o.roaster=[...w][0]}
+  const got=[o.name,o.roaster,o.country,o.date&&'roasted '+new Date(o.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean);
+  note('bag read: '+(['name','roaster','country','date'].filter(k=>o[k]).join(', ')||'nothing')+(t?', code '+(code.length?'known':'new'):', no code'));
+  $('qr-m').textContent=(got.length?`Read from the bag: ${got.join(', ')}. `:fail?'The label reader could not be loaded or did not work on this phone. It needs a connection the first time. ':'Nothing on that label was clear enough. Fill the picture with the label, keep it flat and out of glare. ')+
+    (hit.length===1&&!same.length?`This is the code on your ${hit[0]}.`:hit.length>1?'Which of these is it?':got.length?'Which coffee is it?':'');
+  const add=(w,f,first,stay)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{if(stay)return f();$('qr').close();if(!midShot()&&!demo)f()};L.append(b)};
+  const old=n=>()=>{if(t)qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd').showModal();$('jd').scrollTop=0;
+    const i=$('jd').querySelector('[data-k=date]');if(o.date&&i.value!==o.date){i.value=o.date;i.dispatchEvent(new Event('change',{bubbles:true}));if(!$('jd-m').textContent)$('jd-m').textContent='Roast date read from the bag.'}else if(!o.date)$('jd-m').textContent='New bag? Check the roast date.'};
+  if(!got.length&&!t)add('Try again',()=>qrOpen(),true,true);
+  else if(!fail&&(!o.name||!o.date))add('Photograph the other side',()=>{qrHad={t,o};qrOpen(true)},!hit.length,true);
+  const fresh=()=>add(o.name?`New coffee: ${o.name}`:'New coffee',()=>qrJar(t,o),!hit.length&&o.name&&o.date);
   hit.forEach((n,i)=>add(n,old(n),!i));fresh();all.filter(n=>!hit.includes(n)).forEach(n=>add(n,old(n)))}
 /* the form is filled in as if it had been typed, so everything that follows from a name or a date still happens */
 function qrJar(t,o){if($('jar-n').hidden||cfg.name&&!noName(cfg.name)){jarForm(false);$('otg-n').click()}if($('jar-n').hidden)return;
   qrNew=t;for(const k of['name','roaster','country','date'])if(o[k]){const i=$('s-'+k);i.value=o[k];i.dispatchEvent(new Event('change'))}
-  $('jar-n').scrollIntoView({block:'start'});$(o.name?'s-date':'s-name').focus({preventScroll:true})}
+  $('jar-n').scrollIntoView({block:'start'});const e=['name','date','country','roaster'].find(k=>!o[k]);if(e)$('s-'+e).focus({preventScroll:true})}
 /* once the name has been taken in, which happens after this hears of it */
 $('s-name').addEventListener('change',()=>{const t=qrNew;if(t)setTimeout(()=>{if(qrNew===t&&cfg.name&&!noName(cfg.name)){qrNew=null;qrMark(cfg.name,t)}})});
-$('qr-b').onclick=async()=>{if(midShot()||demo)return;wake();$('qr-l').textContent='';$('qr-v').hidden=false;$('qr-m').textContent='Starting the camera...';$('qr').showModal();
-  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}},audio:false});
-    if(!$('qr').open)return s.getTracks().forEach(t=>t.stop());
-    qrS=s;const v=$('qr-v');v.srcObject=s;await v.play().catch(()=>{});$('qr-m').textContent='Hold the QR code in view.';let bad=0;
-    const look=async()=>{if(qrS!==s)return;let c=[];try{if(v.videoWidth)c=await qrD.detect(v);bad=0}catch{if(++bad>20){qrStop();$('qr-m').textContent='This phone could not read codes. Close this and use Add a jar.';return}}
-      if(qrS!==s)return;const t=c.map(x=>x.rawValue).find(x=>x&&x.length<3000);if(t)qrGot(t);else qrT=setTimeout(look,200)};look()}
-  catch(e){const n=e&&e.name;note('bag scan: '+(n||'?'));$('qr-m').textContent=n==='NotAllowedError'?'Chrome has not been given the camera. Turn Camera on for this site in Chrome\u2019s settings, or use Add a jar.'
-    :n==='NotFoundError'?'No camera was found on this device.':'The camera would not start ('+(n||'unknown')+'). Use Add a jar instead.'}};
-$('qr-x').onclick=()=>$('qr').close();$('qr').onclose=qrStop;
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('qr').open&&qrS)$('qr').close()});
-(async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!('BarcodeDetector'in window)||!(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))return note('no QR reader in this browser');
-  qrD=new BarcodeDetector({formats:['qr_code']});$('qr-b').hidden=false}catch{}})();
+async function qrOpen(more){qrStop();if(more!==true)qrHad=null;const run=qrRun;$('qr-l').textContent='';$('qr-f').hidden=false;$('qr-m').textContent='Starting the camera...';if(!$('qr').open)$('qr').showModal();
+  const sorry=t=>{$('qr-m').textContent=t+' You can use a photo you already have, or close this and type it in with Add a jar.'};
+  if(!navigator.mediaDevices?.getUserMedia)return sorry('This browser will not give the page a camera.');
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:2560}},audio:false});
+    if(run!==qrRun||!$('qr').open)return s.getTracks().forEach(t=>t.stop());
+    qrS=s;const v=$('qr-v');v.hidden=false;v.srcObject=s;await v.play().catch(()=>{});if(run!==qrRun)return;$('qr-go').hidden=false;$('qr-go').disabled=false;$('qr-m').textContent=(more===true?'Now the other side. ':'')+'Fill the picture with the whole label. Keep it flat and out of glare.'}
+  catch(e){if(run!==qrRun)return;const n=e&&e.name;note('bag camera: '+(n||'?'));sorry(n==='NotAllowedError'?'Chrome has not been given the camera. Turn Camera on for this site in Chrome\u2019s settings.':n==='NotFoundError'?'No camera was found on this device.':'The camera would not start ('+(n||'unknown')+').')}}
+$('qr-b').onclick=()=>{if(midShot()||demo)return;wake();qrOpen()};
+/* a full still is much sharper than a frame of the video, but not every phone will give one */
+$('qr-go').onclick=async()=>{const v=$('qr-v'),s=qrS,run=qrRun;if(!s||!v.videoWidth)return;$('qr-go').disabled=true;$('qr-m').textContent='Hold still...';let b=null;
+  try{if('ImageCapture'in window)b=await createImageBitmap(await Promise.race([new ImageCapture(s.getVideoTracks()[0]).takePhoto(),new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),4000))]))}catch(e){note('still: '+(e?.name||'?'))}
+  if(run!==qrRun)return;b&&Math.max(b.width,b.height)>=Math.max(v.videoWidth,v.videoHeight)?qrRead(b,b.width,b.height):qrRead(v,v.videoWidth,v.videoHeight)};
+$('qr-f').onclick=()=>$('qr-i').click();
+$('qr-i').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await createImageBitmap(f);qrRead(b,b.width,b.height)}catch{$('qr-m').textContent='That photo could not be opened.'}};
+$('qr-x').onclick=()=>$('qr').close();$('qr').onclose=()=>{qrStop();qrHad=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('qr').open&&qrS){qrStop();$('qr-m').textContent='The camera was turned off. Close this and scan again, or use a photo you already have.'}});
+(async()=>{try{if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))qrD=new BarcodeDetector({formats:['qr_code']})}catch{}})();
 const GATE=100;
 const pulls=()=>Math.max(cfg.tot|0,shots.length);
 /* called once the new shot is already in the file, so the file's own length must not be added to */
