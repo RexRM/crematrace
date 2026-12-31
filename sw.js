@@ -1,7 +1,7 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is used when the network cannot answer, or is slow to. */
-const C='crematrace-v248',FILES=['./','./index.html','./manifest.json','./icon.png',
+const C='crematrace-v249',FILES=['./','./index.html','./manifest.json','./icon.png',
   './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
 /* the label reader is several megabytes and does not change with a release, so it is kept apart and fetched once */
 const OCR='crematrace-ocr-1';

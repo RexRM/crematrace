@@ -86,7 +86,7 @@ when **Done** is pressed. Then the pantry opens to choose the coffee. Putting th
 ## The bean pantry
 
 **Brew** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to pick it, and tap it again to open it.
-Hold the name under it to rename it.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
+Hold the name under it to edit it.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
 also in the menu, and behind the coffee's name on a weighing screen.
 
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
@@ -117,7 +117,7 @@ jar. Give it a name, by tapping it at the top of the weighing screen or from one
 name is one already in the pantry they join that jar. While it is in use a button in the pantry deletes it; its shots stay in the file.
 
 An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
-Everything on it can be changed there: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
+It is locked, so a stray touch cannot change it. **Edit** opens everything on it to change, and **Done** locks it again: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
 roaster and country go to all of that coffee's shots. If a new roast date could be either a correction or a new bag, it asks.
 
 **Let's brew**, on the bean or in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
@@ -126,7 +126,7 @@ typed in since the last shot, if there is one. After that it is the coffee's sig
 page, or else the best-scoring shot from this bag. The jar says which.
 
 Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
-corrected at any time. A label shows the name and roaster. A jar stays on the shelf for a month after its last
+corrected at any time with **Edit**. A label shows the name and roaster. A jar stays on the shelf for a month after its last
 use, or until it is removed. Its shots stay in the file.
 
 An open jar has two ways to clear it. **Remove, store label** takes it off the shelf and keeps the label under **Stored labels**.
