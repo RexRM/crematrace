@@ -401,7 +401,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 .jl.ph{padding:0}.jl img{pointer-events:none;width:100%;height:100%;object-fit:cover;display:block}
 #otg-l .cap b{display:block;font-size:17px}#otg-l .on .cap{background:#ffc93c;color:#1c1503;border-radius:8px;padding:3px 10px}
 #jd-gw{display:flex;gap:8px}#jd-gw input{flex:1;min-width:0}#jd-gk{flex:none;width:84px;font:inherit;font-size:20px;font-weight:600;border:2px solid #7d8d8b;border-radius:10px;background:#fff;color:#12201f;padding:0 8px;margin-top:4px}
-#qr-v[hidden]{display:none}#qr-b{width:100%;margin-bottom:14px}#qr .in{display:block;padding:18px;box-sizing:border-box}#qr h3{margin:0 0 10px;font-size:28px}#qr-v{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px;background:#000}#qr-m{margin:10px 0;overflow-wrap:anywhere}#qr button{width:100%;margin-bottom:8px;overflow-wrap:anywhere}#qr-go[hidden],#qr-f[hidden]{display:none}#qr .first{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
+#qr-v[hidden]{display:none}#qr-b{width:100%;margin-bottom:14px}#qr .in{display:block;padding:18px;box-sizing:border-box}#qr-l p{margin:18px 0 10px;font-size:22px;font-weight:600;overflow-wrap:anywhere}#qr-l table{width:100%;border-collapse:collapse;font-size:20px}#qr-l th{text-align:left;font-weight:500;font-size:17px;width:92px;padding:9px 0;vertical-align:baseline}#qr-l td{font-weight:700;padding:9px 0;overflow-wrap:anywhere}#qr-l td.no{font-weight:400;opacity:.65}#qr-l tr+tr>*{border-top:1px solid #c5cfce}#qr-l .row{margin-bottom:12px}#qr-l .row button{width:auto;min-height:72px;font-size:26px;font-weight:700}#qr-x[hidden]{display:none}#qr h3{margin:0 0 10px;font-size:28px}#qr-v{display:block;width:100%;max-height:55vh;object-fit:cover;border-radius:10px;background:#000}#qr-m{margin:10px 0;overflow-wrap:anywhere}#qr button{width:100%;margin-bottom:8px;overflow-wrap:anywhere}#qr-go[hidden],#qr-f[hidden]{display:none}#qr .first{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #otg-x[hidden]{display:none}#otg-n,#otg-u,#otg-x,#jar-x{width:100%;margin-bottom:8px}#jar-x{margin-top:8px}#otg-h,#otg-m{margin:0 0 10px}#otg-m[hidden],#otg-u[hidden],#jar-x[hidden],#jd-s[hidden]{display:none}#vt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;min-height:60px;margin-top:14px}#vt small{font-size:15px;font-weight:500;opacity:.8}#vt[aria-expanded=true]{background:#12201f;color:#fff}
 #vl .pt{margin:14px 0 4px}#vl>button,#vsm button{width:100%;margin-top:8px}#vl .v{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #c5cfce;padding:6px 0}#vl .v b{font-size:20px}#vl .v span{font-size:15px;margin-left:8px}#vl .v button{flex:none;min-width:92px}#vm{margin:10px 0 0}#vm:empty,#vl[hidden],#vsm[hidden],#vu[hidden]{display:none}
 #vl .v>div{flex:1;min-width:0}#vl .v .vt{flex:none;width:64px;min-width:64px;height:64px;min-height:0;padding:2px;font-size:14px;font-weight:500;line-height:1.15;overflow:hidden}.vt img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}#vp-i{width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#dfe6e3}#vp-i[hidden],#vp-d[hidden],#vp-m:empty{display:none}
@@ -665,7 +665,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.0';
+const VER='30.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1717,7 +1717,7 @@ function qrLooks(src,w,h,turn=0){const k=Math.min(1,2200/Math.max(w,h)),w1=Math.
 async function qrCode(L){if(!qrD)return null;try{const n=document.createElement('canvas');n.width=L.W;n.height=L.H;const x=n.getContext('2d');x.filter='invert(1)';
   const g=L.grey(),b=L.dark();for(const pic of[g,b,n]){if(pic===n)x.drawImage(b,0,0);const t=(await qrD.detect(pic)).map(c=>c.rawValue).find(t=>t&&t.length<3000);if(t)return t}}catch(e){note('bag code: '+(e.name||'?'))}return null}
 const qrLib=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='ocr/tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('fetch'))};document.head.append(e)});
-async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(on())$('qr-m').textContent=t};$('qr-f').hidden=true;$('qr-l').textContent='';say('Reading the label...');
+async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(on())$('qr-m').textContent=t};$('qr-f').hidden=true;$('qr-x').hidden=false;$('qr-l').textContent='';say('Reading the label...');
   let t=null,o={},fail=false;try{let L=qrLooks(src,w,h);const pic0=document.createElement('canvas');pic0.width=w;pic0.height=h;pic0.getContext('2d').drawImage(src,0,0);qrCam();$('qr-f').hidden=true;await wait(30);t=await qrCode(L);if(!on())return;
     const at=p=>new URL('ocr/'+p,location.href).href,slow=setTimeout(()=>say('Fetching the label reader. This is only needed the first time...'),1500);
     let W;try{await qrLib();W=await Tesseract.createWorker('eng',1,{workerPath:at('worker.min.js'),corePath:at('tesseract-core-simd-lstm.wasm.js'),langPath:new URL('ocr',location.href).href,gzip:true,workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}})}finally{clearTimeout(slow)}
@@ -1733,30 +1733,36 @@ async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(o
   if(on())qrGot(t,o,fail)}
 /* what the first side of a bag gave, while the other side is being photographed */
 let qrHad=null;
-function qrGot(t,o,fail){qrStop();if(qrHad){t=qrHad.t||t;o={...o,...qrHad.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
+function qrGot(t,o,fail){qrStop();const both=!!qrHad;if(qrHad){t=qrHad.t||t;o={...o,...qrHad.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
   /* the print is the better witness for this bag; the code fills in what the print did not give */
   if(t){const c=readBag(t);for(const k in c)o[k]??=c[k]}
-  const all=[...onTheGo(),...empties()],code=t?all.filter(n=>codesOf(n).includes(t)):[],same=o.name?all.filter(n=>flat(n)===flat(o.name)):[],hit=same.length?same:o.name?[]:code,L=$('qr-l');
+  const all=[...onTheGo(),...empties()],code=t?all.filter(n=>codesOf(n).includes(t)):[],mine=o.name&&all.find(n=>flat(n)===flat(o.name)),L=$('qr-l');
   /* a code shared by all of a roaster's bags still says who the roaster is */
   if(code.length&&!o.roaster){const w=new Set(code.map(n=>n===cfg.name?cfg.roaster:setup(n)?.roaster));if(w.size===1&&[...w][0])o.roaster=[...w][0]}
-  const got=[o.name,o.roaster,o.country,o.date&&'roasted '+new Date(o.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean);
-  note('bag read: '+(['name','roaster','country','date'].filter(k=>o[k]).join(', ')||'nothing')+(t?', code '+(code.length?'known':'new'):', no code'));
-  $('qr-m').textContent=(got.length?`Read from the bag: ${got.join(', ')}. `:fail?'The label reader could not be loaded or did not work on this phone. It needs a connection the first time. ':'Nothing on that label was clear enough. Fill the picture with the label, keep it flat and out of glare. ')+
-    (hit.length===1&&!same.length?`This is the code on your ${hit[0]}.`:hit.length>1?'Which of these is it?':got.length?'Which coffee is it?':'');
-  const add=(w,f,first,stay)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{if(stay)return f();$('qr').close();if(!midShot()&&!demo)f()};L.append(b)};
-  const old=n=>()=>{if(t)qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd').showModal();$('jd').scrollTop=0;
-    const i=$('jd').querySelector('[data-k=date]');if(o.date&&i.value!==o.date){i.value=o.date;i.dispatchEvent(new Event('change',{bubbles:true}));if(!$('jd-m').textContent)$('jd-m').textContent='Roast date read from the bag.'}else if(!o.date)$('jd-m').textContent='New bag? Check the roast date.'};
-  if(!got.length&&!t)add('Try again',()=>qrOpen(),true,true);
-  else if(!fail&&(!o.name||!o.date))add('Photograph the other side',()=>{qrHad={t,o};qrOpen(true)},!hit.length,true);
-  const fresh=()=>add(o.name?`New coffee: ${o.name}`:'New coffee',()=>qrJar(t,o),!hit.length&&o.name&&o.date);
-  hit.forEach((n,i)=>add(n,old(n),!i));fresh();all.filter(n=>!hit.includes(n)).forEach(n=>add(n,old(n)))}
+  const F=['name','roaster','country','date'],got=F.some(k=>o[k]);
+  note('bag read: '+(F.filter(k=>o[k]).join(', ')||'nothing')+(t?', code '+(code.length?'known':'new'):', no code')+(mine?', already a jar':''));
+  const add=(w,f,first,to=L)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{note('bag: '+w);f()};to.append(b)},done=f=>()=>{$('qr').close();if(!midShot()&&!demo)f?.()};
+  if(!got){$('qr-m').textContent=fail?'The label reader could not be loaded or did not work on this phone. It needs a connection the first time.':'Nothing on that label was clear enough. Fill the picture with the label, keep it flat and out of glare.';
+    add('Try again',()=>qrOpen(),true);return}
+  /* only what was read, and one question. The other jars are not listed: that was confusing */
+  const T=document.createElement('table');for(const[k,w]of[['name','Coffee'],['roaster','Roaster'],['country','Country'],['date','Roasted']]){const r=T.insertRow(),h=document.createElement('th'),c=document.createElement('td');h.textContent=w;r.append(h,c);
+    c.textContent=!o[k]?'not clear':k==='date'?new Date(o.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):o[k];c.classList.toggle('no',!o[k])}
+  const q=document.createElement('p'),yn=document.createElement('div');yn.className='row';q.textContent=mine?(o.date?`You already have ${mine}. Put this roast date on it?`:`You already have ${mine}. Open it?`):'Add to the pantry?';
+  $('qr-m').textContent='Read from the bag:';$('qr-x').hidden=true;L.append(T,q,yn);
+  add('Yes',done(()=>mine?qrOld(mine,t,o):qrJar(t,o)),true,yn);add('No',done(),false,yn);
+  if(!both&&(!o.name||!o.date))add('Photograph the other side first',()=>{qrHad={t,o};qrOpen(true)})}
+function qrOld(n,t,o){if(t)qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd').showModal();$('jd').scrollTop=0;
+  const i=$('jd').querySelector('[data-k=date]');if(o.date&&i.value!==o.date){i.value=o.date;i.dispatchEvent(new Event('change',{bubbles:true}));if(!$('jd-m').textContent)$('jd-m').textContent='Roast date read from the bag.'}}
 /* the form is filled in as if it had been typed, so everything that follows from a name or a date still happens */
 function qrJar(t,o){if($('jar-n').hidden||cfg.name&&!noName(cfg.name)){jarForm(false);$('otg-n').click()}if($('jar-n').hidden)return;
   qrNew=t;for(const k of['name','roaster','country','date'])if(o[k]){const i=$('s-'+k);i.value=o[k];i.dispatchEvent(new Event('change'))}
+  /* with a name it is a jar already, so the jar is opened, where everything can be put right and the bag's weight given */
+  if(o.name&&cfg.name&&!noName(cfg.name)){qrNew=null;if(t)qrMark(cfg.name,t);keepBag();jarForm(false);SEL=cfg.name;otg();BN.sync();J=cfg.name;jar();
+    const miss=[['date','roast date'],['country','country'],['roaster','roaster']].filter(([k])=>!cfg[k]).map(x=>x[1]);$('jd-m').textContent='In the pantry. '+(miss.length?`Still to fill in: ${miss.join(', ')}.`:'Check what was read.');$('jd').showModal();$('jd').scrollTop=0;return}
   $('jar-n').scrollIntoView({block:'start'});const e=['name','date','country','roaster'].find(k=>!o[k]);if(e)$('s-'+e).focus({preventScroll:true})}
 /* once the name has been taken in, which happens after this hears of it */
 $('s-name').addEventListener('change',()=>{const t=qrNew;if(t)setTimeout(()=>{if(qrNew===t&&cfg.name&&!noName(cfg.name)){qrNew=null;qrMark(cfg.name,t)}})});
-async function qrOpen(more){qrStop();if(more!==true)qrHad=null;const run=qrRun;$('qr-l').textContent='';$('qr-f').hidden=false;$('qr-m').textContent='Starting the camera...';if(!$('qr').open)$('qr').showModal();
+async function qrOpen(more){qrStop();if(more!==true)qrHad=null;const run=qrRun;$('qr-l').textContent='';$('qr-x').hidden=false;$('qr-f').hidden=false;$('qr-m').textContent='Starting the camera...';if(!$('qr').open)$('qr').showModal();
   const sorry=t=>{$('qr-m').textContent=t+' You can use a photo you already have, or close this and type it in with Add a jar.'};
   if(!navigator.mediaDevices?.getUserMedia)return sorry('This browser will not give the page a camera.');
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:2560}},audio:false});

@@ -93,7 +93,8 @@ also in the menu, and behind the coffee's name on a weighing screen.
 
 **Scan a bag** takes one photograph of the whole label and fills in what it can clearly read: name, roaster, country and roast date. Anything
 unclear is left blank. If the name and the date are on different sides, **Photograph the other side** adds the second to the first. A photo already on
-the phone can be used instead. It then asks which coffee it is, and a jar already in the pantry gets the new roast date.
+the phone can be used instead. It shows what it read and asks **Add to the pantry?**
+**Yes** makes the jar and opens it for checking. If the coffee already has a jar, it offers to put the new roast date on that one instead.
 
 The reading is done on the phone. The reader, in `ocr/`, is about 7 MB and is fetched the first time it is used, then kept, so it works offline after that.
 The photo is not kept or sent. A QR code in the picture is read too where Chrome can do it, and remembered against the jar. Its link is never opened.
