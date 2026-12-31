@@ -25,6 +25,9 @@ and hold for **Discard**. There is no bean during a shot, so hands stay on the l
 
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
 
+Until a scale is connected the weighing screen is dull, apart from the bean, and a panel over the drawn scale says what to do. The
+colour comes back when the scale connects. If the scale drops out during weighing, the screen goes dull again.
+
 **Wipe or move scale**, in Maintenance and on the weighing screens, stops the weighing while the scale is
 wiped, lifted or moved. Press Done when it is back and empty. If the scale's own zero moves without
 the app seeing it, a cup of grounds that reads exactly one cup heavy is put right rather than refused.

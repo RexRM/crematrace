@@ -73,7 +73,7 @@ body[data-cb] #app .in{gap:8px;padding-block:8px}
 #look .pt{margin-top:22px;font-weight:600}
 body[data-step=glass] .cb-s{--S:122px}body[data-step=glass] #art{min-height:84px;max-height:150px}
 body[data-step=glass] #pi button,body[data-step=glass] #ri button{min-height:50px}
-body[data-step=glass] .cb-s .cb-up{display:none}
+body[data-step=glass]:not([data-off]) .cb-s .cb-up{display:none}
 @media (max-height:700px){body[data-cb] #art{min-height:64px}body[data-step=glass] .cb-s{--S:100px}.cb-s .cb-left,.cb-s .cb-right{min-height:60px}body[data-step=glass] #pi b,body[data-step=glass] #ri b{font-size:30px}body[data-step=glass] #art{display:none}}
 body[data-step=ask] .cb-s .cb-up,body[data-step=ask] .cb-s .cb-down{display:none}
 
@@ -297,6 +297,14 @@ body[data-demo=run] #more,body[data-demo=on] #more{display:none}
    timer and a backgrounded tab throttles timers. Nothing may disable the screen unless the lift
    is driven by state re-evaluated continuously, not by a flag something must remember to clear. */
 body[data-conn] #msg{font-weight:600}
+/* no scale yet: the weighing screen goes dull, all but the bean, and the message lies over the drawn scale */
+body[data-off] #app{--bg:#39413f;min-height:100svh}
+body[data-off] #app .in>:not(.cb){opacity:.4;transition:opacity .25s}
+body[data-off] #big{visibility:hidden}
+body[data-off] #sim{position:absolute;z-index:20;left:50%;top:var(--offb,60svh);transform:translate(-50%,-100%);width:min(100%,560px);box-sizing:border-box;
+  min-height:var(--offh,96px);padding-block:14px!important;display:flex;flex-direction:column;justify-content:center;background:rgba(10,18,17,.78)}
+body[data-off] #sim>.in{width:100%}
+body[data-off] #msg{margin:0;font-size:19px;line-height:1.35;font-weight:600;color:#fff;text-align:center}
 #con{background:#fff;color:#12201f;border-color:#fff}#con:disabled{opacity:.6}#sim.busy{min-height:0}
 </style>
 <section id="sim"><div class="in"><p id="msg" role="status">Turn the scale on in plain weighing mode, then connect. No need to press tare.</p>
@@ -647,7 +655,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.1';
+const VER='29.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2904,10 +2912,15 @@ BN=(()=>{
      back tab then reads Back to the menu and goes there, instead of dropping to the weighing
      screen the user has not asked for yet. */
   const jars=()=>{want=false;if(demo||!onTheGo().length||layers.length||atHome()||M.s!=='cup')return;menus();page('set');choosing=true};
+  /* the panel ends where the weight would be, and starts at the tray of the scale in the drawing. A long message grows upwards */
+  function offAt(){if(!document.body.hasAttribute('data-off'))return;const a=$('art').getBoundingClientRect(),b=$('br').getBoundingClientRect().bottom,
+      tray=a.height?a.top+a.height/2+(189-115)*Math.min(a.width/320,a.height/230)-6:b-96,S=document.body.style;
+    S.setProperty('--offb',(b+scrollY).toFixed(0)+'px');S.setProperty('--offh',Math.max(96,b-tray).toFixed(0)+'px')}
+  {const o=new ResizeObserver(offAt);['app','art','br'].forEach(i=>o.observe($(i)))}
   function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
     const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
-    $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
+    $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-off',k==='weigh'&&!SC.on);offAt();document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */
     if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;if(M.s!==homeStep){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
     draw()}
