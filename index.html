@@ -665,7 +665,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.2';
+const VER='30.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1730,9 +1730,11 @@ async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(o
     W.terminate();qrW=null;window.DBG?.(P);o=readLabel(P)}
   catch(e){fail=true;note('label: '+(e?.name||'?')+' '+(e?.message||e||''))}
   if(on())qrGot(t,o,fail)}
-/* what the first side of a bag gave, while the other side is being photographed */
+/* what the bag has given so far, while it is being photographed again: the same side once more, or another one */
 let qrHad=null;
-function qrGot(t,o,fail){qrStop();const both=qrHad;if(qrHad){t=qrHad.t||t;o={...o,...qrHad.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
+function qrGot(t,o,fail){qrStop();const both=qrHad;/* another side only fills the gaps. The same side again is asked for because the last look was not good enough, so what is
+     read this time comes first, and anything it missed is kept from before. What the sides before it gave still stands */
+  if(both){t=both.old.t||t||both.t;o={...both.o,...o,...both.old.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
   /* the print is the better witness for this bag; the code fills in what the print did not give */
   if(t){const c=readBag(t);for(const k in c)o[k]??=c[k]}
   const all=[...onTheGo(),...empties()],code=t?all.filter(n=>codesOf(n).includes(t)):[],mine=o.name&&all.find(n=>flat(n)===flat(o.name)),L=$('qr-l');
@@ -1747,10 +1749,13 @@ function qrGot(t,o,fail){qrStop();const both=qrHad;if(qrHad){t=qrHad.t||t;o={...
   const T=document.createElement('table');for(const[k,w]of[['name','Coffee'],['roaster','Roaster'],['country','Country'],['date','Roasted']]){const r=T.insertRow(),h=document.createElement('th'),c=document.createElement('td');h.textContent=w;r.append(h,c);
     c.textContent=!o[k]?'not clear':k==='date'?new Date(o.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):o[k];c.classList.toggle('no',!o[k])}
   const q=document.createElement('p'),yn=document.createElement('div');yn.className='row';q.textContent=mine?(o.date?`You already have ${mine}. Put this roast date on it?`:`You already have ${mine}. Open it?`):'Add to the pantry?';
-  $('qr-m').textContent=both&&F.filter(k=>o[k]).length<=both.n?'Nothing more was clear on that side. Read so far:':'Read from the bag:';$('qr-x').hidden=true;L.append(T,q,yn);
+  $('qr-m').textContent=both&&F.every(k=>o[k]===both.o[k])?`Nothing more was clear ${both.again?'that time':'on that side'}. Read so far:`:'Read from the bag:';$('qr-x').hidden=true;L.append(T,q,yn);
   add('Yes',done(()=>mine?qrOld(mine,t,o):qrJar(t,o)),true,yn);add('No',done(),false,yn);
+  /* always there, because what was read may be wrong as well as missing */
+  const sides=both?.sides||1,more=(again,sides)=>{qrHad={t,o,again,sides,old:again?both?.old||{}:{t,o}};qrOpen(again?'Once more. ':'Now the other side. ')};
+  add('Try again',()=>more(true,sides));
   /* anything missing may be on another side. It is never the main button, so it can stay for as long as it is of use */
-  if(F.some(k=>!o[k]))add(both?'Photograph another side':'Photograph the other side first',()=>{qrHad={t,o,n:F.filter(k=>o[k]).length};qrOpen(true)})}
+  if(F.some(k=>!o[k]))add(sides>1?'Photograph another side':'Photograph the other side first',()=>more(false,sides+1))}
 function qrOld(n,t,o){if(t)qrMark(n,t);SEL=BAGS[n]?.off?SEL:n;otg();BN.sync();J=n;jar();$('jd').showModal();$('jd').scrollTop=0;
   const i=$('jd').querySelector('[data-k=date]');if(o.date&&i.value!==o.date){i.value=o.date;i.dispatchEvent(new Event('change',{bubbles:true}));if(!$('jd-m').textContent)$('jd-m').textContent='Roast date read from the bag.'}}
 /* the form is filled in as if it had been typed, so everything that follows from a name or a date still happens */
@@ -1762,12 +1767,12 @@ function qrJar(t,o){if($('jar-n').hidden||cfg.name&&!noName(cfg.name)){jarForm(f
   $('jar-n').scrollIntoView({block:'start'});const e=['name','date','country','roaster'].find(k=>!o[k]);if(e)$('s-'+e).focus({preventScroll:true})}
 /* once the name has been taken in, which happens after this hears of it */
 $('s-name').addEventListener('change',()=>{const t=qrNew;if(t)setTimeout(()=>{if(qrNew===t&&cfg.name&&!noName(cfg.name)){qrNew=null;qrMark(cfg.name,t)}})});
-async function qrOpen(more){qrStop();if(more!==true)qrHad=null;const run=qrRun;$('qr-l').textContent='';$('qr-x').hidden=false;$('qr-f').hidden=false;$('qr-m').textContent='Starting the camera...';if(!$('qr').open)$('qr').showModal();
+async function qrOpen(more=''){qrStop();if(!more)qrHad=null;const run=qrRun;$('qr-l').textContent='';$('qr-x').hidden=false;$('qr-f').hidden=false;$('qr-m').textContent='Starting the camera...';if(!$('qr').open)$('qr').showModal();
   const sorry=t=>{$('qr-m').textContent=t+' You can use a photo you already have, or close this and type it in with Add a jar.'};
   if(!navigator.mediaDevices?.getUserMedia)return sorry('This browser will not give the page a camera.');
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:2560}},audio:false});
     if(run!==qrRun||!$('qr').open)return s.getTracks().forEach(t=>t.stop());
-    qrS=s;const v=$('qr-v');v.hidden=false;v.srcObject=s;await v.play().catch(()=>{});if(run!==qrRun)return;$('qr-go').hidden=false;$('qr-go').disabled=false;$('qr-m').textContent=(more===true?'Now the other side. ':'')+'Fill the picture with the whole label. Keep it flat and out of glare.'}
+    qrS=s;const v=$('qr-v');v.hidden=false;v.srcObject=s;await v.play().catch(()=>{});if(run!==qrRun)return;$('qr-go').hidden=false;$('qr-go').disabled=false;$('qr-m').textContent=more+'Fill the picture with the whole label. Keep it flat and out of glare.'}
   catch(e){if(run!==qrRun)return;const n=e&&e.name;note('bag camera: '+(n||'?'));sorry(n==='NotAllowedError'?'Chrome has not been given the camera. Turn Camera on for this site in Chrome\u2019s settings.':n==='NotFoundError'?'No camera was found on this device.':'The camera would not start ('+(n||'unknown')+').')}}
 $('qr-b').onclick=()=>{if(midShot()||demo)return;wake();qrOpen()};
 /* a full still is much sharper than a frame of the video, but not every phone will give one */

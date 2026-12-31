@@ -92,7 +92,8 @@ also in the menu, and behind the coffee's name on a weighing screen.
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
 **Scan a bag** takes one photograph of the whole label and fills in what it can clearly read: name, roaster, country and roast date. Anything
-unclear is left blank. If anything is missing, **Photograph the other side** adds what that side says. A photo already on
+unclear is left blank. If anything is missing, **Photograph the other side** adds what that side says. **Try again** photographs the
+same side once more: anything read this time is used, and anything it misses is kept from before. A photo already on
 the phone can be used instead. It shows what it read and asks **Add to the pantry?**
 **Yes** makes the jar and opens it for checking. If the coffee already has a jar, it offers to put the new roast date on that one instead.
 
