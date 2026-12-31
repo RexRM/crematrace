@@ -82,9 +82,11 @@ when **Done** is pressed. Then the pantry opens to choose the coffee. Putting th
 open. Hold the name under it to rename it.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
 also in the menu, and behind the coffee's name on a weighing screen.
 
-**None of these** goes straight to weighing with a coffee that has no name yet. It then has a jar of its own, called for
-example "Unnamed, 29 Dec". Hold its name to give it a proper one: its shots follow, and if the name is one already in the pantry they
-join that jar.
+**Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
+
+**None of these** goes straight to weighing with a coffee that has no name yet. It is logged as, for example, "Unnamed, 29 Dec", and has no
+jar. Give it a name, by tapping it at the top of the weighing screen or from one of its shots, and it gets a jar: its shots follow, and if the
+name is one already in the pantry they join that jar. While it is in use a button in the pantry deletes it; its shots stay in the file.
 
 An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
 Everything on it can be changed there: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
@@ -97,7 +99,14 @@ page, or else the best-scoring shot from this bag. The jar says which.
 
 Give the weight of beans in the bag and the jar empties as they are weighed for each shot. It is optional, and can be
 corrected at any time. A label shows the name, or a photo of the bag. A jar stays on the shelf for a month after its last
-use, or until **Bag finished**. Its shots stay in the file.
+use, or until it is removed. Its shots stay in the file.
+
+An open jar has two ways to clear it. **Remove, store label** takes it off the shelf and keeps the label under **Stored labels**.
+**Delete**, tapped twice, gets rid of the jar, label, photo and settings for good. Neither touches its shots.
+
+When there are too few beans left for a shot, the jar is stored as empty: it goes to **Stored labels**, with no leftover grams kept.
+Its recipe can still be brewed and the shots are logged, but the jar stays off the shelf until the new beans are entered. If beans
+are not being counted, the open jar has a button to put it back.
 
 ## The shot file
 
