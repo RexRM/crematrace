@@ -57,6 +57,10 @@ body[data-page=maint] #more .only-m,body[data-page=sfile] #more .only-f{display:
 #pg-x{display:flex;align-items:center;gap:12px;background:#0f4c4a;color:#fff;border-color:#0f4c4a;border-radius:40px;min-height:64px;padding:4px 26px 4px 16px;font-size:20px;font-weight:700}
 #pg-x svg{width:38px;height:44px}
 #look-go{width:100%;margin-top:12px}
+/* the pantry has the bean itself at its foot, acting on the jar that is picked out */
+#cb-set{--S:112px;gap:0 6px;margin:0 auto}#cb-set .cb-up,#cb-set .cb-down{min-height:44px}#cb-set .cb-left,#cb-set .cb-right{min-height:64px}#cb-set .cb-say{font-size:16px;margin:0!important}
+body[data-shelf] #pg-b{background:#0f4c4a;color:#fff;padding:4px 14px calc(8px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+body[data-shelf] #pg-x,body[data-shelf] #otg-n{display:none}
 #undo{inset:14px 16px auto}
 /* the bean does these jobs. The buttons stay, because it is these buttons that it presses */
 #endrow,#a-bin,#man{display:none!important}
@@ -347,7 +351,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #log .s.g{background:#ffe9a8;box-shadow:0 0 0 8px #ffe9a8;position:relative}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
-#ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
+#ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600;overflow-wrap:anywhere}#ask.bq #ask-n{font-size:21px}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
 #dq,#rsd,#wp,#va,#vp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
 #dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop,#vp::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
@@ -549,7 +553,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to brew it. Hold the jar to open it, or its name to rename it.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to rename it.</p><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </div></details>
 <details id="panel"><summary>Shot settings</summary>
@@ -581,7 +585,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <button id="upm" hidden>Update</button><p id="vmsg" role="status" style="margin:8px 0 0"></p>
 <div class="row" style="margin-top:14px"><button id="quit">Close CremaTrace</button></div><p id="qmsg" role="status" style="margin-top:8px"></p>
 <p id="cred"></p>
-</div><div id="pg-b"><button id="pg-x"><svg viewBox="0 0 140 160" aria-hidden="true"><use href="#cb-bean"/></svg><span></span></button></div></section>
+</div><div id="pg-b"><div id="cb-set" class="cb cb-s" hidden></div><button id="pg-x"><svg viewBox="0 0 140 160" aria-hidden="true"><use href="#cb-bean"/></svg><span></span></button></div></section>
 <dialog id="jd" aria-labelledby="jd-h"><div class="in">
 <div id="jd-t"><h2 id="jd-h" tabindex="-1" autofocus></h2><button id="jd-c" aria-label="Back to the pantry">&times;</button></div>
 <div id="jd-a"><div id="jd-j"></div><div id="jd-f"><label><span id="jd-dl"></span><input data-k="date" type="date"></label><label>Roaster<input data-k="roaster" placeholder="Add" list="l-roaster"></label><label>Country<input data-k="country" placeholder="Add" list="l-country"></label></div></div>
@@ -656,7 +660,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.3';
+const VER='29.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1081,7 +1085,11 @@ function teach(s){if(demo)return;
   if(s==='grind'&&M.cup>10&&M.dose>0){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}
   else if((s==='pre'||s==='shot')&&M.vessel>10)learn('glasses',M.vessel);else return;
   save('shot-cfg',cfg);vesselN()}
-const go=s=>{teach(s);if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;
+/* when the cup goes on, ask once a shot whether it is still the same coffee. Only a tap answers it:
+   beans poured meanwhile are weighed as usual, and the question stays up. Not asked if a coffee has just been chosen */
+let chosen=false;
+const sure=()=>{chosen=true;M.brewQ=false};
+const go=s=>{M.brewQ=!demo&&!chosen&&!!cfg.name&&SC.on&&(s==='beans'&&M.s==='cup'||!!M.brewQ&&['beans','grind','grounds','glass'].includes(s));teach(s);if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;
   if(demo&&s==='glass')dialTo();
   /* leave the finished shot up long enough to read, then pull another */
   clearTimeout(loopT);
@@ -1223,14 +1231,14 @@ function overfull(w){
   if(w>MAXB+.05){if(!M.say){note('too many beans '+w.toFixed(1)+' | '+tareState());beep(440,.16,2)}
     tell(`Too many beans: ${w.toFixed(1)} g. The most is ${MAXB} g. Take ${(w-MAXB).toFixed(1)} g out, then put the cup back.`)}
   else if(M.say)tell('')}
-$('ask-y').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered yes to '+q.k+' '+q.w.toFixed(1));M.ask=null;
+$('ask-y').onclick=()=>{if(M.brewQ&&!M.ask){wake();note('still the same coffee');sure();return paint()}const q=M.ask;if(!q)return;wake();note('answered yes to '+q.k+' '+q.w.toFixed(1));M.ask=null;
   if(q.k==='odd'){M.arm=M.raw<5;go('cup');return tell(`${M.arm?'Put':'Take everything off, then put'} your empty dosing cup on.`)}
   if(q.k==='ground'){M.last=q.w;if(net()<-M.cup*.6)return lifted('ground');
     /* still on the scale: lifting it off is what saves it, as ever */
     M.okG=q.w;return paint()}
   if(q.k==='same')cfg.same=true;else learn(q.k==='cup'?'cups':'glasses',q.w);save('shot-cfg',cfg);vesselN();
   const under=M.base&&Math.abs(M.base)<5?M.base:0;if(q.k==='cup'){takeCup(q.w+under);go('beans')}else{takeGlass(q.w+under);go('ready')}};
-$('ask-n').onclick=()=>{const q=M.ask;if(!q)return;wake();note('answered no to '+q.k+' '+q.w.toFixed(1));
+$('ask-n').onclick=()=>{if(M.brewQ&&!M.ask){wake();note('another coffee wanted');sure();paint();return BN.page('set')}const q=M.ask;if(!q)return;wake();note('answered no to '+q.k+' '+q.w.toFixed(1));
   if(q.k==='odd'){M.came=null;M.ask=null;return paint()}
   if(q.k==='ground'){M.ground=0;M.arm=M.raw<5;go('grind');
     return tell(M.arm?'Put the cup back on to weigh it again.':'Lift the cup off, then put it back to weigh it again.')}
@@ -1427,6 +1435,7 @@ function finish(lift){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
+  chosen=false;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
 /* led: the red has already been shown. If not, as in the simulator or when Start is pressed, the countdown opens with it */
@@ -1447,7 +1456,7 @@ const setup=n=>{if(n===cfg.name)return cfg;const b=BAGS[n];if(b?.t)return b;cons
 /* a coffee brewed without a name gets one of its own to stand in, so two of them are never mixed up */
 const noName=n=>/^Unnamed\b/.test(n||''),emptyJar=n=>noName(n)&&!ofBag(n).length;
 function freshName(){const d='Unnamed, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});let n=d,i=2;while(ofBag(n).length||BAGS[n])n=`${d} (${i++})`;return n}
-function brewNew(){if(midShot()||demo)return;if(!emptyJar(cfg.name)){keepBag();Object.assign(cfg,{name:freshName(),roaster:'',country:'',date:'',grind:''})}
+function brewNew(){if(midShot()||demo)return;sure();if(!emptyJar(cfg.name)){keepBag();Object.assign(cfg,{name:freshName(),roaster:'',country:'',date:'',grind:''})}
   ghost=null;note('none of these');applied();try{navigator.vibrate?.([40,60,40])}catch{}BN.shut();BN.enter();BN.say('Away you go. Name it later if you like.');if(M.s==='done')again_(true)}
 /* every shot follows the new name. If that coffee has a jar already they go into it, and take its details where they had none */
 function renameTo(old,nm){nm=nm.trim();if(!nm||nm===old)return 0;if(BAGS[nm]?.gone&&!BAGS[old]?.gone)delete BAGS[nm];const l=ofBag(old),b=ofBag(nm).length||BAGS[nm]?.t?{...setup(nm)}:null;
@@ -1487,7 +1496,7 @@ function plan(n){const b=setup(n);if(!b)return null;const g=BAGS[n]?.sig,all=ofB
   const l=all.filter(x=>(x.roast||'')===(b.date||'')&&+x.id>Date.now()-MONTH&&+x.rate>0),top=Math.max(0,...l.map(x=>+x.rate)),x=newest(l.filter(x=>+x.rate===top));
   return x?{p:recipeOf(x),id:x.id,why:`From your best shot, ${top===6?'the goddess':top+' out of 5'}, ${when(x)}`}:{p:as,why:'As last used. Grade a shot and the best one is used'}}
 const says=p=>[p.grind?'grind '+p.grind:'','1:'+(+p.ratio).toFixed(1),p.pre+' s pre'].filter(Boolean).join(', ');
-function brew(n){if(midShot()||demo)return;const q=plan(n);if(!q||!switchTo(n,true))return;
+function brew(n){if(midShot()||demo)return;const q=plan(n);if(q)sure();if(!q||!switchTo(n,true))return;
   RK.forEach(k=>cfg[k]=q.p[k]??cfg[k]);if(q.id&&shots.some(x=>x.id===q.id&&x.tr?.length>1))ghost=q.id;note('brew this one');applied();
   BN.shut();BN.enter();BN.say(`${n}.${cfg.grind?` Set the grinder to ${cfg.grind}.`:''}`);if(M.s==='done')again_(true)}
 const midShot=()=>['count','pre','shot'].includes(M.s);
@@ -1519,11 +1528,17 @@ async function relabel(files,id){let ok=false;try{await openPics;const f=files[0
   otg();jar();$('jd-m').textContent=ok?'The photo is on the jar.':no}
 /* a jar with too little for a shot is stored as empty: the last few grams are not kept */
 function emptied(){let c=false;for(const n in BAGS){const g=left(n);if(g!==null&&!BAGS[n].off&&shotsIn(n,g)<1){BAGS[n].off=Date.now();delete BAGS[n].left;c=true}}if(c)save('shot-bags',BAGS)}
-function otg(){emptied();const l=onTheGo(),c=cfg.name,z=empties();
+/* the jar picked out on the shelf. Picking starts nothing: the bean below brews it, stores it or deletes it.
+   Until one is picked it is the coffee in use */
+const NONE=' none';let SEL=null;
+const jarSel=()=>{const l=onTheGo();return SEL===NONE||l.includes(SEL)?SEL:l.includes(cfg.name)?cfg.name:null};
+const pickJar=n=>{SEL=n;try{navigator.vibrate?.(20)}catch{}otg();BN?.sync()};
+const brewPicked=()=>{const n=jarSel();SEL=null;n===NONE?brewNew():n&&brew(n)};
+function otg(){emptied();const l=onTheGo(),c=cfg.name,at=jarSel(),z=empties();
   $('otg-e').hidden=!z.length;$('otg-e').querySelector('summary').textContent=`Stored labels (${z.length})`;$('otg-e').querySelector('div').innerHTML=z.map(n=>`<button data-n="${esc(n)}">${esc(n)}</button>`).join('');
-  $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=q.grind?'grind '+q.grind:'',/* the ratio is kept inside the jar */
+  $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,sel=n===at,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=q.grind?'grind '+q.grind:'',/* the ratio is kept inside the jar */
       t=[d===null?'':d===1?'1 day old':d+' days old',g===null?'':g.toFixed(0)+' g left'].filter(Boolean).join(', ');
-    return`<button class="${on?'on':''}" data-n="${esc(n)}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,on)}<span class="cap"><b>${esc(n)}</b>${[[on?'In use':'',esc(s)].filter(Boolean).join(', '),esc(t)].filter(Boolean).join('<br>')}</span></button>`}).join('')+(l.length||z.length?`<button data-none aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(false,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
+    return`<button class="${sel?'on':''}" data-n="${esc(n)}" aria-pressed="${sel}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,sel)}<span class="cap"><b>${esc(n)}</b>${[[on?'In use':'',esc(s)].filter(Boolean).join(', '),esc(t)].filter(Boolean).join('<br>')}</span></button>`}).join('')+(l.length||z.length?`<button data-none class="${at===NONE?'on':''}" aria-pressed="${at===NONE}" aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(at===NONE,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
   $('otg-h').hidden=!l.length;$('otg-m').hidden=!(unbag||!l.length&&!z.length);$('otg-m').textContent=unbag?`${unbag} is off the shelf. Its label is stored, and its shots are still in the shot file.`:'Each coffee you use gets a jar here.';$('otg-u').hidden=!unbag;
   $('otg-x').hidden=!noName(c);$('otg-x').textContent=`Delete “${c}”`;
   $('jar-h').textContent=c?c+': recipe':'New jar'}
@@ -1541,20 +1556,20 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
   if(document.activeElement!==$('jd-g'))$('jd-g').value=dry||g===null?'':g.toFixed(0);$('jar-x').hidden=!jarPic(n)}
-/* one touch brews the coffee, a hold opens its jar, and a hold on the name under it renames it. The box to type in is
+/* a tap picks a jar out, and a second tap or a hold opens it. None of them brews. a hold on the name under it renames it. The box to type in is
    opened as the finger lifts, because a phone only brings up its keyboard for a touch. Moving the finger is scrolling, and does neither */
 {let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
- const open=(n,name)=>{if($('jd').open)return;off();held=true;
+ const open=(n,name,hold)=>{if($('jd').open)return;off();held=!!hold;
   if(name){const ev=['pointerup','pointercancel','touchend'],go=()=>{ev.forEach(k=>removeEventListener(k,go,true));setTimeout(()=>{if(J===n)$('jd-r').click()})};ev.forEach(k=>addEventListener(k,go,true))}
   unbag=null;J=n;try{navigator.vibrate?.(30)}catch{}$('jd-m').textContent='';jar();$('jd').showModal();$('jd').scrollTop=0};
- L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');if(b.dataset.n){const nm=!!e.target.closest('.cap');t=setTimeout(()=>open(b.dataset.n,nm),550)}};
+ L.onpointerdown=e=>{const b=e.target.closest('button');held=false;if(!b||e.button)return;clearTimeout(t);at=[e.clientX,e.clientY];b.classList.add('hold');if(b.dataset.n){const nm=!!e.target.closest('.cap');t=setTimeout(()=>open(b.dataset.n,nm,true),550)}};
  L.onpointermove=e=>{if(at&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10){off();held=true}};
  L.onpointerup=L.onpointercancel=L.onpointerleave=off;
  /* the finger that opened the jar is still down, and lifting it must not press whatever has appeared beneath */
  const D_=$('jd'),eat=e=>{if(held&&e.isTrusted&&e.detail){e.preventDefault();e.stopPropagation();if(e.type==='click')held=false}};
  D_.addEventListener('pointerdown',()=>{held=false},true);D_.addEventListener('mousedown',eat,true);D_.addEventListener('click',eat,true);
- L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n,!!e.target.closest('.cap'))};
- L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;b.dataset.n?brew(b.dataset.n):brewNew()}}
+ L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n,!!e.target.closest('.cap'),true)};
+ L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;const n=b.dataset.n??NONE;n!==NONE&&n===jarSel()?open(n):pickJar(n)}}
 $('jd-r').onclick=()=>{const old=J;$('jd').scrollTop=0;askIn($('jd-h'),noName(old)?'':old,'Name of the coffee',nm=>{if(J!==old||!nm||nm===old)return;const met=ofBag(nm).length>0;renameTo(old,nm);J=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:''})};
 $('jd-h').onclick=()=>$('jd-r').click();$('jd-h').oncontextmenu=e=>{if(!e.target.closest('input'))e.preventDefault()};
 $('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;askBag(null);otg()};
@@ -1585,7 +1600,8 @@ $('jd').addEventListener('change',e=>{const k=e.target.dataset.k,n=J;if(!k||!n)r
 $('jd').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)e.target.blur()});
 $('jd-ny').onclick=()=>{const q=newBag;askBag(null);if(q){freshBag(q.n);jar();otg()}};
 $('jd-nn').onclick=()=>{const q=newBag;askBag(null);if(!q)return;shots.forEach(x=>{if(q.ids.includes(x.id))x.roast=q.v});cache();list();jar();otg()};
-$('jar-f').onclick=()=>{const n=J;if(noBeans(n)){BAGS[n]={...BAGS[n]};delete BAGS[n].off;delete BAGS[n].left;save('shot-bags',BAGS);$('jd').close();return}if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;$('jd').close();$('otg').scrollIntoView({block:'start'})};
+$('jar-f').onclick=()=>{const n=J;if(noBeans(n)){BAGS[n]={...BAGS[n]};delete BAGS[n].off;delete BAGS[n].left;save('shot-bags',BAGS);$('jd').close();return}storeJar(n);$('jd').close()};
+function storeJar(n){if(n===cfg.name)keepBag();BAGS[n]={...BAGS[n],off:Date.now()};save('shot-bags',BAGS);unbag=n;otg();BN.sync();$('otg-m').scrollIntoView({block:'center'})}
 /* deleted means no jar and no label. Only the name is noted, because its shots stay in the file and would otherwise
    bring the jar back. Adding a jar with that name starts it afresh */
 $('jar-d').onclick=()=>{const n=J,b=$('jar-d');if(!n||midShot())return;if(b.textContent==='Delete'){b.textContent='Tap again to delete';return}
@@ -1593,7 +1609,7 @@ $('jar-d').onclick=()=>{const n=J,b=$('jar-d');if(!n||midShot())return;if(b.text
 /* an unnamed coffee has no jar to open, so the pantry has a button for it */
 $('otg-x').onclick=()=>{if(midShot()||demo||!noName(cfg.name))return;removed(cfg.name);jarForm(false)};
 function removed(n){dropPics(jarId(n));if(ofBag(n).length)BAGS[n]={gone:Date.now()};else delete BAGS[n];save('shot-bags',BAGS);unbag=null;
-  if(n===cfg.name){Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;applied()}}
+  if(n===cfg.name){Object.assign(cfg,{name:'',roaster:'',country:'',date:'',grind:''});ghost=null;applied()}otg();BN.sync()}
 /* asked for by name again, so it is wanted back on the shelf */
 function wanted(n){const b=BAGS[n];if(!b?.gone&&!b?.off)return;if(b.gone)delete BAGS[n];else{delete b.off;delete b.left}save('shot-bags',BAGS)}
 $('jar-c').onclick=()=>{wake();camOpen({one:jarId(J)})};
@@ -1604,7 +1620,7 @@ $('otg-u').onclick=()=>{if(unbag&&BAGS[unbag]){delete BAGS[unbag].off;save('shot
 /* the form for a new jar is folded away until it is wanted, to leave the page to the shelf. Closed without a name,
    the coffee that was in use comes back */
 let before=null;
-function jarForm(open){const f=$('jar-n');if(f.hidden!==open)return;f.hidden=!open;$('otg-n').textContent=open?'Close':'Add a jar';$('otg-n').setAttribute('aria-expanded',open);
+function jarForm(open){const f=$('jar-n');if(f.hidden!==open)return;f.hidden=!open;BN.sync();$('otg-n').textContent=open?'Close':'Add a jar';$('otg-n').setAttribute('aria-expanded',open);
   if(!open){const b=before;before=null;if(b&&!cfg.name&&!midShot()&&!demo){Object.assign(cfg,b.c);ghost=b.g;applied()}}}
 $('otg-n').onclick=()=>{if(!$('jar-n').hidden)return jarForm(false);if(midShot()||demo)return;
   unbag=null;keepBag();const c={name:cfg.name};BAGK.forEach(k=>c[k]=cfg[k]);before={c,g:ghost};
@@ -1958,7 +1974,8 @@ function paint(){
     $('hint').textContent='Lift everything off the scale, then set it back on to zero.';
     $('hint').classList.remove('vh')}
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
-  {const q=demo?null:M.ask;$('ask').hidden=!q;$('hint').hidden=!!q;
+  {const q=demo?null:M.ask,bq=!q&&M.brewQ;$('ask').hidden=!q&&!bq;$('hint').hidden=!!q;$('ask-n').textContent=bq?'No, select beans':'No';$('ask').classList.toggle('bq',!!bq);
+    if(bq){const t=`Are we still brewing ${cfg.name}?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else
     if(q){const t=q.k==='odd'?'These weights do not add up. Start again with an empty dosing cup?':q.k==='same'?'This is exactly the same weight as your dosing cup. Is that correct?'
       :(q.k==='cup'?!cups().length:q.k==='glass'&&!glasses().length)?`${q.w.toFixed(1)} g is ${q.w<USUAL[0]?'light':'heavy'} for a ${q.k==='cup'?'dosing cup':'shot glass'}. Is that correct?`
       :q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
@@ -2490,7 +2507,7 @@ $('d-note').onchange=e=>{if(D&&e.target.value!==(D.note||'')){D.note=e.target.va
 $('d-rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r;if(r){D.rate=D.rate===r?0:r;put(D);detail();verdict(D)}};
 $('d-ghost').onclick=()=>{ghost=ghost===D.id?null:D.id;save('shot-ghost',ghost);detail();dplot();list()};
 $('d-use').onclick=()=>{const same=D.name===cfg.name,b={...bagOf(D),...recipeOf(D)};if(!same){keepBag();ghost=D.id}else{b.date=b.date||cfg.date;b.roaster=b.roaster||cfg.roaster;b.country=b.country||cfg.country}
-  Object.assign(cfg,b,{name:D.name});applied();detail();dplot();$('d-use').textContent='Recipe set for next shot'};
+  Object.assign(cfg,b,{name:D.name});sure();applied();detail();dplot();$('d-use').textContent='Recipe set for next shot'};
 /* one signature recipe for each coffee. It is copied, so it outlives the shot it came from */
 $('d-sig').onclick=()=>{const n=D.name,s=BAGS[n]?.sig;BAGS[n]={...BAGS[n]};if(s?.id===D.id)delete BAGS[n].sig;else BAGS[n].sig={...recipeOf(D),id:D.id,at:Date.now()};save('shot-bags',BAGS);detail();otg()};
 let last=null,ut;
@@ -2709,7 +2726,7 @@ $('aexit').onclick=()=>{wake();if(M.s!=='done'||demo)return;
   scrollTo({top:0,behavior:'smooth'})};
 $('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||!x)return;x.rate=r;put(x);if(demo)clearTimeout(loopT);paint();verdict(x);if(demo&&!$('god').open)again()};
 /* a coffee with no jar yet is named in the form, so tapping its name opens it */
-$('bean').onclick=()=>{BN.page('set');if(!cfg.name||noName(cfg.name)){jarForm(true);$('jar-n').scrollIntoView({block:'center'})}};
+$('bean').onclick=()=>{BN.page('set');if(!cfg.name||noName(cfg.name)){BN.browse();jarForm(true);$('jar-n').scrollIntoView({block:'center'})}};
 const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['grinder','s-grinder'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
@@ -2722,7 +2739,7 @@ $('pvrun').disabled=(cfg.show===false);
   $('tn').setAttribute('aria-pressed',!!cfg.tone);if(!cfg.tone||!tnOK)toneOff();otg()};
 FL.forEach(([k,i,lo,hi])=>$(i).onchange=e=>{const v=k==='name'?e.target.value.trim():e.target.value;
   /* a name already in the file brings that coffee's own setting; a new one leaves the last coffee as it was */
-  if(k==='name'&&v&&v!==cfg.name)wanted(v);
+  if(k==='name'&&v&&v!==cfg.name){wanted(v);sure()}
   if(k==='name'&&v&&noName(cfg.name)&&v!==cfg.name){renameTo(cfg.name,v);return}
   if(v&&cfg.name&&['roaster','country','date'].includes(k)){const f=k==='date'?'roast':k;let c=0;for(const x of ofBag(cfg.name))if(!x[f]&&+x.id>Date.now()-MONTH&&(k!=='date'||new Date(v)<=+x.id)){x[f]=v;c++}if(c){cache();list()}}
   if(k==='name'&&v!==cfg.name){if(v&&ofBag(v).length&&switchTo(v))return;if(ofBag(cfg.name).length)keepBag();if(ghost){ghost=null;save('shot-ghost',null)}}
@@ -2821,6 +2838,11 @@ BN=(()=>{
       right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars()}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
       down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
       left:{word:'Shot settings',say:'Let go to open',do:()=>page('panel')}}),
+    shelf:()=>{const n=jarSel(),j=n&&n!==NONE;return{rest:(j?n+'. ':n?'No name yet. ':'')+'Tap for the menu',tap:toMenus,
+      up:{word:onTheGo().length?'Add another':'Add a jar',say:'Let go to add a jar',do:press('otg-n')},
+      right:n?{word:'Let\u2019s brew',say:'Let go to brew',do:brewPicked}:null,
+      left:j?{word:'Store jar',say:'Let go to store its label',do:()=>storeJar(n)}:null,
+      down:j?{word:'Delete jar',hold:1,say:'Keep holding to delete '+n,do:()=>removed(n)}:null}},
     ask:()=>({rest:'Push right for yes, left for no',
       right:{word:'Yes',say:'Let go for yes',do:press('ask-y')},left:{word:'No',say:'Let go for no',do:press('ask-n')}}),
     weigh:()=>({rest:TAP,tap:()=>menus(),
@@ -2906,7 +2928,9 @@ BN=(()=>{
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
   const back={menus:'Back to the menu',panel:'Back to shot settings',set:'Back to the pantry'};
-  function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set')jarForm(false);if(pg==='set')otg();
+  function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set'){jarForm(false);SEL=null}
+    /* however the pantry was reached, the dosing cup going on closes it and shows the weighing */
+    else if(top==='set'&&M.s==='cup'&&!demo&&$('jar-n').hidden)choosing=true;if(pg==='set')otg();
     $('menus').hidden=!layers.includes('menus');
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
@@ -2926,6 +2950,8 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
+  /* the middle of the pantry's bean closes it and leaves the menu showing, however the pantry was reached */
+  function toMenus(){const m=layers.includes('menus');up_();if(!m)setTimeout(menus,CW?0:80)}
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */
@@ -2937,8 +2963,8 @@ BN=(()=>{
    x.onclick=()=>{if(!held)up_()}}
   function home(t){$('anyb').hidden=true;const sp=$('splash');sp.hidden=false;sp.classList.remove('go');$('spsvg').innerHTML=ART.hero[1];$('cb-home').classList.add('on');homeStep=M.s;scrollTo(0,0);if(t)hush(t);sync()}
   const atHome=()=>!$('splash').hidden&&!$('splash').classList.contains('go');
-  const appScreen=()=>demo?'none':M.ask?'ask':M.s==='done'?'done':['cup','beans','grind','grounds','glass'].includes(M.s)?'weigh':'none';
-  make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);
+  const appScreen=()=>demo?'none':M.ask||(M.brewQ&&SC.on)?'ask':M.s==='done'?'done':['cup','beans','grind','grounds','glass'].includes(M.s)?'weigh':'none';
+  make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);make($('cb-set'),()=>'shelf');
   /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
      still be made without touching the phone */
   let choosing=false,want=false;
@@ -2951,8 +2977,11 @@ BN=(()=>{
       tray=a.height?a.top+a.height/2+(189-115)*Math.min(a.width/320,a.height/230)-6:b-96,S=document.body.style;
     S.setProperty('--offb',(b+scrollY).toFixed(0)+'px');S.setProperty('--offh',Math.max(96,b-tray).toFixed(0)+'px')}
   {const o=new ResizeObserver(offAt);['app','art','br'].forEach(i=>o.observe($(i)))}
-  function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+  function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+      /* the cup went on with another jar picked out, so that is the coffee it is for */
+      if(n&&n!==cfg.name){SEL=n;brewPicked();return}
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
+    const sh=document.body.dataset.page==='set'&&$('jar-n').hidden;$('cb-set').hidden=!sh;document.body.toggleAttribute('data-shelf',sh);
     const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
     $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-off',k==='weigh'&&!SC.on);offAt();document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */

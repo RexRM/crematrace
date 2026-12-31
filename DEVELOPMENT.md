@@ -78,13 +78,21 @@ when **Done** is pressed. Then the pantry opens to choose the coffee. Putting th
 
 ## The bean pantry
 
-**Brew** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to brew it. Hold it to
-open. Hold the name under it to rename it.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
+**Brew** and **Next shot** open the pantry, so every brew starts by choosing a coffee. **Tap a jar to pick it, and tap it again to open it.
+Hold the name under it to rename it.** Putting the dosing cup on without choosing carries on with the last coffee, so nothing has to be touched. The pantry is
 also in the menu, and behind the coffee's name on a weighing screen.
 
 **Add a jar** opens the form for a new coffee, which is folded away otherwise. Closing it without a name leaves things as they were.
 
-**None of these** goes straight to weighing with a coffee that has no name yet. It is logged as, for example, "Unnamed, 29 Dec", and has no
+The pantry has its own bean, which acts on the jar picked out: right is **Let's brew**, up **Add another**, left **Store jar**, and down, held,
+**Delete jar**. A tap in the middle closes the pantry and goes back to the menu. The dosing cup going on closes the pantry
+and shows the weighing, with the jar picked, or the last coffee if none was.
+
+If no coffee has been chosen for this shot, the cup going on brings up **Are we still brewing ...?** **Yes** carries on. **No, select beans**
+opens the pantry, and **Let's brew** there goes straight back to the weighing. Only a tap answers it. Beans poured in meanwhile are weighed as
+usual, and the question stays up until the shot glass is zeroed.
+
+**None of these**, picked and brewed, goes straight to weighing with a coffee that has no name yet. It is logged as, for example, "Unnamed, 29 Dec", and has no
 jar. Give it a name, by tapping it at the top of the weighing screen or from one of its shots, and it gets a jar: its shots follow, and if the
 name is one already in the pantry they join that jar. While it is in use a button in the pantry deletes it; its shots stay in the file.
 
@@ -92,7 +100,7 @@ An open jar shows when it was roasted and how many days ago, what is left, and t
 Everything on it can be changed there: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
 roaster and country go to all of that coffee's shots. If a new roast date could be either a correction or a new bag, it asks.
 
-A tap, or **Let's brew this one** in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
+**Let's brew**, on the bean or in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
 pre-infusion, guide flow and the line on the graph, and says what to set the grinder to. The recipe is one
 typed in since the last shot, if there is one. After that it is the coffee's signature recipe, if one is saved from a shot's
 page, or else the best-scoring shot from this bag. The jar says which.
