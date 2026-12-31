@@ -25,6 +25,10 @@ and hold for **Discard**. There is no bean during a shot, so hands stay on the l
 
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.
 
+**Wipe or move scale**, in Maintenance and on the weighing screens, stops the weighing while the scale is
+wiped, lifted or moved. Press Done when it is back and empty. If the scale's own zero moves without
+the app seeing it, a cup of grounds that reads exactly one cup heavy is put right rather than refused.
+
 With auto start on, zeroing the glass starts one countdown to the first press, with a traffic light: red for
 the first five seconds, red and amber together for hands on the levers, green to press. The simulator and a hand-pressed
 **Start** show the same order in a shorter countdown. With no pre-infusion, flashing red takes the place of red and amber, because full pressure comes first. **Pause** works throughout, and

@@ -231,7 +231,7 @@ h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:4px 0 0;font-weight:70
 <div><h1 id="title" aria-live="polite">Put your cup on</h1><p id="hint">It zeroes itself when the weight settles.</p>
 <div id="ask" hidden><p id="ask-t" role="alert"></p><div class="row"><button id="ask-y">Yes</button><button id="ask-n">No</button></div></div></div>
 <button id="lowb" role="status" hidden></button>
-<div id="wpw" hidden><button id="wpb">Wipe<br>scale</button></div>
+<div id="wpw" hidden><button id="wpb">Wipe or<br>move scale</button></div>
 <svg id="art" viewBox="0 0 320 230" role="img" aria-label=""></svg>
 <div id="br"><div id="big">0.0<small>g</small></div>
 <svg id="tl" viewBox="30 -14 140 320" aria-hidden="true" hidden></svg>
@@ -635,7 +635,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <dialog id="va" aria-labelledby="va-h"><div class="in"><h2 id="va-h"></h2><p id="va-p"></p><b id="va-w"></b>
 <label>Or type its weight, g<input id="va-v" type="number" inputmode="decimal" step="0.1" min="10" max="600"></label><p id="va-m" role="status"></p>
 <div class="row"><button id="va-x">Cancel</button><button id="va-s">Save</button></div></div></dialog>
-<dialog id="wp" aria-labelledby="wp-l"><div class="in"><h2 id="wp-l">Wipe the scale</h2>
+<dialog id="wp" aria-labelledby="wp-l"><div class="in"><h2 id="wp-l">Wipe or move the scale</h2>
 <p id="wp-p" role="status"></p><button id="wp-go">Done</button><button id="wp-x" style="width:100%;margin-top:12px">Go back</button></div></dialog>
 <dialog id="dq" aria-labelledby="dq-l"><form method="dialog" class="in"><h2 id="dq-l">Simulator</h2>
 <p id="dq-p">Paused. Nothing is saved here.</p><div class="row"><button value="go">Carry on</button><button value="again">Start it again</button></div>
@@ -647,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.6';
+const VER='28.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1312,7 +1312,7 @@ function sample(raw){
     if(M.came&&!M.ask&&raw>10&&net()-M.came>5){note('first shot: came back at '+M.came.toFixed(1)+', now '+net().toFixed(1)+' | '+tareState());ask('odd',net())}}
   else if(s!=='beans')M.gone=false,M.came=null;
   if(M.ask?.k==='odd')return;
-  if(!demo&&(s==='cup'&&!cups().length||s==='glass'&&!glasses().length&&!cfg.same)&&M.arm&&!M.rough&&settled(15)&&raw>=5&&raw<=10)tell(`${raw.toFixed(1)} g is too light for a cup. If the scale is wet, tap Wipe scale.`);
+  if(!demo&&(s==='cup'&&!cups().length||s==='glass'&&!glasses().length&&!cfg.same)&&M.arm&&!M.rough&&settled(15)&&raw>=5&&raw<=10)tell(`${raw.toFixed(1)} g is too light for a cup. If the scale is wet, tap Wipe or move scale.`);
   const w=net(),on=M.arm&&settled(8);
   /* A cloth pushes the empty scale far below nought, or far above any cup. Beans being poured do neither.
      So what is left after a wipe is water, and is taken as the empty scale. It is forgotten once the scale
@@ -1332,7 +1332,7 @@ function sample(raw){
     /* swapped straight for the vessel this step wants: its weight is right, so the nought is too */
     else if(Math.abs(raw-M.stuck)>5&&(M.refused||s==='cup'&&near(cups(),raw)||s==='glass'&&near(glasses(),raw))){note('swapped without emptying, '+raw.toFixed(1)+(M.refused?' after a No':' is known'));M.refused=false;M.arm=true;M.say='';M.stuck=null}
     else if(Math.abs(raw-M.stuck)>5&&!M.say.startsWith('That')){if(!/add up/.test(M.say)){note('weight does not add up: '+M.stuck.toFixed(1)+' then '+raw.toFixed(1)+' | '+tareState());beep(440,.16,2)}
-      tell(`${raw.toFixed(1)} g does not add up. Tap Wipe scale to start again from an empty scale.`)}}
+      tell(`${raw.toFixed(1)} g does not add up. Tap Wipe or move scale to start again from an empty scale.`)}}
   /* the usual cup was zeroed by hand before the app caught it: this small weight is beans */
   if(!demo&&s==='cup'&&!M.rough&&cfg.cup&&SC.v>0&&settled(8)&&raw>6&&raw<Math.min(25,cfg.cup*.6)){M.base=null;SC.off+=cfg.cup;note('known cup zeroed by hand, +'+cfg.cup.toFixed(1)+' | '+tareState());M.cup=M.tare=cfg.cup;M.raw=raw+cfg.cup;beep(880);go(M.skip?'grind':'beans');M.last=raw;M.guess=raw;return}
   if(s!=='beans')M.guess=null;
@@ -1353,6 +1353,13 @@ function sample(raw){
     if(glassHere(raw)){tell("That\u2019s your shot glass. Waiting for the cup with the ground coffee in it.");return}
     /* the tray came back along with the cup: grounds cannot outweigh the beans by exactly the tray */
     if(!demo&&M.mat&&M.dose&&w-M.dose>5&&Math.abs(w-M.mat-M.dose)<3){SC.off-=M.mat;note('tray back under the cup, less '+M.mat.toFixed(1)+' | '+tareState());M.mat=0;M.raw=SC.v+SC.off;M.buf=[];return}
+    /* The scale's own zero can move while the app is not watching: a tare by hand during a wipe,
+       or the scale lifted and set down. Every reading is then one whole cup too heavy, the cup of
+       grounds is rejected as nonsense and the shot cannot go on. One known cup too heavy with the
+       remainder matching the beans is a signature, not a coincidence, so it is put right here. */
+    if(!demo&&M.dose&&w-M.dose>5){const c=cups().find(x=>x>10&&Math.abs(w-x-M.dose)<3);
+      if(c){SC.off-=c;note('the scale zero had moved by a whole cup, '+c.toFixed(1)+' taken off | '+tareState());
+        M.raw=SC.v+SC.off;M.buf=[];return}}
     /* far more than the beans were is no coffee: it is a tamper, a glass or some other cup */
     if(!demo&&w>(M.dose||MAXB)+10){tell(`${raw.toFixed(1)} g is not your dosing cup with the grounds in. Take it off and put the cup on.`);return}
     beep(660);go('grounds');M.last=w}}
@@ -2605,14 +2612,14 @@ $('md').addEventListener('close',()=>{if($('md').returnValue!=='ok')return;const
   else if(M.s==='beans'){M.dose=v;M.typedD=true;M.tare=M.cup;M.arm=M.raw<5;beep(880);go('grind')}
   else{M.ground=v;M.typedG=true;if(!M.dose)M.dose=v;beep(880);go('glass')}});
 $('fin').onclick=()=>{if(M.s==='shot'||M.s==='pre')finish()};
-/* Wipe scale: nothing is weighed until Done, whatever is done to the scale. Then the empty tray is nought again and
+/* Wipe or move scale: nothing is weighed until Done, whatever is done to the scale. Then the empty tray is nought again and
    the same step carries on. Beans or grounds already in the cup are weighed again when the cup goes back */
 const WIPE=['cup','beans','grind','grounds','glass','ready'];
 let openWipe;
 {let was=0,busy=false,sure=null,next=false;const say=t=>$('wp-p').textContent=t;
  $('wpb').onclick=()=>openWipe(false);
  openWipe=n=>{wake();next=n;was=SC.off;busy=false;sure=null;SC.pend=null;$('wp-go').textContent='Done';note('wipe: weighing off at '+M.s+' | '+tareState());
-   say(n?'Lift off the cup and wipe the scale, then press Done for the next shot.':'Take everything off and wipe away. Nothing is being weighed.');$('wp-x').textContent=n?'Back to this shot':'Go back';$('wp').showModal()};
+   say(n?'Lift off the cup, then wipe or move the scale. Press Done for the next shot.':'Take everything off, then wipe it or move it where you want. Nothing is being weighed.');$('wp-x').textContent=n?'Back to this shot':'Go back';$('wp').showModal()};
  const done=async()=>{if(busy)return;busy=true;$('wp-go').textContent='Settling\u2026';
    const b=[];for(let i=0;i<60&&$('wp').open;i++){b.push(SC.v);const l=b.slice(-10);if(l.length===10&&Math.max(...l)-Math.min(...l)<.25)break;await wait(100)}
    busy=false;$('wp-go').textContent='Done';if(!$('wp').open)return;
