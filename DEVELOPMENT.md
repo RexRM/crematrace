@@ -20,7 +20,7 @@ One control, a coffee bean. The front page has **Menu**, which leads to **Brew**
 On a weighing screen, **tap the bean for the menu, hold it to exit**. In the menu, a tap goes back.
 Pushing left on the first weighing step goes back to the menu, which is where Brew is reached from. Brew opens the jars on top of the menu, so its back tab returns there too. Leaving the simulator returns to the menu as well.
 It is also pushed like a joystick: right goes on, left goes back or out, and up does the useful thing on that
-screen. Anything marked "hold" has to be held. A finished shot is saved whatever you do next, unless you push left
+screen. A tap does one thing only: it cannot also press a word on the screen it opens. Anything marked "hold" has to be held. A finished shot is saved whatever you do next, unless you push left
 and hold for **Discard**. There is no bean during a shot, so hands stay on the levers.
 
 With the portafilter loaded, place the shot glass or cup on the scale to activate CremaTrace.

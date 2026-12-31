@@ -647,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.0';
+const VER='29.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2794,6 +2794,12 @@ BN=(()=>{
       left:{word:'Discard',hold:1,say:'Keep holding to discard',do:press('a-bin')}})};
   let over='',overT=0,layers=[],homeStep=null,wasAsk=false;
   const all=[];
+  /* A tap acts as the finger lifts, and the phone sends its click a moment later to whatever is under the
+     finger by then. A tap that changes the screen so pressed a word on the next one: Connect scale after
+     the menu closed, Maintenance after it opened. The click belonging to a tap already acted on is dropped */
+  let spent=false;
+  addEventListener('pointerdown',()=>{spent=false},true);
+  addEventListener('click',e=>{if(!spent||!e.detail)return;spent=false;e.stopImmediatePropagation();e.preventDefault()},true);
   const hush=(t,ms=2200)=>{over=t;clearTimeout(overT);overT=setTimeout(()=>{over='';draw()},ms);draw()};
   const draw=()=>all.forEach(b=>b.draw());
 
@@ -2835,7 +2841,7 @@ BN=(()=>{
       if(far>=22)aimed=true;
       arm(far<22?null:Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'));draw_()};
     grip.onpointerup=e=>{if(!st||e.pointerId!==st[2])return;const s=now_();
-      if(mid)rest();else if(dir&&!s?.[dir]?.hold)fire(dir);else if(!dir&&!aimed&&s?.tap)fire('tap');else rest()};
+      if(mid)rest();else if(dir&&!s?.[dir]?.hold)fire(dir);else if(!dir&&!aimed&&s?.tap){spent=true;fire('tap')}else rest()};
     grip.onpointercancel=rest;grip.oncontextmenu=e=>e.preventDefault();
     grip.onclick=e=>{if(e.detail===0){on=which()+M.s;if(now_()?.tap)fire('tap')}};
     grip.onkeydown=e=>{const d={ArrowUp:'up',ArrowRight:'right',ArrowDown:'down',ArrowLeft:'left'}[e.key];if(!d||e.repeat)return;e.preventDefault();on=which()+M.s;fire(d)};
