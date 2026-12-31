@@ -80,6 +80,8 @@ body[data-step=glass] #pi button,body[data-step=glass] #ri button{min-height:50p
 body[data-step=glass]:not([data-off]) .cb-s .cb-up{display:none}
 @media (max-height:700px){body[data-cb] #art{min-height:64px}body[data-step=glass] .cb-s{--S:100px}.cb-s .cb-left,.cb-s .cb-right{min-height:60px}body[data-step=glass] #pi b,body[data-step=glass] #ri b{font-size:30px}body[data-step=glass] #art{display:none}}
 body[data-step=ask] .cb-s .cb-up,body[data-step=ask] .cb-s .cb-down{display:none}
+/* with no drawing to sit beside, Wipe or move scale takes a row of its own */
+body[data-step=ask] .cb-s{--S:88px}body[data-step=ask]:has(#pi:not([hidden])) #art{display:none}body[data-step=ask]:has(#pi:not([hidden])) #wpw{height:auto;margin:0}body[data-step=ask]:has(#pi:not([hidden])) #wpb{position:static;width:100%;min-height:48px}@media (max-height:760px){body[data-step=ask] #art{display:none}body[data-step=ask] #wpw{height:auto;margin:0}body[data-step=ask] #wpb{position:static;width:100%;min-height:48px}}
 
 #cb-sim{border:0;background:none;color:inherit;opacity:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;min-height:48px;margin-top:4px;pointer-events:none;transition:opacity .55s ease}
 #cb-home.on~#cb-sim{opacity:1;pointer-events:auto}
@@ -660,7 +662,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.4';
+const VER='29.5';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2843,8 +2845,8 @@ BN=(()=>{
       right:n?{word:'Let\u2019s brew',say:'Let go to brew',do:brewPicked}:null,
       left:j?{word:'Store jar',say:'Let go to store its label',do:()=>storeJar(n)}:null,
       down:j?{word:'Delete jar',hold:1,say:'Keep holding to delete '+n,do:()=>removed(n)}:null}},
-    ask:()=>({rest:'Push right for yes, left for no',
-      right:{word:'Yes',say:'Let go for yes',do:press('ask-y')},left:{word:'No',say:'Let go for no',do:press('ask-n')}}),
+    /* only for Are we still brewing: Yes and No are the buttons above it, and this is for neither */
+    ask:()=>({rest:'Neither? '+TAP,tap:()=>menus(),left:{word:'Back',say:'Let go to go back',do:press('back')}}),
     weigh:()=>({rest:TAP,tap:()=>menus(),
       up:!SC.on?{word:SC.dev?'Reconnect':'Connect scale',say:'Let go to connect',do:press('con')}
         :M.s==='glass'?null:{word:'Type the weight',say:'Let go to type it',do:press('man')},
@@ -2967,7 +2969,7 @@ BN=(()=>{
   make($('cb-home'),()=>'home');make($('cb-menus'),()=>'menus');make($('cb-app'),appScreen);make($('cb-set'),()=>'shelf');
   /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
      still be made without touching the phone */
-  let choosing=false,want=false;
+  let choosing=false,want=false,early=false;
   /* Brew is reached from the menu, so the jars open on top of it rather than instead of it: the
      back tab then reads Back to the menu and goes there, instead of dropping to the weighing
      screen the user has not asked for yet. */
@@ -2977,13 +2979,18 @@ BN=(()=>{
       tray=a.height?a.top+a.height/2+(189-115)*Math.min(a.width/320,a.height/230)-6:b-96,S=document.body.style;
     S.setProperty('--offb',(b+scrollY).toFixed(0)+'px');S.setProperty('--offh',Math.max(96,b-tray).toFixed(0)+'px')}
   {const o=new ResizeObserver(offAt);['app','art','br'].forEach(i=>o.observe($(i)))}
-  function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
+  /* the menu was opened before the cup went on. The shot starts all the same, so the menu must not be left covering
+     it. Another page is left alone while it is being read, and closing it goes to the weighing. A menu opened
+     once the weighing has begun stays until it is closed */
+  function sync(){if(!layers.length||demo)early=false;else if(M.s==='cup'&&!M.ask)early=true;
+    else if(early&&layers.at(-1)==='menus'){early=false;note('menu closed for the cup');for(let i=layers.length;i--;)up_()}
+    if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=early=false;const n=SEL;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
       /* the cup went on with another jar picked out, so that is the coffee it is for */
       if(n&&n!==cfg.name){SEL=n;brewPicked();return}
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
     const sh=document.body.dataset.page==='set'&&$('jar-n').hidden;$('cb-set').hidden=!sh;document.body.toggleAttribute('data-shelf',sh);
-    const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
-    $('cb-app').hidden=k==='none'||k==='ask';document.body.toggleAttribute('data-off',k==='weigh'&&!SC.on);offAt();document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
+    const k=appScreen();if(demo)$('anyb').hidden=true;/* a question about a weight has its own Yes and No buttons, so the bean steps aside for it */
+    $('cb-app').hidden=k==='none'||k==='ask'&&!!M.ask;document.body.toggleAttribute('data-off',k==='weigh'&&!SC.on);offAt();document.body.toggleAttribute('data-cb',k!=='none');document.body.dataset.step=k==='none'?'':k==='ask'?'ask':M.s;
     /* hands-free still means hands-free: a cup on the scale starts the shot from the start page too */
     if(atHome()&&!layers.length&&!demo){if(homeStep===null)homeStep=M.s;if(M.s!==homeStep){homeStep=null;$('sp-con').click()}}else if(!atHome())homeStep=null;
     draw()}
@@ -2991,7 +2998,7 @@ BN=(()=>{
   if(EXITED){note('started afresh after Exit');setTimeout(()=>{if(atHome())hush(EXITED.some(r=>String(r[1]).includes('exit: scale disconnected'))?'Scale disconnected. Swipe up to leave':'Swipe up to leave CremaTrace',8000)},1300)}
   /* the front page with the menu open: where Brew and the simulator are both reached from,
      so where leaving either of them lands */
-  return{sync,page,home,toMenu:()=>{home();menus()},say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
+  return{sync,page,home,toMenu:()=>{home();menus()},say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=early=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
 BN.sync();
 
 navigator.storage?.persist?.().catch(()=>{});

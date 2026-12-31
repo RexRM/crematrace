@@ -87,10 +87,12 @@ also in the menu, and behind the coffee's name on a weighing screen.
 The pantry has its own bean, which acts on the jar picked out: right is **Let's brew**, up **Add another**, left **Store jar**, and down, held,
 **Delete jar**. A tap in the middle closes the pantry and goes back to the menu. The dosing cup going on closes the pantry
 and shows the weighing, with the jar picked, or the last coffee if none was.
+It closes the menu too, if that was open first. Any other page stays open, and closing it goes to the weighing.
 
 If no coffee has been chosen for this shot, the cup going on brings up **Are we still brewing ...?** **Yes** carries on. **No, select beans**
 opens the pantry, and **Let's brew** there goes straight back to the weighing. Only a tap answers it. Beans poured in meanwhile are weighed as
 usual, and the question stays up until the shot glass is zeroed.
+If the answer is neither, the bean under the question has **Back**, a tap for the menu, and a hold to exit.
 
 **None of these**, picked and brewed, goes straight to weighing with a coffee that has no name yet. It is logged as, for example, "Unnamed, 29 Dec", and has no
 jar. Give it a name, by tapping it at the top of the weighing screen or from one of its shots, and it gets a jar: its shots follow, and if the
@@ -160,6 +162,12 @@ on its own.
 The last few sessions are kept on the device and included, so it still helps after the app has been closed or updated.
 
 The report contains no personal information beyond the shot settings in use at the time.
+
+## Troubleshooting
+
+**The scale drops out while it is being cleaned.** Heavy wiping or pressing on the scale may break its Bluetooth
+link. Use a light, damp cloth. The weighing screen says "Lost the scale. Trying to get it back." and the
+app reconnects by itself. After a big disruption, switch the scale off and on, and restart the app.
 
 ## Known limits
 
