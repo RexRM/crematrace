@@ -353,7 +353,7 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #log .s.g{background:#ffe9a8;box-shadow:0 0 0 8px #ffe9a8;position:relative}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
-#ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600;overflow-wrap:anywhere}#ask.bq #ask-n{font-size:21px}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}
+#ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600;overflow-wrap:anywhere}#ask.bq #ask-n{font-size:21px}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}#ask.odd #ask-n{order:-1;background:#ffc93c;border-color:#ffc93c;color:#1c1503}#ask.odd #ask-y{background:none;border-color:currentColor;color:inherit;font-size:21px}
 #dq,#rsd,#wp,#va,#vp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
 #dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop,#vp::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
@@ -662,7 +662,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='29.7';
+const VER='29.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1025,9 +1025,18 @@ function vessel(k,raw){
   if(!cup&&cfg.same&&near(cups(),raw))return true;
   if(!cup&&near(cups(),raw)){M.ask=null;tell("That\u2019s your dosing cup. Waiting for the glass.");return false}
   ask(k,raw);return false}
+/* the usual cup put on with the beans already in it: heavier than the cup by about one dose. The last cup used comes
+   first, then any other, but only if no other fits. A known cup or glass is itself, and a question already asked, or
+   Back pressed on this guess, means it was something else */
+function beansIn(w){if(demo||M.skip||M.ask||M.noMix||near(cups(),w)||near(glasses(),w))return 0;
+  const f=c=>w-c>=5&&w-c<=MAXB+2,l=[...new Set(cups().filter(c=>c>10&&f(c)))];
+  return cfg.cup>10&&f(cfg.cup)?cfg.cup:l.length&&Math.max(...l)-Math.min(...l)<SAME?l[0]:0}
+function cupBeans(raw,c){const b=M.base;if(b&&Math.abs(b)<5){rebase(b);raw-=b}
+  M.raw=raw;M.buf=[];M.cup=M.tare=c;note('usual cup with beans in, '+raw.toFixed(1)+' less '+c.toFixed(1)+' | '+tareState());beep(880);
+  go('beans');M.mix=true;paint()}
 /* the empty scale may have drifted since it was last zeroed. That drift is not part of the cup: left in,
    it came off the grounds later, once the empty scale had been put right for them */
-function takeCup(w){const b=M.base;
+function takeCup(w){const b=M.base;M.mix=M.noMix=false;
   if(!demo&&b&&Math.abs(b)<5){rebase(b);w-=b;note('empty scale was at '+b.toFixed(1)+', taken off the cup')}
   /* Known cup weights guard the branches that can otherwise absorb a cup into the offset.
   /* The rebase branch puts the cup's weight into SC.off when everything is lifted off. If the
@@ -1358,9 +1367,11 @@ function sample(raw){
   else if(M.guess!=null&&settled(8)){const d=net();if(d<26&&d>-15)M.guess=d;
     else if(Math.abs(d-M.guess-M.cup)<3){const c=M.cup;note('that was water, not beans: the cup has only just arrived');SC.off-=c;rebase(M.guess);M.guess=null;M.tare=0;M.last=M.cand=null;M.buf=[];M.arm=true;go('cup');M.raw=c;return}}
   if(s==='cup'){if(M.zeroing)return;
+    const mix=on&&beansIn(raw-(M.base&&Math.abs(M.base)<5?M.base:0));
+    if(mix)return cupBeans(raw,mix);
     if(on&&raw>10&&(demo||vessel('cup',raw-(M.base&&Math.abs(M.base)<5?M.base:0)))){takeCup(raw);
       /* let the zeroed cup be seen before the beans arrive */
-      if(demo){M.zeroing=true;paint();setTimeout(()=>{M.zeroing=false;go(M.skip?'grind':'beans')},1400)}
+      if(demo){M.zeroing=true;paint();setTimeout(()=>{if(!demo||!M.zeroing)return;M.zeroing=false;go(M.skip?'grind':'beans')},1400)}
       else go(M.skip?'grind':'beans')}}
   else if(s==='beans'){
     if(w<-M.cup*.6&&hasWeight()){
@@ -1398,7 +1409,7 @@ function sample(raw){
         /* in the demo nobody is watching a real scale, so pause on the zero or it is never seen */
         if(demo){M.zeroing=true;paint();
           /* nobody presses Start in the simulator, so do not sit on that frame */
-          setTimeout(()=>{M.zeroing=false;go('ready');start()},1500)}else go('ready')}}}
+          setTimeout(()=>{if(!demo||!M.zeroing)return;M.zeroing=false;go('ready');start()},1500)}else go('ready')}}}
   else if(s==='ready'){if(w<-15){if(++M.low>2)go('glass')}else M.low=0;
     /* something was zeroed before the glass arrived, so zero again with the glass on */
     if(!demo&&w>15&&settled(12)&&!SC.pend){M.tare=raw;M.vessel=null;M.since=now();note('glass added at ready '+raw.toFixed(1)+' | '+tareState());zero();beep(880)}
@@ -1442,7 +1453,7 @@ function finish(lift){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
 /* led: the red has already been shown. If not, as in the simulator or when Start is pressed, the countdown opens with it */
 function start(led){if(M.s!=='ready')return;M.led=led===true;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
-function restart(){if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=false;M.arm=true;go('cup');status()}
+function restart(){if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=M.mix=M.noMix=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
@@ -1977,12 +1988,14 @@ function paint(){
   if(!demo&&!M.arm&&M.raw>=5&&['cup','glass','beans','grounds'].includes(s)){
     $('hint').textContent='Lift everything off the scale, then set it back on to zero.';
     $('hint').classList.remove('vh')}
+  if(M.mix&&s==='beans'&&!demo){$('hint').textContent=`Your ${M.cup.toFixed(1)} g cup, with beans in. Lift it off when you are happy. A different cup? Go Back.`;$('hint').classList.remove('vh')}
   if(M.say&&!demo){$('hint').textContent=M.say;$('hint').classList.remove('vh')}
-  {const q=demo?null:M.ask,bq=!q&&M.brewQ;$('ask').hidden=!q&&!bq;$('hint').hidden=!!q;$('ask-n').textContent=bq?'No, select beans':'No';$('ask').classList.toggle('bq',!!bq);
+  {const q=demo?null:M.ask,bq=!q&&M.brewQ;$('ask').hidden=!q&&!bq;$('hint').hidden=!!q;/* with a cup already known, some other weight is more likely not a dosing cup at all, so starting again comes first */
+    const odd=!!q&&q.k==='cup'&&cups().length>0;$('ask-y').textContent=odd?'It\u2019s a new empty cup':'Yes';$('ask-n').textContent=bq?'No, select beans':odd?'Restart':'No';$('ask').classList.toggle('bq',!!bq);$('ask').classList.toggle('odd',odd);
     if(bq){const t=`Are we still brewing ${cfg.name}?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else
     if(q){const t=q.k==='odd'?'These weights do not add up. Start again with an empty dosing cup?':q.k==='same'?'This is exactly the same weight as your dosing cup. Is that correct?'
       :(q.k==='cup'?!cups().length:q.k==='glass'&&!glasses().length)?`${q.w.toFixed(1)} g is ${q.w<USUAL[0]?'light':'heavy'} for a ${q.k==='cup'?'dosing cup':'shot glass'}. Is that correct?`
-      :q.k==='cup'?`${q.w.toFixed(1)} g. Is this a new dosing cup?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
+      :q.k==='cup'?`${q.w.toFixed(1)} g is not your usual dosing cup. Take it off and restart?`:q.k==='glass'?`${q.w.toFixed(1)} g. Is this a new shot glass?`
       :`Your grind is heavier than your beans: ${q.w.toFixed(1)} g from ${M.dose.toFixed(1)} g. Is this correct?`;if($('ask-t').textContent!==t)$('ask-t').textContent=t}else $('ask-t').textContent=''}
   if(s==='ready'&&cfg.auto&&!demo)$('hint').textContent=lead();
   $('go').textContent=(s==='count'||(s==='ready'&&cfg.auto&&!demo&&!M.hold))?'Pause':'Start';
@@ -2708,7 +2721,7 @@ let openWipe;
 $('back').onclick=()=>{const b=backTo[M.s];if(!b)return;note('back pressed');if(b==='ready'){M.hold=true;return go(b)}
   /* going back from a guess that the cup was zeroed by hand says that it was wrong, so it is undone */
   if(b==='cup'&&!demo&&M.guess!=null){SC.off-=M.cup;M.guess=null;M.rough=true;M.buf=[];M.raw=SC.v+SC.off;note('guess undone | '+tareState())}
-  M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
+  if(b==='cup'&&M.mix)M.noMix=true;M.tare=b==='cup'?0:M.cup;if(demo)sim.to=sim.raw=b==='beans'?CUP:0;M.arm=!demo&&M.raw>=5?false:true;go(b)};
 /* written as it is typed, so putting the cup on mid-sentence loses nothing */
 let noteT=0;$('a-note').oninput=e=>{const x=M.rec;if(!x||demo)return;x.note=e.target.value;clearTimeout(noteT);noteT=setTimeout(()=>{if(shots.includes(x))put(x)},400)};
 /* the shot is already in the file by now; this only moves on. Anything still on the pan
@@ -2772,8 +2785,20 @@ $('shw').onclick=()=>{cfg.show=(cfg.show===false);save('shot-cfg',cfg);fill();
 $('snd').onclick=()=>{wake();cfg.snd=!cfg.snd;save('shot-cfg',cfg);fill();beep(880)};
 $('tn').onclick=()=>{wake();cfg.tone=!cfg.tone;save('shot-cfg',cfg);fill();
   psay(cfg.tone?'Guide tone on. Two notes during the shot: in tune means the flow is right, flat means too gentle, sharp means too hard. The pulse quickens as the target nears.':'Guide tone off.')};
+/* the simulator is running, but the real scale is still listening. The dosing cup going on an empty scale means a real
+   shot is wanted, so the simulator stops and the cup is weighed. It has to be the usual cup, with or without beans in
+   it, so that a hand, a cloth or the shot glass does not end a run. Before the first shot any likely cup will do */
+let rB=[],rE=null;
+function realCup(){if(!SC.on||!SC.n||SC.hold||now()-SC.seen>1){rB=[];rE=null;return}
+  rB.push(SC.v+SC.off);if(rB.length>12)rB.shift();
+  if(rB.length<12||Math.max(...rB)-Math.min(...rB)>.2)return;
+  const w=rB.at(-1);if(Math.abs(w)<5){rE=w;return}if(rE===null)return;
+  const g=w-rE,k=cups();if(k.length?!k.some(c=>g>c-SAME&&g<c+MAXB+2)||near(glasses(),g)&&!near(k,g):g<USUAL[0]||g>USUAL[1])return;
+  const e=rE;note('simulator stopped for the real cup '+g.toFixed(1)+' | '+tareState());
+  if($('dq').open)$('dq').close();setDemo(false);chosen=false;M.base=e}
 let lastT=now(),hzT=now();
 setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
+  if(demo)realCup();else if(rE!==null){rB=[];rE=null}
   /* paused: carry every clock forward with the wall clock so nothing ages while you decide */
   if(demo&&paused){M.t0+=dt;M.since+=dt;autoT+=dt;if(M.quiet)M.quiet+=dt;if(M.lift)M.lift+=dt;if(M.prev)M.prev+=dt;return}
   /* if this ever fires, the trace had stopped arriving and pre-infusion would otherwise

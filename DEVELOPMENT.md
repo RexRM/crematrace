@@ -19,6 +19,7 @@ Add it to the Home Screen to run it as an app. It works offline once loaded.
 One control, a coffee bean. The front page has **Menu**, which leads to **Brew**, the shot file, shot settings and maintenance.
 On a weighing screen, **tap the bean for the menu, hold it to exit**. In the menu, a tap goes back.
 Pushing left on the first weighing step goes back to the menu, which is where Brew is reached from. Brew opens the jars on top of the menu, so its back tab returns there too. From there a tap goes to the start page, unless a shot has begun. Leaving the simulator returns to the menu as well.
+With a scale connected, putting the dosing cup on it stops the simulator and starts a real shot, beginning with **Are we still brewing ...?**
 It is also pushed like a joystick: right goes on, left goes back or out, and up does the useful thing on that
 screen. A tap does one thing only: it cannot also press a word on the screen it opens. Anything marked "hold" has to be held. A finished shot is saved whatever you do next, unless you push left
 and hold for **Discard**. There is no bean during a shot, so hands stay on the levers.
@@ -45,9 +46,14 @@ weights then do not add up, it offers to start again.
 
 ## Cups and glasses
 
-The app remembers the weight of the dosing cup and shot glass. If something else appears it asks whether it is
+The app remembers the weight of the dosing cup and shot glass. If a different glass appears it asks whether it is
 new: **Yes** accepts it, **No** asks for the usual one. **Shot settings** →
 **Cups and glasses** lists them. Each can be deleted, and a cup or glass can be added there by weighing it or typing its weight. A photo can be put beside each, to tell them apart.
+
+If a known cup goes on with the beans already in it, the app takes the cup's weight off and shows the dose. If it was
+really another cup, **Back** and putting it on again brings up the question. A new cup has to be empty the first time.
+
+Any other weight at this step is taken as probably not a dosing cup: **Restart** asks for the usual one, and **It's a new empty cup** accepts it.
 
 ## Wiping the scale
 
