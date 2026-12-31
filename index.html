@@ -647,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.8';
+const VER='28.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2570,7 +2570,7 @@ $('app').addEventListener('click',e=>{if(!demo||M.s==='done')return;
   if($('dq').open)return;paused=true;pauseSnd(true);$('dq').showModal()});
 $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;pauseSnd(false);
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
-  else if(v==='out')setDemo(false)
+  else if(v==='out'){setDemo(false);BN?.toMenu()}
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
 $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return psay('No sound files loaded.');
   a.loop=false;a.volume=SNDV.grinder;const p=a.play();
@@ -2588,7 +2588,11 @@ function setDemo(v){stopAllSnd();if(v){unlockSnd();setTimeout(chirp,220)}
   try{scrollTo({top:0,behavior:'smooth'})}catch{scrollTo(0,0)}
   if(v)awake()}
 $('con').onclick=()=>{wake();if(demo)return setDemo(false);choose()};
-$('play').onclick=()=>{wake();if(demo)setDemo(M.s==='done');else if(SC.on){M.arm=false;M.tare=0;go('cup')}else setDemo(true)};
+/* Exit Simulation goes back to the menu, the same way Back from the first weighing step does.
+   Run it again stays put, and Connect scale is left alone: that is asking to connect, not to leave. */
+$('play').onclick=()=>{wake();
+  if(demo){const again=M.s==='done';setDemo(again);if(!again)BN?.toMenu()}
+  else if(SC.on){M.arm=false;M.tare=0;go('cup')}else setDemo(true)};
 const nudge=d=>{again5();cfg.pre=Math.min(60,Math.max(0,cfg.pre+d));save('shot-cfg',cfg);fill();$('piv').textContent=cfg.pre+' s'};
 $('pi-').onclick=()=>nudge(-1);$('pi+').onclick=()=>nudge(1);
 /* the ratio set here sticks, exactly like the pre-infusion above it */
@@ -2901,7 +2905,9 @@ BN=(()=>{
     draw()}
   {const b=document.createElement('button');b.id='cb-sim';b.textContent='Try the simulator';b.onclick=()=>{$('sp-con').click();wake();setDemo(true)};$('cb-home').after(b);}
   if(EXITED){note('started afresh after Exit');setTimeout(()=>{if(atHome())hush(EXITED.some(r=>String(r[1]).includes('exit: scale disconnected'))?'Scale disconnected. Swipe up to leave':'Swipe up to leave CremaTrace',8000)},1300)}
-  return{sync,page,home,say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
+  /* the front page with the menu open: where Brew and the simulator are both reached from,
+     so where leaving either of them lands */
+  return{sync,page,home,toMenu:()=>{home();menus()},say:t=>hush(t,6000),enter:()=>{if(atHome())$('sp-con').click()},shut:()=>{choosing=false;for(let i=layers.length;i--;)up_()},jars,browse:()=>{choosing=false},connected:()=>{if(want)jars()}}})();
 BN.sync();
 
 navigator.storage?.persist?.().catch(()=>{});
