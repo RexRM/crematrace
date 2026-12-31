@@ -647,7 +647,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='28.5';
+const VER='28.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2881,7 +2881,10 @@ BN=(()=>{
   /* a fresh brew starts at the jars. Putting the cup on without choosing carries on with the last coffee, so a shot can
      still be made without touching the phone */
   let choosing=false,want=false;
-  const jars=()=>{want=false;if(demo||!onTheGo().length||layers.length||atHome()||M.s!=='cup')return;page('set');choosing=true};
+  /* Brew is reached from the menu, so the jars open on top of it rather than instead of it: the
+     back tab then reads Back to the menu and goes there, instead of dropping to the weighing
+     screen the user has not asked for yet. */
+  const jars=()=>{want=false;if(demo||!onTheGo().length||layers.length||atHome()||M.s!=='cup')return;menus();page('set');choosing=true};
   function sync(){if(choosing){if(document.body.dataset.page!=='set')choosing=false;else if(M.s!=='cup'||M.ask){choosing=false;if($('jd').open)$('jd').close();for(let i=layers.length;i--;)up_();
       if(cfg.name)hush(`${cfg.name} again.${cfg.grind?` Grind ${cfg.grind}.`:''}`,6000)}}
     const k=appScreen();if(demo)$('anyb').hidden=true;/* a question has its own Yes and No buttons, so the bean steps aside for it */
