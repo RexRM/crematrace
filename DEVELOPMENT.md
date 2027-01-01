@@ -55,6 +55,10 @@ really another cup, **Back** and putting it on again brings up the question. A n
 
 Any other weight at this step is taken as probably not a dosing cup: **Restart** asks for the usual one, and **It's a new empty cup** accepts it.
 
+## Too little coffee
+
+A shot needs at least 12 g of beans. If the grounds are over 2 g short of the beans, add more or press **Start again**.
+
 ## Wiping the scale
 
 The app recognises a wipe while it waits for the dosing cup: let the scale settle, then put the cup on. At any
