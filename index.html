@@ -707,7 +707,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.1';
+const VER='32.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -3205,7 +3205,7 @@ BN=(()=>{
       up:SC.on?null:{word:'Connect scale',say:'Let go to connect',do:()=>{want=true;$('sp-find').click()}},
       right:{word:'Menu',say:'Let go for the menu',do:()=>menus()},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
-    menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':atHome()?'Tap for the start page, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
+    menus:()=>({hid:atHome()?'Tap for the start page, hold to exit':'',rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':atHome()?'':'Tap to go back, hold to exit',tap:()=>up_(),
       up:{word:'Shot log',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>page('logs')},
       /* from the front page this goes in and opens the jars; from a weighing screen it is the same jars */
       right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars(true)}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
@@ -3266,7 +3266,7 @@ BN=(()=>{
       ring.setAttribute('stroke-dasharray',n.toFixed(1)+' '+RND*2);ring.setAttribute('transform',`rotate(${(turn-n/RND*180).toFixed(1)} 50 50)`);
       grip.style.transform=`translate(${pos[0].toFixed(1)}px,${pos[1].toFixed(1)}px) rotate(${(pos[0]*.35).toFixed(1)}deg)`;grip.classList.toggle('live',!!st);
       const t=mid?'Keep holding to exit':dir?s[dir].say:over||s.rest;if(was!==t)say.textContent=was=t;
-      const L='Bean selector. '+(s.rest?s.rest+'. ':'')+['up','right','down','left'].filter(d=>s[d]).map(d=>(s[d].hold?'hold ':'')+d+': '+s[d].word).join(', ')+'. Arrow keys work too.';
+      const L='Bean selector. '+(s.rest||s.hid?(s.rest||s.hid)+'. ':'')+['up','right','down','left'].filter(d=>s[d]).map(d=>(s[d].hold?'hold ':'')+d+': '+s[d].word).join(', ')+'. Arrow keys work too.';
       if(grip.getAttribute('aria-label')!==L)grip.setAttribute('aria-label',L)}
     grip.onpointerdown=e=>{if(e.button)return;st=[e.clientX,e.clientY,e.pointerId];most=0;aimed=false;on=which()+M.s;over='';try{grip.setPointerCapture(e.pointerId)}catch{}
       calm();const t0=performance.now();midT=setInterval(()=>{const t=performance.now()-t0;if(t<REST)return;
