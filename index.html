@@ -706,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.7';
+const VER='32.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2498,7 +2498,10 @@ function brewPage(o=brewDays()){$('br-0').hidden=!!o.length;$('br-a').hidden=!o.
   brD=o.slice(-30);while(brD.length<30){const d=new Date(brD[0].d);d.setDate(d.getDate()-1);brD.unshift({d,n:0,off:1})}
   brAt=29;brBars();
   const f=Array(top+1).fill(0);done.forEach(x=>f[x.n]++);const N=done.length;
-  $('br-f').textContent=N>6?`Over ${N} full days since ${o[0].d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. It grows each day.`:`The curve starts after 7 full days. ${N||'None'} so far.`;$('br-d').style.display=N>6?'':'none';
+  /* nothing is said once the chart is there to speak for itself. The line stays only while the
+     chart is hidden, where otherwise there would be a heading and an empty space. */
+  $('br-f').textContent=N>6?'':`The curve starts after 7 full days. ${N||'None'} so far.`;
+  $('br-f').hidden=N>6;$('br-d').style.display=N>6?'':'none';
   /* The shape of the habit: how many days had one brew, two, three. The dots are the real counts;
      the bell through them is a normal curve fitted on the mean and spread of those same days.
      Joining the raw counts instead reads every wobble of a short record as if it meant something,
