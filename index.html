@@ -706,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.5';
+const VER='32.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2499,18 +2499,28 @@ function brewPage(o=brewDays()){$('br-0').hidden=!!o.length;$('br-a').hidden=!o.
   brAt=29;brBars();
   const f=Array(top+1).fill(0);done.forEach(x=>f[x.n]++);const N=done.length;
   $('br-f').textContent=N>6?`Over ${N} full days since ${o[0].d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. It grows each day.`:`The curve starts after 7 full days. ${N||'None'} so far.`;$('br-d').style.display=N>6?'':'none';
-  /* the shape of the habit: how many days had one brew, two, three. The mean is drawn on it so the
-     middle of the distribution can be seen rather than counted off the axis. The curve follows the
-     real counts and is not fitted to a bell: a lopsided habit should look lopsided. */
-  if(N>6){const L=14,R=350,B=170,T=46,mx=Math.max(...f),X=i=>top?L+12+(R-L-24)*i/top:182,Y=v=>B-(B-T)*v/mx,P=f.map((v,i)=>[X(i),Y(v)]);
-    const av=done.reduce((t,x)=>t+x.n,0)/N,xm=X(av);
-    /* a curve through the real counts that never rises above or dips below them */
-    let c=`M${P[0]}`;const sl=P.slice(1).map((q,i)=>(q[1]-P[i][1])/(q[0]-P[i][0])),t=P.map((_,i)=>i===0||i===P.length-1?0:sl[i-1]*sl[i]<=0?0:2*sl[i-1]*sl[i]/(sl[i-1]+sl[i]));
-    for(let i=1;i<P.length;i++){const h=(P[i][0]-P[i-1][0])/3;c+=`C${P[i-1][0]+h} ${P[i-1][1]+h*t[i-1]} ${P[i][0]-h} ${P[i][1]-h*t[i]} ${P[i]}`}
+  /* The shape of the habit: how many days had one brew, two, three. The dots are the real counts;
+     the bell through them is a normal curve fitted on the mean and spread of those same days.
+     Joining the raw counts instead reads every wobble of a short record as if it meant something,
+     which is the worse distortion - so the data and the fit are drawn separately and labelled,
+     and the fit is dropped when the days are too alike for a spread to mean anything. */
+  if(N>6){const L=14,R=350,B=170,T=46,X=i=>top?L+12+(R-L-24)*i/top:182;
+    const av=done.reduce((t,x)=>t+x.n,0)/N,sd=Math.sqrt(done.reduce((t,x)=>t+(x.n-av)**2,0)/N),xm=X(av);
+    const bell=sd>.3?Array.from({length:121},(_,j)=>{const u=top*j/120;
+      return[u,N*Math.exp(-((u-av)**2)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI))]}):null;
+    const mx=Math.max(...f,...(bell?bell.map(q=>q[1]):[]));
+    const Y=v=>B-(B-T)*v/mx,P=f.map((v,i)=>[X(i),Y(v)]);
+    const curve=bell?'M'+bell.map(([u,v])=>`${X(u).toFixed(1)} ${Y(v).toFixed(1)}`).join('L'):'';
     const ev=Math.ceil((top+1)/12);
-    $('br-d').innerHTML=`<path d="${c}L${P.at(-1)[0]} ${B}L${P[0][0]} ${B}Z" fill="var(--tred)" opacity=".14"/><path class="ax" d="M${L} ${B}H${R}"/>`
-      +`<path class="gl" d="M${xm} ${T-6}V${B}" stroke-dasharray="5 4"/><text class="v" x="${xm}" y="${T-12}" text-anchor="middle">mean ${av.toFixed(1)}</text>`
-      +`<path d="${c}" fill="none" stroke="var(--tred)" stroke-width="2.5" stroke-linejoin="round"/>`+P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--tred)" stroke="var(--tpaper)" stroke-width="2"/>${i%ev?'':`<text class="v" x="${x}" y="${y-11}" text-anchor="middle">${f[i]}</text><text x="${x}" y="${B+18}" text-anchor="middle">${i}</text>`}`).join('')+`<text x="182" y="${B+40}" text-anchor="middle">brews in a day</text><text x="${L}" y="12">number of days</text>`;
+    $('br-d').innerHTML=
+      (bell?`<path d="${curve}L${X(top)} ${B}L${X(0)} ${B}Z" fill="var(--tred)" opacity=".14"/>`:'')
+      +`<path class="ax" d="M${L} ${B}H${R}"/>`
+      +`<path class="gl" d="M${xm} ${T-2}V${B}" stroke-dasharray="5 4"/>`
+      +(bell?`<path d="${curve}" fill="none" stroke="var(--tred)" stroke-width="2.5" stroke-linejoin="round"/>`:'')
+      +P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--tred)" stroke="var(--tpaper)" stroke-width="2"/>${i%ev?'':`<text class="v" x="${x}" y="${y-11}" text-anchor="middle">${f[i]}</text><text x="${x}" y="${B+18}" text-anchor="middle">${i}</text>`}`).join('')
+      +`<text x="182" y="${B+40}" text-anchor="middle">brews in a day</text>`
+      +`<text x="${L}" y="12">number of days</text>`
+      +`<text x="${R}" y="12" text-anchor="end">mean ${av.toFixed(1)}${bell?`, spread \u00b1${sd.toFixed(1)}`:''}</text>`;
     $('br-d').setAttribute('aria-label',`Mean ${av.toFixed(1)} brews a day. `+f.map((v,i)=>`${brN(i)} on ${v} day${v===1?'':'s'}`).join(', '))}
   $('br-l').lastElementChild.innerHTML=[...o].reverse().slice(0,366).map(x=>`<div><span>${x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><b>${x.n}</b></div>`).join('')}
 function brBars(){const L=22,R=360,B=160,T=12,mx=Math.max(2,...brD.map(x=>x.n)),st=Math.ceil(mx/4),hi=Math.ceil(mx/st)*st,w=(R-L)/30,Y=v=>B-(B-T)*v/hi;let g='';
