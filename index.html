@@ -438,7 +438,7 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
 #gr-n,.n3{grid-template-columns:repeat(3,1fr)}#gr-n label,.n3 label{font-size:15px}.n3{font-size:20px;font-weight:700}
-#brews h3,#cons h3{font-size:20px;margin:22px 0 2px}#brews p,#cons p{margin:0 0 6px;font-size:16px}#brews svg,#cons details svg,#cn-d{display:block;width:100%;height:auto;touch-action:pan-y}#brews svg text,#cn-d text{font-size:13px;fill:var(--tsoft)}#brews svg text.v{paint-order:stroke;stroke:var(--tpaper);stroke-width:4px;stroke-linejoin:round;font-size:15px;font-weight:700;fill:var(--tink)}#brews .gl{stroke:var(--trule);stroke-width:1}#brews .ax{stroke:var(--tedge);stroke-width:1.5}
+#brews h3,#cons h3{font-size:20px;margin:22px 0 2px}#brews p,#cons p{margin:0 0 6px;font-size:16px}#brews svg,#cons details svg,#cn-d{display:block;width:100%;height:auto;touch-action:pan-y}#brews svg text,#cn-d text{font-size:13px;fill:var(--tsoft)}#brews svg text.v{paint-order:stroke;stroke:var(--tpaper);stroke-width:4px;stroke-linejoin:round;font-size:15px;font-weight:700;fill:var(--tink)}#brews .gl{stroke:var(--trule);stroke-width:1.5}#brews .ax{stroke:var(--tedge);stroke-width:2}
 #cn-d{touch-action:manipulation}#cn-o{width:100%;margin-top:6px}#cn-b div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--trule);padding:10px 0}#cn-b b{white-space:nowrap}#cons #cn-w{margin-top:18px;opacity:.8}
 #br-l{margin-top:18px}#br-l summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#br-l div div{display:flex;justify-content:space-between;border-top:1px solid var(--trule);padding:9px 0}#gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
@@ -706,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.8';
+const VER='32.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2518,8 +2518,8 @@ function brewPage(o=brewDays()){$('br-0').hidden=!!o.length;$('br-a').hidden=!o.
     $('br-d').innerHTML=
       (bell?`<path d="${curve}L${X(top)} ${B}L${X(0)} ${B}Z" fill="var(--tred)" opacity=".14"/>`:'')
       +`<path class="ax" d="M${L} ${B}H${R}"/>`
-      +`<path class="gl" d="M${xm} 20V${B}" stroke-width="2"/>`
-      +(bell?`<path d="${curve}" fill="none" stroke="var(--tred)" stroke-width="2.5" stroke-linejoin="round"/>`:'')
+      +`<path class="ax" d="M${xm} 20V${B}" stroke-width="2"/>`
+      +(bell?`<path d="${curve}" fill="none" stroke="var(--tred)" stroke-width="3.2" stroke-linejoin="round"/>`:'')
       +P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--tred)" stroke="var(--tpaper)" stroke-width="2"/>${i%ev?'':`<text class="v" x="${x}" y="${y-11}" text-anchor="middle">${f[i]}</text><text x="${x}" y="${B+18}" text-anchor="middle">${i}</text>`}`).join('')
       +`<text x="182" y="${B+40}" text-anchor="middle">number of shots</text>`
       +`<text x="${L}" y="12">frequency</text>`
