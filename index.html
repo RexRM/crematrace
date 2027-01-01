@@ -349,6 +349,10 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #log summary span{font-size:15px;font-weight:500;display:block;margin-top:2px}
 #log summary i{width:12px;height:12px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg);flex:none;margin-right:6px}#log details[open] > summary i{transform:rotate(225deg)}
 #log .s{width:100%;border:0;border-top:1px solid var(--trule);border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}
+/* the coffee is named in the folder heading, so a row repeats it only where there is room:
+   a phone turned on its side, or anything wider. Below that the four columns stay as they were. */
+#log .s .nm{display:none;min-width:0}#log .s .nm b,#log .s .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:620px){#log .s{grid-template-columns:1.1fr 1.1fr .7fr .7fr 1.3fr}#log .s .nm{display:block}}
 #log .s b{font-size:18px}#log .s span{font-size:15px;font-weight:500;display:block}
 #log .s.g{background:var(--tgl);box-shadow:0 0 0 8px var(--tgl);position:relative}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:var(--ton);color:var(--tonink);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
@@ -706,7 +710,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.9';
+const VER='33.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2594,7 +2598,7 @@ const dayOf=x=>new Date(+x.id).toLocaleDateString('en-GB',{weekday:'long',day:'n
 const weekOf=x=>{const d=new Date(+x.id);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
   return 'Week of '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 const clock=x=>new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-const card=(x,t)=>`<button class="s ${x.id===ghost?'g':''}" data-id="${esc(x.id)}"><div><b>${t?clock(x):when(x)}</b><span>grind ${esc(x.grind)}${pics(x.id).length?`, ${pics(x.id).length} photo${pics(x.id).length>1?'s':''}`:''}</span></div><div><b>${rt(x)}</b><span>${(+x.ground).toFixed(1)} to ${(+x.out).toFixed(1)}</span></div><div><b>${(+x.time).toFixed(0)} s</b><span>${+x.pre} s pre</span></div><div><b>${ICON[x.rate]?ICON[x.rate]:x.rate?+x.rate+' / 5':'–'}</b><span>${x.id===ghost?'on graph':x.rate===1?'1 / 5':'taste'}</span></div></button>`;
+const card=(x,t)=>`<button class="s ${x.id===ghost?'g':''}" data-id="${esc(x.id)}"><div><b>${t?clock(x):when(x)}</b><span>grind ${esc(x.grind)}${pics(x.id).length?`, ${pics(x.id).length} photo${pics(x.id).length>1?'s':''}`:''}</span></div><div><b>${rt(x)}</b><span>${(+x.ground).toFixed(1)} to ${(+x.out).toFixed(1)}</span></div><div><b>${(+x.time).toFixed(0)} s</b><span>${+x.pre} s pre</span></div><div><b>${ICON[x.rate]?ICON[x.rate]:x.rate?+x.rate+' / 5':'–'}</b><span>${x.id===ghost?'on graph':x.rate===1?'1 / 5':'taste'}</span></div><div class="nm"><b>${esc(x.name||'–')}</b><span>${esc(x.roaster||x.country||'')}</span></div></button>`;
 function list(){
   pend();grindStats();
   const q=$('q').value.trim().toLowerCase(),so=$('sort').value;
