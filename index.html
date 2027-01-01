@@ -409,11 +409,11 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#jd-h{outline:none;flex:1;min-width:0;overflow-wrap:anywhere}#otg-l .cap{padding:4px 6px;display:block}#jd-c{flex:none;width:56px;font-size:30px;line-height:1;padding:0}
 #jd-a{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:14px;align-items:center}#jd-a .jw{margin:0}#jd-f{display:grid;gap:8px;min-width:0}#jd-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#jd-f label,#jd-k label{display:block;font-size:14px;min-width:0}#jd-f input,#jd-k input{width:100%;min-width:0;box-sizing:border-box;font-size:18px;font-weight:700;min-height:48px;padding:6px 8px;margin-top:2px;border:2px solid var(--tedge);border-radius:10px;background:var(--tcard);color:inherit;font-family:inherit}#jd-n p{margin:0 0 6px;font-weight:600}#jd-n[hidden],#jd-lf:empty{display:none}#jd-lf{margin:0;font-size:15px}
 #jd-u{width:100%;min-height:72px;font-size:24px;font-weight:700;background:var(--thi);border-color:var(--thi);color:var(--thiink)}#jd-w{margin-top:-6px!important;font-size:15px}
-#jd-r{width:100%}#jd.ed #jd-r{background:var(--ton);color:var(--tonink)}#jd-nl[hidden],#jd:not(.ed) #jd-gh{display:none}#jd-nl{display:block;font-size:14px}
+#jd.ed #jd-r{width:100%;background:var(--ton);color:var(--tonink)}#jd-nl[hidden],#jd:not(.ed) #jd-gh{display:none}#jd-nl{display:block;font-size:14px}
 #jd-nl input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;font-weight:700;min-height:52px;padding:6px 8px;margin-top:2px;border:2px solid var(--tedge);border-radius:10px;background:var(--tcard);color:inherit}
 /* until Edit is pressed an open jar is to be read, not typed in, so nothing on it looks like a box */
 #jd:not(.ed) :is(input,select){border-color:transparent;background:none;padding-left:0;opacity:1;color:inherit;-webkit-text-fill-color:currentColor;-webkit-appearance:none;appearance:none}#jd:not(.ed) input::placeholder{-webkit-text-fill-color:var(--tsoft)}
-#jd:not(.ed) input::-webkit-calendar-picker-indicator{display:none!important}#jd:not(.ed) .mt[type=date]{-webkit-text-fill-color:transparent}#jd:not(.ed) .mt~#jd-gk{display:none}#jd:not(.ed) #jd-g:not(.mt){flex:none;width:2.8em}
+#jd:not(.ed) input::-webkit-calendar-picker-indicator{display:none!important}#jd:not(.ed) .mt[type=date]{-webkit-text-fill-color:transparent}#jd:not(.ed) .mt~#jd-gk{display:none}#jd:not(.ed) #jd-g:not(.mt){flex:none;width:auto;field-sizing:content;min-width:1.5em;max-width:6em;padding-right:2px}#jd:not(.ed) input::-webkit-inner-spin-button{display:none}@supports not (field-sizing:content){#jd:not(.ed) #jd-g:not(.mt){width:4em}}
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid var(--trule);border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
 #auto{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:18px;white-space:normal}#auto b{display:flex;justify-content:space-between;font-size:24px}#auto i{font-style:normal}#auto span{display:block;margin-top:4px;font-size:16px;font-weight:500;line-height:1.35}#auto[aria-pressed=true]{background:var(--ton);color:var(--tonink)}#auto[aria-pressed=true] i{color:var(--tonacc)}
@@ -635,12 +635,11 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p id="jd-m" role="status"></p><label id="jd-nl" hidden>Coffee<input id="jd-ne" placeholder="Name of the coffee"></label><div id="jd-a"><div id="jd-j"></div><div id="jd-f"><label><span id="jd-dl"></span><input data-k="date" type="date"></label><label>Roaster<input data-k="roaster" placeholder="Add" list="l-roaster"></label><label>Country<input data-k="country" placeholder="Add" list="l-country"></label></div></div>
 <div id="jd-n" hidden role="group" aria-labelledby="jd-nq"><p id="jd-nq">Is this a new bag?</p><div class="row"><button id="jd-ny">Yes</button><button id="jd-nn">No, same bag</button></div></div>
 <div id="jd-k"><label>Grind<input data-k="grind" placeholder="Add"></label><label>Ratio, 1 to<input data-k="ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label><label>Pre, seconds<input data-k="pre" type="number" inputmode="numeric" min="0" max="60"></label></div>
-<button id="jd-r">Edit</button>
 <button id="jd-u">Let’s brew this one</button><p id="jd-w"></p>
 <div><p class="pt" id="jd-sh">Shots from this bag</p><div id="jd-l"></div><button id="jd-s">All its shots</button></div>
 <div class="f"><label class="w">Beans in the bag now<span id="jd-gh">. Leave empty if you would rather not count</span><span id="jd-gw"><input id="jd-g" type="number" inputmode="decimal" min="0" max="5000" step="any" placeholder="e.g. 250"><select id="jd-gk" aria-label="Grams or kilograms"><option value="1">g</option><option value="1000">kg</option></select></span></label><p id="jd-lf" class="w"></p><label class="w">Grinder<input data-k="grinder" placeholder="Optional" list="l-grinder"></label></div>
 <button id="jar-x" hidden>Take the photo off the label</button>
-<div class="row"><button id="jar-f">Remove, store label</button><button id="jar-d">Delete</button></div><p class="w" id="jd-dm">Delete gets rid of the jar, label and settings. Either way its shots stay in the shot file.</p>
+<div class="row" id="jd-row"><button id="jd-r">Edit</button><button id="jar-f">Remove, store label</button><button id="jar-d">Delete</button></div><p class="w" id="jd-dm">Delete gets rid of the jar, label and settings. Either way its shots stay in the shot log.</p>
 </div></dialog>
 <dialog id="dlg" aria-labelledby="d-name"><div class="in">
 <div id="d-bar"><div id="d-nav"><button id="d-prev" aria-label="Previous shot">&#8249;</button><span id="d-n"></span><button id="d-next" aria-label="Next shot">&#8250;</button></div><button id="d-close" aria-label="Back to the file">&times;</button></div>
@@ -707,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.2';
+const VER='32.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -1653,7 +1652,8 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd').querySelectorAll('[data-k]').forEach(i=>{if(i!==document.activeElement)i.value=v[i.dataset.k]??''});
   $('jd-dl').textContent=b.date&&d!==null?'Roasted '+days(d):JE?'Roasted on':'Roast date not set';
   $('jd-lf').textContent=dry?'Empty. Off the shelf until the new beans are entered. '+(JE?'Enter them here.':'Press Edit to enter them.'):g===null?'':(k=>k===1?'About 1 shot left.':`About ${k} shots left.`)(shotsIn(n,g));
-  $('jd-w').textContent=q.why+'.';$('jd-r').textContent=JE?'Done':noName(n)?'Give it a name':'Edit';$('jd-nl').hidden=!JE;if(document.activeElement!==$('jd-ne'))$('jd-ne').value=noName(n)?'':n;
+  $('jd-w').textContent=q.why+'.';$('jd-r').textContent=JE?'Done':noName(n)?'Give it a name':'Edit';/* Edit is kept with the other two. While editing, Done is up with the fields it finishes */
+  if(($('jd-r').parentNode===$('jd-row'))===JE){if(JE)$('jd-k').after($('jd-r'));else $('jd-row').prepend($('jd-r'))}$('jd-nl').hidden=!JE;if(document.activeElement!==$('jd-ne'))$('jd-ne').value=noName(n)?'':n;
   const all=ofBag(n).sort((p,q)=>q.id-p.id),bag=all.filter(x=>(x.roast||'')===(b.date||'')),l=bag.length?bag:all,top=l.filter(x=>+x.rate>0).sort((p,q)=>q.rate-p.rate||q.id-p.id)[0],show3=[top,...l.filter(x=>x!==top).slice(0,top?2:3)].filter(Boolean);
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
@@ -1672,7 +1672,7 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
  D_.addEventListener('pointerdown',()=>{held=false},true);D_.addEventListener('mousedown',eat,true);D_.addEventListener('click',eat,true);
  L.oncontextmenu=e=>{const b=e.target.closest('button');e.preventDefault();if(b?.dataset.n)open(b.dataset.n,!!e.target.closest('.cap'),true)};
  L.onclick=e=>{const b=e.target.closest('button');if(held){held=false;return}if(!b||$('jd').open)return;unbag=null;const n=b.dataset.n??NONE;n!==NONE&&n===jarSel()?open(n):pickJar(n)}}
-$('jd-r').onclick=()=>{JE=!JE;jar();if(JE&&noName(J))$('jd-ne').focus()};
+$('jd-r').onclick=()=>{JE=!JE;jar();if(JE)$('jd').scrollTop=0;else $('jd-r').focus({preventScroll:true});if(JE&&noName(J))$('jd-ne').focus()};
 $('jd-ne').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('jd-ne').onchange=()=>{const old=J,nm=$('jd-ne').value.trim();if(!old)return;if(!nm||nm===old){$('jd-ne').value=noName(old)?'':old;return}
   const met=ofBag(nm).length>0,back=snapNames();renameTo(old,nm);J=nm;if(newBag)newBag.n=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:'';

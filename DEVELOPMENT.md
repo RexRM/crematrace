@@ -128,7 +128,7 @@ jar. Give it a name, by tapping it at the top of the weighing screen or from one
 name is one already in the pantry they join that jar. While it is in use a button in the pantry deletes it; its shots stay in the file.
 
 An open jar shows when it was roasted and how many days ago, what is left, and the best and latest shots from that bag.
-It is locked, so a stray touch cannot change it. **Edit** opens everything on it to change, and **Done** locks it again: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
+It is locked, so a stray touch cannot change it. **Edit**, at the bottom with Remove and Delete, opens everything on it to change, and **Done** locks it again: name, roast date, roaster, country, grind, ratio, pre-infusion, beans left and grinder. The
 roaster and country go to all of that coffee's shots. If a new roast date could be either a correction or a new bag, it asks.
 
 **Let's brew**, on the bean or in an open jar, goes to weighing with everything changed: name, roaster, country, roast date, grind, ratio,
