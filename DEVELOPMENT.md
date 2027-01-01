@@ -16,7 +16,7 @@ Add it to the Home Screen to run it as an app. It works offline once loaded.
 
 ## Getting around
 
-One control, a coffee bean. The front page has **Menu**, which leads to **Brew**, the shot file, shot settings and maintenance.
+One control, a coffee bean. The front page has **Menu**, which leads to **Brew**, the shot log, shot settings and maintenance.
 On a weighing screen, **tap the bean for the menu, hold it to exit**. In the menu, a tap goes back.
 Pushing left on the first weighing step goes back to the menu, which is where Brew is reached from. Brew opens the jars on top of the menu, so its back tab returns there too. From there a tap goes to the start page, unless a shot has begun. Leaving the simulator returns to the menu as well.
 With a scale connected, putting the dosing cup on it stops the simulator and starts a real shot, beginning with **Are we still brewing ...?**
@@ -145,7 +145,9 @@ When there are too few beans left for a shot, the jar is stored as empty: it goe
 Its recipe can still be brewed and the shots are logged, but the jar stays off the shelf until the new beans are entered. If beans
 are not being counted, the open jar has a button to put it back.
 
-## The shot file
+## The shot log
+
+It opens to **Shots**, with a tab for each month, and **Grinder**. A search looks through every month.
 
 With a shot open, swipe sideways or use the arrows at the top to turn to the next one. The order is the
 file as it was arranged when the shot was opened. Tap a photo to open it, and tap it again to enlarge it.
@@ -170,9 +172,9 @@ Maintenance → **Check for updates**. If there is a new version, the button to 
 The app asks the site for the newest version as it opens, but waits no more than 2.5 seconds before
 opening the saved copy.
 
-## Grinder performance
+## Grinder
 
-Maintenance shows how much of the beans' weight comes out as grounds, for the grinder named in the Bean
+**Shot log → Grinder** shows how much of the beans' weight comes out as grounds, with the history below, for the grinder named in the Bean
 pantry. Each grinder has its own figures. Shots with no grinder named are not counted.
 
 ## Scale battery

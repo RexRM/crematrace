@@ -416,7 +416,11 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd:not(.ed) input::-webkit-calendar-picker-indicator{display:none!important}#jd:not(.ed) .mt[type=date]{-webkit-text-fill-color:transparent}#jd:not(.ed) .mt~#jd-gk{display:none}#jd:not(.ed) #jd-g:not(.mt){flex:none;width:2.8em}
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
-#logm:empty{display:none}#panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
+#logm:empty{display:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px 14px;min-height:0;white-space:normal}.tiles svg{width:min(100%,130px);height:auto}.tiles b{font-size:22px}.tiles span{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+#mt{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px 4px;scrollbar-width:none}#mt[hidden]{display:none}#mt::-webkit-scrollbar{display:none}#mt button{flex:none;padding:0 16px;min-height:48px}#mt button[aria-pressed=true]{background:#12201f;color:#fff}
+#gr-h{margin-top:18px}#gr-h h3{font-size:20px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;border-top:3px solid #12201f;padding-top:12px}#gr-h button{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;background:none;display:grid;grid-template-columns:1fr auto;gap:10px;text-align:left;padding:10px 0;min-height:56px;align-items:center}#gr-h b{font-size:18px}#gr-h span{display:block;font-size:15px;font-weight:500}#gr-h div+div{text-align:right}
+#panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
 #panel .pt,#maint .pt,#set .pt,#sfile .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
@@ -432,7 +436,7 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pvd{background:#12201f;color:#fff;padding:12px;max-width:none}#pvd[open]{display:flex;flex-direction:column;gap:10px}#pv-z{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#pvd img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}#pvd .big img{max-width:none;cursor:zoom-out}#pvd small{display:block;text-align:center;font-size:16px}#pvd p{margin:0;text-align:center}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
-#gr-n[hidden]{display:none}
+#gr-n{grid-template-columns:repeat(3,1fr)}#gr-n label{font-size:15px}#gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
 #after.sim{scroll-margin-bottom:calc(var(--simh,150px) + 14px)}#after.sim>:not(#a-q):not(#rate){display:none!important}
 #rate button.gs,#d-rate button.gs{position:relative;isolation:isolate}
@@ -558,11 +562,18 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <section id="more"><div class="in"><h2 id="pg-h" tabindex="-1"></h2>
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
-<details id="sfile"><summary>Shot file</summary><p id="where">Saved on this device only, in a folder for each coffee. Back up now and then.</p>
-<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="month">By month</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
+<details id="logs"><summary>Shot log</summary><div class="tiles"><button id="t-s"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M31 62L37 112Q38 118 44 118H76Q82 118 83 112L89 62Z" fill="#5a2d12"/><path d="M30.500 55H89.500L88.600 68H31.400Z" fill="#c98a3c"/><path d="M26 18L37 112Q38 118 44 118H76Q82 118 83 112L94 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30L40.500 50" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/></svg><b>Shots</b><span id="t-sn"></span></button><button id="t-g"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 8H86L74 38H46Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="38" width="80" height="52" rx="9" fill="#12201f"/><path d="M50 90H70L66 102H54Z" fill="currentColor"/><path d="M30 90V120M22 121H98" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><text id="t-ga" x="60" y="71" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Grinder</b><span id="t-gn"></span></button></div></details>
+<details id="grind"><summary>Grinder</summary>
+<div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-c">–</span><br><label>accuracy</label></div><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
+<p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
+<button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
+<div id="gr-h"></div></details>
+<details id="sfile"><summary>Shots</summary><p id="where">Saved on this device only. Back up now and then.</p>
+<div id="file"><input id="q" type="search" placeholder="Search coffee, roaster, country, grind or notes" aria-label="Search shots"><select id="group" aria-label="Group shots by"><option value="month">By month</option><option value="name">By coffee</option><option value="country">By country</option><option value="roaster">By roaster</option><option value="week">By week</option><option value="photos">Photo wall</option></select><select id="sort" aria-label="Sort shots"><option value="new">Newest first</option><option value="rate">Best taste first</option><option value="ratio">Longest ratio first</option></select></div>
+<div id="mt" role="group" aria-label="Month" hidden></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to edit it.</p><button id="qr-b">Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot file. Tap one, press Edit and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to edit it.</p><button id="qr-b">Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot log. Tap one, press Edit and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </div></details>
 <details id="panel"><summary>Shot settings</summary>
@@ -579,15 +590,11 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="pt">Scale check</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
-<p class="pt">If something goes wrong</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer.</p>
+<p class="pt">If something goes wrong</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer. The file is called crematrace-report.txt.</p>
 <button id="logb" style="width:100%;margin-bottom:8px">Save the scale report</button>
 <p id="logm" role="status"></p>
 <button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
-<p class="pt">Grinder performance</p>
-<div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
-<p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
-<button id="gr-b" hidden style="width:100%;margin-top:8px"></button>
 </details>
 
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
@@ -673,7 +680,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.9';
+const VER='31.0';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -908,7 +915,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 let durable=null;
 navigator.storage?.persist?.().then(ok=>{durable=ok;note('storage persistent: '+ok);where()}).catch(()=>{});
 function where(){const n=shots.length,b=cfg.backup?Math.round((Date.now()-cfg.backup)/864e5):null;
-  let t='Saved on this device only, in a folder for each coffee.';
+  let t='Saved on this device only.';
   if(durable===false)t+=' Your browser has not protected this storage, so it could be cleared to free up space.';
   t+=n<3?' Back up now and then.':b===null?` ${n} shots and no backup yet \u2014 take one.`
     :b>21?` ${n} shots, last backed up ${b} days ago.`:` ${n} shots, backed up ${b===0?'today':b===1?'yesterday':b+' days ago'}.`;
@@ -1485,7 +1492,7 @@ function finish(lift,typed){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip
   chosen=false;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground',typed&&'yield'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done');
-  if(cut){note('cut short at '+p.w.toFixed(1)+' of '+aim.toFixed(1));csX=x;$('cs').returnValue='';$('cs-p').textContent=`${p.w.toFixed(1)} g out, and the aim was ${aim.toFixed(0)} g. Keep it in the shot file?`;$('cs').showModal()}}
+  if(cut){note('cut short at '+p.w.toFixed(1)+' of '+aim.toFixed(1));csX=x;$('cs').returnValue='';$('cs-p').textContent=`${p.w.toFixed(1)} g out, and the aim was ${aim.toFixed(0)} g. Keep it in the shot log?`;$('cs').showModal()}}
 let csX=null;
 $('cs').onclose=()=>{const x=csX;csX=null;if(x&&$('cs').returnValue==='no'&&shots.includes(x)){note('cut short: thrown away');bin(x)}};
 /* led: the red has already been shown. If not, as in the simulator or when Start is pressed, the countdown opens with it */
@@ -1604,7 +1611,7 @@ function otg(){emptied();const l=onTheGo(),c=cfg.name,at=jarSel(),z=empties();
   $('otg-l').innerHTML=l.map(n=>{const b=setup(n),on=n===c,sel=n===at,d=age(b.date),g=left(n),q=on?cfg:plan(n).p,s=q.grind?'grind '+q.grind:'',/* the ratio is kept inside the jar */
       t=[d===null?'':d===1?'1 day old':d+' days old',g===null?'':g.toFixed(0)+' g left'].filter(Boolean).join(', ');
     return`<button class="${sel?'on':''}" data-n="${esc(n)}" aria-pressed="${sel}"${on?' aria-current="true"':''} aria-label="${esc([n,b.roaster,on?'in use':'',s,t].filter(Boolean).join(', '))}">${jarFace(n,sel)}<span class="cap"><b>${esc(n)}</b>${[[on?'In use':'',esc(s)].filter(Boolean).join(', '),esc(t)].filter(Boolean).join('<br>')}</span></button>`}).join('')+(l.length||z.length?`<button data-none class="${at===NONE?'on':''}" aria-pressed="${at===NONE}" aria-label="None of these. Brew now and name it later"><span class="jw">${JAR(at===NONE,0)}<span class="jl"><b>None of these</b></span></span><span class="cap">Brew now, name it later</span></button>`:'');
-  $('otg-h').hidden=!l.length;$('otg-m').hidden=!(unbag||!l.length&&!z.length);$('otg-m').textContent=unbag?`${unbag} is off the shelf. Its label is stored, and its shots are still in the shot file.`:'Each coffee you use gets a jar here.';$('otg-u').hidden=!unbag;
+  $('otg-h').hidden=!l.length;$('otg-m').hidden=!(unbag||!l.length&&!z.length);$('otg-m').textContent=unbag?`${unbag} is off the shelf. Its label is stored, and its shots are still in the shot log.`:'Each coffee you use gets a jar here.';$('otg-u').hidden=!unbag;
   $('otg-x').hidden=!noName(c);$('otg-x').textContent=`Delete “${c}”`;
   $('jar-h').textContent=c?c+': recipe':'New jar'}
 /* a jar opened: when it was roasted, what is left, and the shots from this bag that are worth looking at */
@@ -2448,14 +2455,25 @@ function grBtn(){const g=String(cfg.grinder||'').trim(),n=bare().length;$('gr-b'
 $('gr-b').onclick=()=>{if(grB){shots.forEach(x=>{if(grB.ids.includes(x.id)&&x.grinder===grB.g)x.grinder=''});grB=null}
   else{const g=String(cfg.grinder||'').trim(),a=bare();if(!g||!a.length)return;a.forEach(x=>x.grinder=g);grB={g,ids:a.map(x=>x.id)}}
   cache();list()};
+/* every grind that was weighed both ways, newest first, by month */
+function grHist(all,e,sg){const by=new Map();[...all].sort((a,b)=>b.id-a.id).forEach(x=>{const m=monOf(x);by.set(m,[...(by.get(m)||[]),x])});
+  $('gr-h').innerHTML=[...by].map(([m,a])=>{const k=a.filter(x=>Math.abs(e(x))<=10),d=k.reduce((t,x)=>t+x.dose,0),v=d?k.reduce((t,x)=>t+x.ground-x.dose,0)/d*100:null;
+    return`<h3><span style="font-size:20px;font-weight:700">${esc(m)}</span><span style="font-size:18px;font-weight:700">${v===null?'':(100-Math.abs(v)).toFixed(1)+'%'}</span></h3>`+a.map(x=>`<button data-id="${esc(x.id)}"><div><b>${when(x)}, ${clock(x)}</b><span>${esc(x.name)}${x.grind?`, grind ${esc(x.grind)}`:''}</span></div><div><b>${sg(e(x))}%</b><span>${x.dose.toFixed(1)} to ${x.ground.toFixed(1)} g${Math.abs(e(x))>10?', left out':''}</span></div></button>`).join('')}).join('')}
+$('gr-h').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(y=>y.id===b.dataset.id);if(x)show(x)};
+const monOf=x=>new Date(+x.id).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+let TABM=null;
+$('mt').onclick=e=>{const b=e.target.closest('button');if(!b)return;TABM=b.dataset.m;list();$('mt').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
 function grindStats(){grBtn();
   /* a figure belongs to a grinder, so only shots marked with the one in use are counted, and none until one is named */
   const key=v=>String(v||'').trim().toLowerCase(),me=key(cfg.grinder);
+  $('t-ga').textContent='\u2013';$('t-gn').textContent=me?cfg.grinder.trim():'Not named yet';$('gr-h').textContent='';
   if(!me){$('gr-n').hidden=true;$('gr-t').textContent='Name your grinder in the Bean pantry to start its log. Shots without a grinder are not counted.';return}
   const all=shots.filter(x=>key(x.grinder)===me&&!x.sample&&!/dose|ground|hand/.test(x.typed)&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
     ok=all.filter(x=>Math.abs(e(x))<=10),odd=all.length-ok.length,n=ok.length,sg=v=>{const t=Math.abs(v).toFixed(1);return(t==='0.0'?'':v<0?'\u2212':'+')+t};
+  if(document.body.dataset.page==='grind')grHist(all,e,sg);
   $('gr-n').hidden=!n;if(!n){$('gr-t').textContent=`Nothing to go on yet for ${cfg.grinder.trim()}. It needs shots where the beans and the grounds were both weighed.`;return}
   const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),avg=a=>sum(a,x=>x.ground-x.dose)/sum(a,x=>x.dose)*100,g=sum(ok,x=>x.ground-x.dose)/n,v=ok.map(e),last=[...ok].sort((a,b)=>b.id-a.id);
+  const acc=(100-Math.abs(avg(ok))).toFixed(1)+'%';$('gr-c').textContent=$('t-ga').textContent=acc;$('t-g').setAttribute('aria-label',`Grinder, ${cfg.grinder.trim()}, accuracy ${acc}`);
   $('gr-a').textContent=sg(avg(ok))+'%';$('gr-l').textContent=sg(e(last[0]))+'%';
   $('gr-t').textContent=`From ${n} ${cfg.grinder.trim()} shot${n>1?'s':''} with both weighed, ${Math.abs(g)<.05?'the same comes out as goes in, to within 0.05 g':`${Math.abs(g).toFixed(1)} g ${g<0?'less':'more'} comes out than goes in`} on average.`
     +(n>1?` Shots ranged from ${sg(Math.min(...v))}% to ${sg(Math.max(...v))}%.`:'')+(n>=20?` Last ten: ${sg(avg(last.slice(0,10)))}%.`:'')
@@ -2475,7 +2493,7 @@ function list(){
      who roasted it, or simply when it was drunk */
   const key=x=>gb==='country'?(x.country||'Country not set')
     :gb==='roaster'?(x.roaster||'Roaster not set')
-    :gb==='month'?new Date(+x.id).toLocaleDateString('en-GB',{month:'long',year:'numeric'})
+    :gb==='month'?monOf(x)
     :gb==='week'?weekOf(x)
     :x.name;
   /* three a day is a thousand a year, so a month cannot be one flat heap of shots:
@@ -2495,6 +2513,12 @@ function list(){
   $('l-country').innerHTML=had('country').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-grinder').innerHTML=had('grinder').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
+  const n_=shots.filter(x=>!x.sample).length;$('t-sn').textContent=(n_?`${n_} saved`:'None yet')+($('pend').hidden?'':', last one not graded');
+  /* one month at a time, on tabs. A search looks through all of them */
+  const tabs=gb==='month'&&!q&&by.size>0;$('mt').hidden=!tabs;
+  if(tabs){const ms=[...by.keys()];if(!by.has(TABM))TABM=null;const on=TABM||ms[0],was=$('mt').scrollLeft;
+    $('mt').innerHTML=ms.map(m=>`<button data-m="${esc(m)}" aria-pressed="${m===on}" aria-label="${esc(m)}">${esc(m.replace(/^(\S{3})\S*/,'$1'))}</button>`).join('');$('mt').scrollLeft=was;
+    for(const m of ms)if(m!==on)by.delete(m)}
   if(gb==='photos'){$('log').innerHTML=wall(hit);return}
   $('log').innerHTML=[...by].map(([n,a],gi)=>{const best=[...a].sort((p,r)=>r.rate-p.rate)[0];
     if(so!=='new')a=[...a].sort((p,r)=>so==='rate'?r.rate-p.rate:(ratioOf(r)||0)-(ratioOf(p)||0));
@@ -2506,8 +2530,9 @@ function list(){
       const inner=[...dm].map(([dn,da],di)=>{const db=[...da].sort((p,r)=>r.rate-p.rate)[0],dk=n+' \u203a '+dn;
         return`<details data-n="${esc(dk)}" ${openF.has(dk)||(gi===0&&di===0&&!shutF.has(dk))?'open':''}><summary><div>${esc(dn)}<span>${da.length} shot${da.length>1?'s':''}${db.rate?`, best ${rt(db)}`:''}</span></div><i></i></summary>`+
           da.map(x=>card(x,true)).join('')+'</details>'}).join('');
+      if(tabs)return`<p id="mt-n">${esc(n)}: ${a.length} shot${a.length>1?'s':''} over ${dm.size} day${dm.size>1?'s':''}${best.rate?`, best ${rt(best)}`:''}</p>`+inner;
       return`<details data-n="${esc(n)}" ${openF.has(n)||(gi===0&&!shutF.has(n))?'open':''}><summary><div>${esc(n)}<span>${a.length} shot${a.length>1?'s':''} over ${dm.size} day${dm.size>1?'s':''}${best.rate?`, best ${rt(best)}`:''}</span></div><i></i></summary>`+inner+'</details>'}
-    return`<details data-n="${esc(n)}" ${q||openF.has(n)?'open':''}><summary><div>${esc(n)}<span>${a.length} shot${a.length>1?'s':''}${best.rate?`, best ${best.grind?`at grind ${esc(best.grind)}, `:""}${rt(best)}`:', none rated yet'}</span></div><i></i></summary>`+strip+
+    return`<details data-n="${esc(n)}" ${q||tabs||openF.has(n)?'open':''}><summary><div>${esc(n)}<span>${a.length} shot${a.length>1?'s':''}${best.rate?`, best ${best.grind?`at grind ${esc(best.grind)}, `:""}${rt(best)}`:', none rated yet'}</span></div><i></i></summary>`+strip+
     a.map(x=>card(x)).join('')+'</details>'}).join('')||`<p>${q?'No shots match that search.':'No shots yet. Your first one will file itself here.'}</p>`}
 $('log').addEventListener('click',e=>{const s=e.target.closest('summary');if(s){const n=s.parentNode.dataset.n;
     if(s.parentNode.open){openF.delete(n);shutF.add(n)}else{openF.add(n);shutF.delete(n)}return}
@@ -3083,7 +3108,7 @@ BN=(()=>{
       right:{word:'Menu',say:'Let go for the menu',do:()=>menus()},
       left:{word:'Exit',hold:1,say:'Keep holding to exit',do:leave}}),
     menus:()=>({rest:M.s==='done'&&!atHome()?'Tap for the shot, hold to exit':atHome()?'Tap for the start page, hold to exit':'Tap to go back, hold to exit',tap:()=>up_(),
-      up:{word:'Shot file',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>{if(ofBag($('q').value).length){$('q').value='';list()}page('sfile')}},
+      up:{word:'Shot log',sub:$('pend').hidden?'':'last shot not graded',say:'Let go to open',do:()=>page('logs')},
       /* from the front page this goes in and opens the jars; from a weighing screen it is the same jars */
       right:atHome()?{word:'Brew',say:'Let go to brew',do:()=>{up_();$('sp-con').click();jars(true)}}:{word:'Bean pantry',sub:onTheGo().length>1?'change coffee':'',say:'Let go to open',do:()=>page('set')},
       down:{word:'Maintenance',say:'Let go to open',do:()=>page('maint')},
@@ -3168,7 +3193,7 @@ BN=(()=>{
     const o={draw:draw_};all.push(o);return o}
 
   /* pages: the phone's own back button closes them, the same as the button on the page */
-  const NAMES={sfile:'Shot file',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
+  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
   const more=$('more'),cont=more.querySelector('.in');
   {const l=document.createElement('details');l.id='look';l.innerHTML='<summary>Look and sound</summary><p>What you see and hear. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
    const row=l.querySelector('.row');['snd','tn','shw','vw'].forEach(i=>row.append($(i)));
@@ -3177,7 +3202,7 @@ BN=(()=>{
    const v=$('chk').previousElementSibling;$('cred').classList.add('only-m');v.style.marginTop='0';$('maint').querySelector('summary').after(v,$('chk'),$('upm'),$('vmsg'));
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
-  const back={menus:'Back to the menu',panel:'Back to shot settings',set:'Back to the pantry'};
+  const back={menus:'Back to the menu',logs:'Back to the shot log',panel:'Back to shot settings',set:'Back to the pantry'};
   function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set'){jarForm(false);SEL=spot=null}
     /* however the pantry was reached, the dosing cup going on closes it and shows the weighing */
     else if(top==='set'&&M.s==='cup'&&!demo&&$('jar-n').hidden)choosing=true;if(pg==='set')otg();
@@ -3185,9 +3210,9 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg==='maint')$('sndtest').after($('panmsg'));else if(pg!=='sfile'&&pg!=='set')$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
+      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
-      more.scrollTop=0}
+      more.scrollTop=0;if(pg==='grind')grindStats()}
     else delete document.body.dataset.page;
     /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
        out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
@@ -3203,6 +3228,7 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
+  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */
