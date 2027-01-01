@@ -1,8 +1,9 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is used when the network cannot answer, or is slow to. */
-const C='crematrace-v262',FILES=['./','./index.html','./manifest.json','./icon.png',
-  './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
+const C='crematrace-v263',FILES=['./','./index.html','./manifest.json','./icon.png',
+  './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a',
+  './fonts/limelight.woff2','./fonts/josefin.woff2','./fonts/playfair.woff2','./fonts/caslon.woff2','./fonts/caslon-bold.woff2','./fonts/cinzel.woff2','./fonts/abril.woff2'];
 /* the label reader is several megabytes and does not change with a release, so it is kept apart and fetched once */
 const OCR='crematrace-ocr-1';
 const key=u=>new URL(u,self.location).pathname;
