@@ -13,6 +13,9 @@ Live at https://rexrm.github.io/crematrace/
 - Nothing else. It can also be used with no scale at all, with weights typed in.
 
 Add it to the Home Screen to run it as an app. It works offline once loaded.
+The app follows the phone's own rotation. Turned on its side, the shot list names the coffee on
+each row. An installed copy keeps the orientation it was installed with, so remove it from the
+Home Screen and add it again if it will not turn.
 
 ## Getting around
 
