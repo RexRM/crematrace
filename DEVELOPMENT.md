@@ -147,7 +147,7 @@ are not being counted, the open jar has a button to put it back.
 
 ## The shot log
 
-It opens to **Shots**, with a tab for each month, **Grinder** and **Brews per day**. A search looks through every month.
+It opens to **Shots**, with a tab for each month, **Grinder**, **Brews per day** and **Consistency**. A search looks through every month.
 
 With a shot open, swipe sideways or use the arrows at the top to turn to the next one. The order is the
 file as it was arranged when the shot was opened. Tap a photo to open it, and tap it again to enlarge it.

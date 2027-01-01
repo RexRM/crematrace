@@ -437,7 +437,8 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
 #gr-n,.n3{grid-template-columns:repeat(3,1fr)}#gr-n label,.n3 label{font-size:15px}.n3{font-size:20px;font-weight:700}
-#brews h3{font-size:20px;margin:22px 0 2px}#brews p{margin:0 0 6px;font-size:16px}#brews svg{display:block;width:100%;height:auto;touch-action:pan-y}#brews svg text{font-size:13px;fill:#3c4a48}#brews svg text.v{paint-order:stroke;stroke:#e7ebe8;stroke-width:4px;stroke-linejoin:round;font-size:15px;font-weight:700;fill:#12201f}#brews .gl{stroke:#c5cfce;stroke-width:1}#brews .ax{stroke:#7d8d8b;stroke-width:1.5}
+#brews h3,#cons h3{font-size:20px;margin:22px 0 2px}#brews p,#cons p{margin:0 0 6px;font-size:16px}#brews svg,#cons details svg,#cn-d{display:block;width:100%;height:auto;touch-action:pan-y}#brews svg text,#cn-d text{font-size:13px;fill:#3c4a48}#brews svg text.v{paint-order:stroke;stroke:#e7ebe8;stroke-width:4px;stroke-linejoin:round;font-size:15px;font-weight:700;fill:#12201f}#brews .gl{stroke:#c5cfce;stroke-width:1}#brews .ax{stroke:#7d8d8b;stroke-width:1.5}
+#cn-d{touch-action:manipulation}#cn-o{width:100%;margin-top:6px}#cn-b div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #c5cfce;padding:10px 0}#cn-b b{white-space:nowrap}#cons #cn-w{margin-top:18px;opacity:.8}
 #br-l{margin-top:18px}#br-l summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#br-l div div{display:flex;justify-content:space-between;border-top:1px solid #c5cfce;padding:9px 0}#gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
 #after.sim{scroll-margin-bottom:calc(var(--simh,150px) + 14px)}#after.sim>:not(#a-q):not(#rate){display:none!important}
@@ -564,7 +565,11 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <section id="more"><div class="in"><h2 id="pg-h" tabindex="-1"></h2>
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
-<details id="logs"><summary>Shot log</summary><div class="tiles"><button id="t-s"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M31 62L37 112Q38 118 44 118H76Q82 118 83 112L89 62Z" fill="#5a2d12"/><path d="M30.500 55H89.500L88.600 68H31.400Z" fill="#c98a3c"/><path d="M26 18L37 112Q38 118 44 118H76Q82 118 83 112L94 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30L40.500 50" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/></svg><b>Shots</b><span id="t-sn"></span></button><button id="t-g"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 8H86L74 38H46Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="38" width="80" height="52" rx="9" fill="#12201f"/><path d="M50 90H70L66 102H54Z" fill="currentColor"/><path d="M30 90V120M22 121H98" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><text id="t-ga" x="60" y="71" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Grinder</b><span id="t-gn"></span></button><button id="t-b"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M48 44Q42 35 48 27T48 12M66 44Q60 35 66 27T66 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/><path d="M82 66H91Q102 66 102 77T90 89H79" fill="none" stroke="#b3261e" stroke-width="8" stroke-linecap="round"/><path d="M26 56H88V74Q88 104 65 104H49Q26 104 26 74Z" fill="#c62f26"/><path d="M34 62V76Q34 88 40 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><ellipse cx="57" cy="56" rx="31" ry="7" fill="#5a2d12" stroke="#b3261e" stroke-width="5"/><path d="M14 110H100Q94 121 80 121H34Q20 121 14 110Z" fill="#b3261e"/></svg><b>Brews per day</b><span id="t-bn"></span></button></div></details>
+<details id="logs"><summary>Shot log</summary><div class="tiles"><button id="t-s"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M31 62L37 112Q38 118 44 118H76Q82 118 83 112L89 62Z" fill="#5a2d12"/><path d="M30.500 55H89.500L88.600 68H31.400Z" fill="#c98a3c"/><path d="M26 18L37 112Q38 118 44 118H76Q82 118 83 112L94 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30L40.500 50" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/></svg><b>Shots</b><span id="t-sn"></span></button><button id="t-g"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 8H86L74 38H46Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="38" width="80" height="52" rx="9" fill="#12201f"/><path d="M50 90H70L66 102H54Z" fill="currentColor"/><path d="M30 90V120M22 121H98" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><text id="t-ga" x="60" y="71" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Grinder</b><span id="t-gn"></span></button><button id="t-b"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M48 44Q42 35 48 27T48 12M66 44Q60 35 66 27T66 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/><path d="M82 66H91Q102 66 102 77T90 89H79" fill="none" stroke="#b3261e" stroke-width="8" stroke-linecap="round"/><path d="M26 56H88V74Q88 104 65 104H49Q26 104 26 74Z" fill="#c62f26"/><path d="M34 62V76Q34 88 40 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><ellipse cx="57" cy="56" rx="31" ry="7" fill="#5a2d12" stroke="#b3261e" stroke-width="5"/><path d="M14 110H100Q94 121 80 121H34Q20 121 14 110Z" fill="#b3261e"/></svg><b>Brews per day</b><span id="t-bn"></span></button><button id="t-c"><svg viewBox="0 0 120 130" aria-hidden="true"><circle cx="60" cy="68" r="53" fill="#fff" stroke="#0f4c4a" stroke-width="5"/><circle cx="60" cy="68" r="41" fill="none" stroke="#0f4c4a" stroke-width="5"/><circle cx="60" cy="68" r="29" fill="#0f4c4a"/><text id="t-ca" x="60" y="76" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Consistency</b><span id="t-cn"></span></button></div></details>
+<details id="cons"><summary>Consistency</summary><p id="cn-0"></p><div id="cn-a"><div class="f n3"><div><span id="cn-s"></span><br><label>score</label></div><div><span id="cn-r"></span><br><label>off the ratio</label></div><div><span id="cn-t"></span><br><label>off your time</label></div></div>
+<h3 id="cn-h"></h3><p id="cn-x" role="status"></p><svg id="cn-d" viewBox="0 0 364 352" tabindex="0" role="img"></svg><button id="cn-o">Open this shot</button>
+<h3>Lately</h3><p id="cn-l"></p><h3>By coffee</h3><div id="cn-b"></div>
+<p id="cn-w">The middle is the ratio you aimed for, in the usual time for that coffee. The score is 100 less the average distance from it, in per cent. It measures how alike your shots are, not how they taste.</p></div></details>
 <details id="brews"><summary>Brews per day</summary><p id="br-0">No brews yet. Your first shot starts the count.</p><div id="br-a"><div class="f n3"><div><span id="br-t"></span><br><label>today</label></div><div><span id="br-v"></span><br><label>average a day</label></div><div><span id="br-m"></span><br><label>most in a day</label></div></div>
 <h3>Last 30 days</h3><p id="br-r" role="status"></p><svg id="br-c" viewBox="0 0 364 190" tabindex="0" role="img"></svg>
 <h3>How often</h3><p id="br-f"></p><svg id="br-d" viewBox="0 0 364 220" role="img"></svg>
@@ -686,7 +691,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='31.1';
+const VER='31.2';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2494,6 +2499,36 @@ function brBars(){const L=22,R=360,B=160,T=12,mx=Math.max(2,...brD.map(x=>x.n)),
 {const c=$('br-c'),at=e=>{const b=c.getBoundingClientRect(),i=Math.floor(((e.clientX-b.left)/b.width*364-22)/(338/30));const j=Math.max(0,Math.min(29,i));if(j!==brAt){brAt=j;brBars()}};
  c.onpointerdown=at;c.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')at(e)};
  c.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();brAt=Math.max(0,Math.min(29,brAt+d));brBars()}}}
+/* how far each shot landed from the ratio aimed for and the usual time for that coffee, both in per cent. A coffee
+   needs three timed shots before it has a usual time. One that ended under half way was cut short, not inconsistent */
+let cnL=[],cnAt=0;
+function consist(){const by=new Map();for(const x of shots)if(!x.sample&&x.time>0&&x.ratio>0&&!noName(x.name)&&ratioOf(x)>=x.ratio*.5)by.set(x.name,[...(by.get(x.name)||[]),x]);
+  const o=[];for(const a of by.values()){if(a.length<3)continue;a.sort((p,q)=>q.id-p.id);const u=med(a.slice(0,30).map(x=>+x.time));
+    for(const x of a){const r=(ratioOf(x)/x.ratio-1)*100,t=(x.time/u-1)*100;o.push({x,u,r,t,d:Math.hypot(r,t)})}}
+  return o.sort((p,q)=>q.x.id-p.x.id)}
+const cnM=(a,f=y=>y.d)=>a.reduce((t,y)=>t+f(y),0)/a.length,cnS=a=>Math.max(0,Math.round(100-cnM(a)));
+function cnTile(){const o=consist(),ok=o.length>=5,v=ok?String(cnS(o.slice(0,20))):'\u2013';$('t-ca').textContent=v;$('t-cn').textContent=ok?`last ${Math.min(20,o.length)} shots`:'Needs more shots';
+  $('t-c').setAttribute('aria-label',ok?`Consistency, ${v} out of 100`:'Consistency, needs more shots');if(document.body.dataset.page==='cons')cnPage(o)}
+function cnPage(o=consist()){const ok=o.length>=5;$('cn-0').hidden=ok;$('cn-a').hidden=!ok;
+  if(!ok){$('cn-0').textContent=`This needs 5 timed shots, with at least 3 of the same coffee. ${o.length||'None'} can be counted so far.`;return}
+  const L=cnL=o.slice(0,20),n=L.length;cnAt=Math.min(cnAt,n-1);
+  $('cn-s').textContent=cnS(L);$('cn-r').textContent=cnM(L,y=>Math.abs(y.r)).toFixed(0)+'%';$('cn-t').textContent=cnM(L,y=>Math.abs(y.t)).toFixed(0)+'%';$('cn-h').textContent=`Last ${n} shots`;cnDots();
+  if(o.length<20)$('cn-l').textContent=`After 20 shots this says whether you are getting tighter. ${o.length} so far.`;
+  else{const a=cnS(o.slice(0,10)),b=cnS(o.slice(10,20));$('cn-l').textContent=`Your last ten score ${a}, and the ten before ${b}. ${Math.abs(a-b)<3?'About the same.':a>b?'Getting tighter.':'A bit looser.'}`}
+  const m=new Map();for(const y of o)m.set(y.x.name,[...(m.get(y.x.name)||[]),y]);
+  const c=[...m].filter(([,a])=>a.length>=5).map(([k,a])=>[k,cnS(a.slice(0,20)),a.length]).sort((p,q)=>q[1]-p[1]);
+  $('cn-b').innerHTML=c.length?c.map(([k,v,q])=>`<div><span>${esc(k)}<br><small>${q} shots</small></span><b>${v}</b></div>`).join(''):'<p>A coffee is listed once it has 5 timed shots.</p>'}
+/* thirty per cent at the edge. Anything further sits on the rim */
+const cnXY=y=>{const k=y.d>32?32/y.d:1;return[182+y.t*k*4.6,172-y.r*k*4.6]};
+function cnDots(){const C='#0f4c4a';let g=`<circle cx="182" cy="172" r="138" fill="#fff" stroke="${C}" stroke-width="2"/><circle cx="182" cy="172" r="92" fill="none" stroke="${C}" stroke-opacity=".5"/><circle cx="182" cy="172" r="46" fill="${C}" fill-opacity=".12" stroke="${C}" stroke-opacity=".5"/><path d="M182 166V178M176 172H188" stroke="${C}" stroke-width="2"/>`;
+  g+=`<text x="182" y="14" text-anchor="middle">more out</text><text x="182" y="344" text-anchor="middle">less out</text><text x="30" y="168" text-anchor="end" transform="rotate(-90 22 172)" style="text-anchor:middle">faster</text><text x="342" y="172" transform="rotate(90 342 172)" style="text-anchor:middle">slower</text><text x="186" y="123">10%</text><text x="186" y="77">20%</text><text x="186" y="48">30%</text>`;
+  cnL.map((y,i)=>[y,i]).reverse().sort((a,b)=>(a[1]===cnAt)-(b[1]===cnAt)).forEach(([y,i])=>{const[a,b]=cnXY(y),on=i===cnAt;g+=`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${on?9:6}" fill="${on?'#b3261e':C}" fill-opacity="${on?1:.75}" stroke="#fff" stroke-width="2"/>`});
+  $('cn-d').innerHTML=g;const y=cnL[cnAt],x=y.x;
+  $('cn-x').textContent=`${cnAt?'':'Latest: '}${x.name}, ${when(x)}. 1:${ratioOf(x).toFixed(1)}, aiming for 1:${(+x.ratio).toFixed(1)}. ${(+x.time).toFixed(0)} s, usually ${y.u.toFixed(0)} s.`;
+  $('cn-d').setAttribute('aria-label',`A target with your last ${cnL.length} shots. ${$('cn-x').textContent} Use the left and right arrow keys.`)}
+$('cn-d').onclick=e=>{const b=$('cn-d').getBoundingClientRect(),k=364/b.width,X=(e.clientX-b.left)*k,Y=(e.clientY-b.top)*k;let m=Infinity,j=-1;cnL.forEach((y,i)=>{const[a,c]=cnXY(y),d=Math.hypot(a-X,c-Y);if(d<m){m=d;j=i}});if(j>=0&&m<45){cnAt=j;cnDots()}};
+$('cn-d').onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();cnAt=Math.max(0,Math.min(cnL.length-1,cnAt+d));cnDots()}};
+$('cn-o').onclick=()=>{const y=cnL[cnAt];if(y)show(y.x)};
 /* every grind that was weighed both ways, newest first, by month */
 function grHist(all,e,sg){const by=new Map();[...all].sort((a,b)=>b.id-a.id).forEach(x=>{const m=monOf(x);by.set(m,[...(by.get(m)||[]),x])});
   $('gr-h').innerHTML=[...by].map(([m,a])=>{const k=a.filter(x=>Math.abs(e(x))<=10),d=k.reduce((t,x)=>t+x.dose,0),v=d?k.reduce((t,x)=>t+x.ground-x.dose,0)/d*100:null;
@@ -2552,7 +2587,7 @@ function list(){
   $('l-country').innerHTML=had('country').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-grinder').innerHTML=had('grinder').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
-  brTile();const n_=shots.filter(x=>!x.sample).length;$('t-sn').textContent=(n_?`${n_} saved`:'None yet')+($('pend').hidden?'':', last one not graded');
+  brTile();cnTile();const n_=shots.filter(x=>!x.sample).length;$('t-sn').textContent=(n_?`${n_} saved`:'None yet')+($('pend').hidden?'':', last one not graded');
   /* one month at a time, on tabs. A search looks through all of them */
   const tabs=gb==='month'&&!q&&by.size>0;$('mt').hidden=!tabs;
   if(tabs){const ms=[...by.keys()];if(!by.has(TABM))TABM=null;const on=TABM||ms[0],was=$('mt').scrollLeft;
@@ -3232,7 +3267,7 @@ BN=(()=>{
     const o={draw:draw_};all.push(o);return o}
 
   /* pages: the phone's own back button closes them, the same as the button on the page */
-  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
+  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',cons:'Consistency',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
   const more=$('more'),cont=more.querySelector('.in');
   {const l=document.createElement('details');l.id='look';l.innerHTML='<summary>Look and sound</summary><p>What you see and hear. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
    const row=l.querySelector('.row');['snd','tn','shw','vw'].forEach(i=>row.append($(i)));
@@ -3249,9 +3284,9 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind','brews'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
+      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind','brews','cons'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
-      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='logs')brTile()}
+      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='cons'){cnAt=0;cnPage()}if(pg==='logs'){brTile();cnTile()}}
     else delete document.body.dataset.page;
     /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
        out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
@@ -3267,7 +3302,7 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
-  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');$('t-b').onclick=()=>page('brews');
+  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');$('t-b').onclick=()=>page('brews');$('t-c').onclick=()=>page('cons');
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */
