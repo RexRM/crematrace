@@ -436,7 +436,9 @@ svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pvd{background:#12201f;color:#fff;padding:12px;max-width:none}#pvd[open]{display:flex;flex-direction:column;gap:10px}#pv-z{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}#pvd img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}#pvd .big img{max-width:none;cursor:zoom-out}#pvd small{display:block;text-align:center;font-size:16px}#pvd p{margin:0;text-align:center}
 #d-note{padding-block:10px;min-height:88px;display:block;margin-top:4px;font-family:inherit}
 section+section h2{margin-top:0}
-#gr-n{grid-template-columns:repeat(3,1fr)}#gr-n label{font-size:15px}#gr-n[hidden]{display:none}
+#gr-n,.n3{grid-template-columns:repeat(3,1fr)}#gr-n label,.n3 label{font-size:15px}.n3{font-size:20px;font-weight:700}
+#brews h3{font-size:20px;margin:22px 0 2px}#brews p{margin:0 0 6px;font-size:16px}#brews svg{display:block;width:100%;height:auto;touch-action:pan-y}#brews svg text{font-size:13px;fill:#3c4a48}#brews svg text.v{paint-order:stroke;stroke:#e7ebe8;stroke-width:4px;stroke-linejoin:round;font-size:15px;font-weight:700;fill:#12201f}#brews .gl{stroke:#c5cfce;stroke-width:1}#brews .ax{stroke:#7d8d8b;stroke-width:1.5}
+#br-l{margin-top:18px}#br-l summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#br-l div div{display:flex;justify-content:space-between;border-top:1px solid #c5cfce;padding:9px 0}#gr-n[hidden]{display:none}
 .won{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;border:2px solid #7a4b0d;border-radius:10px;background:#fff3cd;color:#32160a;font-size:15px;line-height:1.3}.won[hidden]{display:none}.won.goat{border-color:#5d6a4d;background:#e6ebdc}.won svg{height:54px;width:42px;flex:none}.won b{display:block;font-size:17px}
 #after.sim{scroll-margin-bottom:calc(var(--simh,150px) + 14px)}#after.sim>:not(#a-q):not(#rate){display:none!important}
 #rate button.gs,#d-rate button.gs{position:relative;isolation:isolate}
@@ -562,7 +564,11 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <section id="more"><div class="in"><h2 id="pg-h" tabindex="-1"></h2>
 <div id="pend" hidden><p id="pend-t"></p>
 <div class="row"><button id="pend-go">Grade it</button><button id="pend-keep">Keep</button><button id="pend-del">Delete</button></div></div>
-<details id="logs"><summary>Shot log</summary><div class="tiles"><button id="t-s"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M31 62L37 112Q38 118 44 118H76Q82 118 83 112L89 62Z" fill="#5a2d12"/><path d="M30.500 55H89.500L88.600 68H31.400Z" fill="#c98a3c"/><path d="M26 18L37 112Q38 118 44 118H76Q82 118 83 112L94 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30L40.500 50" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/></svg><b>Shots</b><span id="t-sn"></span></button><button id="t-g"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 8H86L74 38H46Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="38" width="80" height="52" rx="9" fill="#12201f"/><path d="M50 90H70L66 102H54Z" fill="currentColor"/><path d="M30 90V120M22 121H98" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><text id="t-ga" x="60" y="71" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Grinder</b><span id="t-gn"></span></button></div></details>
+<details id="logs"><summary>Shot log</summary><div class="tiles"><button id="t-s"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M31 62L37 112Q38 118 44 118H76Q82 118 83 112L89 62Z" fill="#5a2d12"/><path d="M30.500 55H89.500L88.600 68H31.400Z" fill="#c98a3c"/><path d="M26 18L37 112Q38 118 44 118H76Q82 118 83 112L94 18" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 30L40.500 50" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"/></svg><b>Shots</b><span id="t-sn"></span></button><button id="t-g"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M34 8H86L74 38H46Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="20" y="38" width="80" height="52" rx="9" fill="#12201f"/><path d="M50 90H70L66 102H54Z" fill="currentColor"/><path d="M30 90V120M22 121H98" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><text id="t-ga" x="60" y="71" text-anchor="middle" fill="#ffd84a" style="font-size:22px;font-weight:700">–</text></svg><b>Grinder</b><span id="t-gn"></span></button><button id="t-b"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M48 44Q42 35 48 27T48 12M66 44Q60 35 66 27T66 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".45"/><path d="M82 66H91Q102 66 102 77T90 89H79" fill="none" stroke="#b3261e" stroke-width="8" stroke-linecap="round"/><path d="M26 56H88V74Q88 104 65 104H49Q26 104 26 74Z" fill="#c62f26"/><path d="M34 62V76Q34 88 40 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><ellipse cx="57" cy="56" rx="31" ry="7" fill="#5a2d12" stroke="#b3261e" stroke-width="5"/><path d="M14 110H100Q94 121 80 121H34Q20 121 14 110Z" fill="#b3261e"/></svg><b>Brews per day</b><span id="t-bn"></span></button></div></details>
+<details id="brews"><summary>Brews per day</summary><p id="br-0">No brews yet. Your first shot starts the count.</p><div id="br-a"><div class="f n3"><div><span id="br-t"></span><br><label>today</label></div><div><span id="br-v"></span><br><label>average a day</label></div><div><span id="br-m"></span><br><label>most in a day</label></div></div>
+<h3>Last 30 days</h3><p id="br-r" role="status"></p><svg id="br-c" viewBox="0 0 364 190" tabindex="0" role="img"></svg>
+<h3>How often</h3><p id="br-f"></p><svg id="br-d" viewBox="0 0 364 220" role="img"></svg>
+<details id="br-l"><summary>Show the days as a list</summary><div></div></details></div></details>
 <details id="grind"><summary>Grinder</summary>
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-c">–</span><br><label>accuracy</label></div><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
 <p class="hint" id="gr-t" style="margin:.4em 0 0"></p>
@@ -680,7 +686,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='31.0';
+const VER='31.1';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2455,6 +2461,39 @@ function grBtn(){const g=String(cfg.grinder||'').trim(),n=bare().length;$('gr-b'
 $('gr-b').onclick=()=>{if(grB){shots.forEach(x=>{if(grB.ids.includes(x.id)&&x.grinder===grB.g)x.grinder=''});grB=null}
   else{const g=String(cfg.grinder||'').trim(),a=bare();if(!g||!a.length)return;a.forEach(x=>x.grinder=g);grB={g,ids:a.map(x=>x.id)}}
   cache();list()};
+/* brews a day, by the phone's own calendar. Today is not over, so it is left out of the average and the curve */
+let brD=[],brAt=-1;
+function brewDays(){const m=new Map(),k=d=>d.getFullYear()*1e4+d.getMonth()*100+d.getDate();let a=Infinity;
+  for(const x of shots)if(!x.sample&&+x.id>1.4e12&&+x.id<Date.now()+864e5){const d=new Date(+x.id);m.set(k(d),(m.get(k(d))||0)+1);a=Math.min(a,+x.id)}
+  const o=[];if(a<Infinity){const d=new Date(a),z=new Date();d.setHours(12,0,0,0);z.setHours(12,0,0,0);for(;d<=z;d.setDate(d.getDate()+1))o.push({d:new Date(d),n:m.get(k(d))||0})}return o}
+const brN=n=>`${n||'No'} brew${n===1?'':'s'}`,brDay=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+function brTile(){const o=brewDays();$('t-bn').textContent=o.length?`${o.at(-1).n||'None'} today`:'None yet';if(document.body.dataset.page==='brews')brewPage(o)}
+function brewPage(o=brewDays()){$('br-0').hidden=!!o.length;$('br-a').hidden=!o.length;if(!o.length)return;
+  const done=o.slice(0,-1),top=Math.max(...o.map(x=>x.n));
+  $('br-t').textContent=o.at(-1).n;$('br-m').textContent=top;$('br-v').textContent=done.length?(done.reduce((t,x)=>t+x.n,0)/done.length).toFixed(1):'\u2013';
+  /* thirty days, whether or not the log goes back that far */
+  brD=o.slice(-30);while(brD.length<30){const d=new Date(brD[0].d);d.setDate(d.getDate()-1);brD.unshift({d,n:0,off:1})}
+  brAt=29;brBars();
+  const f=Array(top+1).fill(0);done.forEach(x=>f[x.n]++);const N=done.length;
+  $('br-f').textContent=N>6?`Over ${N} full days since ${o[0].d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}. It grows each day.`:`The curve starts after 7 full days. ${N||'None'} so far.`;$('br-d').style.display=N>6?'':'none';
+  if(N>6){const L=14,R=350,B=170,T=46,mx=Math.max(...f),X=i=>top?L+12+(R-L-24)*i/top:182,Y=v=>B-(B-T)*v/mx,P=f.map((v,i)=>[X(i),Y(v)]);
+    /* a curve through the real counts that never rises above or dips below them */
+    let c=`M${P[0]}`;const sl=P.slice(1).map((q,i)=>(q[1]-P[i][1])/(q[0]-P[i][0])),t=P.map((_,i)=>i===0||i===P.length-1?0:sl[i-1]*sl[i]<=0?0:2*sl[i-1]*sl[i]/(sl[i-1]+sl[i]));
+    for(let i=1;i<P.length;i++){const h=(P[i][0]-P[i-1][0])/3;c+=`C${P[i-1][0]+h} ${P[i-1][1]+h*t[i-1]} ${P[i][0]-h} ${P[i][1]-h*t[i]} ${P[i]}`}
+    const ev=Math.ceil((top+1)/12);
+    $('br-d').innerHTML=`<path d="${c}L${P.at(-1)[0]} ${B}L${P[0][0]} ${B}Z" fill="#b3261e" opacity=".14"/><path class="ax" d="M${L} ${B}H${R}"/><path d="${c}" fill="none" stroke="#b3261e" stroke-width="2.5" stroke-linejoin="round"/>`+P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" fill="#b3261e" stroke="#e7ebe8" stroke-width="2"/>${i%ev?'':`<text class="v" x="${x}" y="${y-11}" text-anchor="middle">${f[i]}</text><text x="${x}" y="${B+18}" text-anchor="middle">${i}</text>`}`).join('')+`<text x="182" y="${B+40}" text-anchor="middle">brews in a day</text><text x="${L}" y="12">number of days</text>`;
+    $('br-d').setAttribute('aria-label',f.map((v,i)=>`${brN(i)} on ${v} day${v===1?'':'s'}`).join(', '))}
+  $('br-l').lastElementChild.innerHTML=[...o].reverse().slice(0,366).map(x=>`<div><span>${x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><b>${x.n}</b></div>`).join('')}
+function brBars(){const L=22,R=360,B=160,T=12,mx=Math.max(2,...brD.map(x=>x.n)),st=Math.ceil(mx/4),hi=Math.ceil(mx/st)*st,w=(R-L)/30,Y=v=>B-(B-T)*v/hi;let g='';
+  for(let v=st;v<=hi;v+=st)g+=`<path class="gl" d="M${L} ${Y(v)}H${R}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  brD.forEach((x,i)=>{const a=L+i*w+1,b=w-2,y=Y(x.n),q=Math.min(3,b/2);if(x.n)g+=`<path d="M${a} ${B}V${y+q}Q${a} ${y} ${a+q} ${y}H${a+b-q}Q${a+b} ${y} ${a+b} ${y+q}V${B}Z" fill="#b3261e"${i===brAt?'':' opacity=".55"'}/>`;
+    if(i===brAt)g+=`<path d="M${a+b/2} ${B+3}l-5 7h10Z" fill="#12201f"/>`;
+    if(i%7===1)g+=`<text x="${i===29?R:a+b/2}" y="${B+26}" text-anchor="${i===29?'end':'middle'}">${x.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</text>`});
+  $('br-c').innerHTML=g+`<path class="ax" d="M${L} ${B}H${R}"/>`;const x=brD[brAt];$('br-r').textContent=x.off?`${brDay(x.d)}: before your first shot`:`${brAt===29?'Today':brDay(x.d)}: ${brN(x.n).toLowerCase()}`;
+  $('br-c').setAttribute('aria-label',`Brews a day for 30 days. ${$('br-r').textContent}. Use the left and right arrow keys.`)}
+{const c=$('br-c'),at=e=>{const b=c.getBoundingClientRect(),i=Math.floor(((e.clientX-b.left)/b.width*364-22)/(338/30));const j=Math.max(0,Math.min(29,i));if(j!==brAt){brAt=j;brBars()}};
+ c.onpointerdown=at;c.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')at(e)};
+ c.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();brAt=Math.max(0,Math.min(29,brAt+d));brBars()}}}
 /* every grind that was weighed both ways, newest first, by month */
 function grHist(all,e,sg){const by=new Map();[...all].sort((a,b)=>b.id-a.id).forEach(x=>{const m=monOf(x);by.set(m,[...(by.get(m)||[]),x])});
   $('gr-h').innerHTML=[...by].map(([m,a])=>{const k=a.filter(x=>Math.abs(e(x))<=10),d=k.reduce((t,x)=>t+x.dose,0),v=d?k.reduce((t,x)=>t+x.ground-x.dose,0)/d*100:null;
@@ -2513,7 +2552,7 @@ function list(){
   $('l-country').innerHTML=had('country').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-grinder').innerHTML=had('grinder').map(v=>`<option value="${esc(v)}">`).join('');
   $('l-roaster').innerHTML=had('roaster').map(v=>`<option value="${esc(v)}">`).join('');
-  const n_=shots.filter(x=>!x.sample).length;$('t-sn').textContent=(n_?`${n_} saved`:'None yet')+($('pend').hidden?'':', last one not graded');
+  brTile();const n_=shots.filter(x=>!x.sample).length;$('t-sn').textContent=(n_?`${n_} saved`:'None yet')+($('pend').hidden?'':', last one not graded');
   /* one month at a time, on tabs. A search looks through all of them */
   const tabs=gb==='month'&&!q&&by.size>0;$('mt').hidden=!tabs;
   if(tabs){const ms=[...by.keys()];if(!by.has(TABM))TABM=null;const on=TABM||ms[0],was=$('mt').scrollLeft;
@@ -3193,7 +3232,7 @@ BN=(()=>{
     const o={draw:draw_};all.push(o);return o}
 
   /* pages: the phone's own back button closes them, the same as the button on the page */
-  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
+  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
   const more=$('more'),cont=more.querySelector('.in');
   {const l=document.createElement('details');l.id='look';l.innerHTML='<summary>Look and sound</summary><p>What you see and hear. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
    const row=l.querySelector('.row');['snd','tn','shw','vw'].forEach(i=>row.append($(i)));
@@ -3210,9 +3249,9 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
+      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind','brews'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
-      more.scrollTop=0;if(pg==='grind')grindStats()}
+      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='logs')brTile()}
     else delete document.body.dataset.page;
     /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
        out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
@@ -3228,7 +3267,7 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
-  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');
+  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');$('t-b').onclick=()=>page('brews');
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */
