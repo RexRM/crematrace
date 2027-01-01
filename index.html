@@ -416,7 +416,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd:not(.ed) input::-webkit-calendar-picker-indicator{display:none!important}#jd:not(.ed) .mt[type=date]{-webkit-text-fill-color:transparent}#jd:not(.ed) .mt~#jd-gk{display:none}#jd:not(.ed) #jd-g:not(.mt){flex:none;width:2.8em}
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
-#panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
+#logm:empty{display:none}#panel>p,#maint>p,#set>p,#sfile>p{margin:0 0 12px;opacity:.75}
 #panel .pt,#maint .pt,#set .pt,#sfile .pt{margin:22px 0 6px;font-weight:600;opacity:1}
 svg.belt{display:block;width:100%;height:auto;margin:2px 0 10px}
 #pend{border:2px solid currentColor;border-radius:10px;padding:11px 13px;margin-bottom:16px}
@@ -576,12 +576,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div class="row"><button id="pvrun">Run animations</button></div>
 </details>
 <details id="maint"><summary>Maintenance</summary>
-<p class="pt">Scale check</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer.</p>
+<p class="pt">Scale check</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
-<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
-<button id="logb" style="width:100%;margin-bottom:8px">Save the scale report</button>
-<button id="logc" style="width:100%">Copy the scale report</button>
 <p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
+<p class="pt">If something goes wrong</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer.</p>
+<button id="logb" style="width:100%;margin-bottom:8px">Save the scale report</button>
+<p id="logm" role="status"></p>
+<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
 <p id="panmsg" role="status" style="margin:.5em 0 0"></p>
 <p class="pt">Grinder performance</p>
 <div class="f" id="gr-n" style="font-size:20px;font-weight:700"><div><span id="gr-a">–</span><br><label>average difference</label></div><div><span id="gr-l">–</span><br><label>last shot</label></div></div>
@@ -672,7 +673,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.8';
+const VER='30.9';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2805,7 +2806,7 @@ $('pv-d').onclick=async()=>{const b=$('pv-d');if(b.textContent==='Delete photo')
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 const say=t=>$('csvmsg').textContent=t;
 /* the sound test and the scale report live in the control panel, so they answer there */
-const psay=t=>$('panmsg').textContent=t;
+const psay=t=>$('panmsg').textContent=t,lsay=t=>$('logm').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Entered by hand','Notes','Shot'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x=>x===null?'':x.toFixed(2))(ratioOf(x)),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.typed,x.note,x.id])];
   dl('crematrace-shots.csv','\ufeff'+rows.map(r=>r.map(c).join(',')).join('\r\n'),'text/csv');say('Exported to your downloads.')};
@@ -2847,13 +2848,11 @@ function report(){const sh=[...SC.log].reverse().find(r=>String(r[1]).startsWith
 /* a page cannot send anything to anyone by itself. It can open the share menu, save a file or fill the
    clipboard, so each of those says plainly what it did */
 const saveLog=()=>{dl('crematrace-report.txt',report(),'text/plain');
-  psay('Saved as crematrace-report.txt, usually in Downloads. Please send it to the app designer.')};
+  lsay('Saved as crematrace-report.txt, usually in Downloads. Please send it to the app designer.')};
 $('logb').onclick=async()=>{const f=[new File([report()],'crematrace-report.txt',{type:'text/plain'})];
-  try{if(navigator.canShare?.({files:f})){await navigator.share({files:f,title:'CremaTrace scale report'});return psay('Report passed to the app you chose.')}}
-  catch(e){if(e.name==='AbortError')return psay('Nothing was shared.')}
+  try{if(navigator.canShare?.({files:f})){await navigator.share({files:f,title:'CremaTrace scale report'});return lsay('Report passed to the app you chose.')}}
+  catch(e){if(e.name==='AbortError')return lsay('Nothing was shared.')}
   saveLog()};
-$('logc').onclick=async()=>{try{await navigator.clipboard.writeText(report());
-  psay('Report copied. Paste it into a message to the app designer.')}catch{saveLog()}};
 
 const wake=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}};
 let autoT=0;
@@ -3186,7 +3185,7 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg!=='sfile'&&pg!=='set')$(pg).append($('panmsg'));$('panmsg').textContent='';
+      if(pg==='maint')$('sndtest').after($('panmsg'));else if(pg!=='sfile'&&pg!=='set')$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
       more.scrollTop=0}
     else delete document.body.dataset.page;

@@ -181,7 +181,7 @@ At 20% or less, a reminder to recharge appears once the scale connects. Tap it t
 
 ## Reporting a problem
 
-Maintenance → **Send scale report**. It writes a text file holding the version, the browser, the
+Maintenance → **Save the scale report**. It writes a text file holding the version, the browser, the
 scale, and a timestamped log of the session, including every weight reading. Send that file
 with a line about what you saw and what you expected. It is far more use than a description
 on its own.
