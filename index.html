@@ -706,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.3';
+const VER='32.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2984,7 +2984,12 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
 const mTile=()=>{$('t-wv').textContent=SC.on&&SC.n?SC.v.toFixed(1):'\u2013';$('t-ws').textContent=SC.on?SC.drv?.n||'Connected':'Not connected';$('t-as').textContent=cfg.snd?'Sound is on':'Sound is off';$('t-aw').style.display=cfg.snd?'':'none';$('t-ax').style.display=cfg.snd?'none':'';$('p-a').querySelector('.ic').innerHTML=$('t-a').querySelector('svg').outerHTML.replace(/ id="[^"]*"/g,'');$('p-as').textContent=(cfg.snd?'On':'Off')+(cfg.ease?', ease-off alert on':'');$('p-gs').textContent=cfg.show===false?'Animations off':'Animations on'};
 $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return psay('No sound files loaded.');
-  a.loop=false;a.volume=SNDV.grinder;const p=a.play();
+  /* unlockSnd starts a silent play on every sound and pauses it again when that play settles.
+     Playing the grinder here while that is still pending let the unlock's own pause land on this
+     play instead, and a play cut short that way rejects with AbortError - which is what the phone
+     was reporting. playSnd clears the flag before playing for exactly this reason. */
+  delete a.dataset.unlk;
+  a.loop=false;a.volume=SNDV.grinder;try{a.currentTime=0}catch{}const p=a.play();
   if(p&&p.catch)p.catch(e=>psay('The phone refused to play it: '+e.name));
   const off='Sound is off for shots. Turn it on above. ';
   psay(cfg.snd?'Playing the grinder\u2026':off);
