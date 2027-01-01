@@ -584,7 +584,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="mt" role="group" aria-label="Month" hidden></div>
 <div id="log"></div>
 <div class="row" style="margin-top:20px"><button id="csv">Export</button><button id="csvt">Export curves</button><button id="bk">Back up</button><button id="rs">Restore</button></div><input id="rsf" type="file" accept=".json,application/json" hidden><p id="csvmsg" role="status" style="margin-top:10px"></p></details>
-<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to edit it.</p><button id="qr-b">Scan a bag</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot log. Tap one, press Edit and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
+<details id="set"><summary>Bean pantry</summary><div id="otg"><p id="otg-h">Tap a jar to pick it. Tap it again to open it. Hold its name to edit it.</p><button id="qr-b">Bag Reader</button><div id="otg-l"></div><p id="otg-m" role="status" hidden></p><button id="otg-u" hidden>Undo</button><details id="otg-e" hidden><summary></summary><p>Shots still go in the shot log. Tap one, press Edit and enter the new beans to put it back on the shelf.</p><div></div></details><button id="otg-x" hidden></button><button id="otg-n">Add a jar</button></div><div id="jar-n" hidden><h3 id="jar-h"></h3><p>Set once per bag. Everything carries over to the next shot.</p>
 <div class="f"><label class="w">Coffee<input id="s-name"></label><label>Roaster<input id="s-roaster" placeholder="Who roasted it" list="l-roaster"></label><datalist id="l-roaster"></datalist><label>Country<input id="s-country" placeholder="Where it grew" list="l-country"></label><datalist id="l-country"></datalist><label>Roasted on<input id="s-date" type="date"></label><label>Grind setting<input id="s-grind"></label><label>Grinder<input id="s-grinder" placeholder="Optional" list="l-grinder"></label><datalist id="l-grinder"></datalist><label>Pre-infusion, seconds<input id="s-pre" type="number" inputmode="numeric" min="0" max="60"></label><label>Target ratio, 1 to<input id="s-ratio" type="number" inputmode="decimal" step="0.1" min="1" max="5"></label></div>
 </div></details>
 <details id="panel"><summary>Shot settings</summary>
@@ -685,13 +685,13 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <button value="loop" id="dq-loop" hidden>Stop it running on</button>
 <button value="out" id="dq-out">Exit Simulation</button></form></dialog>
 <div id="rain" aria-hidden="true"></div>
-<dialog id="qr" aria-labelledby="qr-h"><div class="in"><h3 id="qr-h">Scan a bag</h3><video id="qr-v" playsinline autoplay muted></video><p id="qr-m" role="status"></p><div id="qr-l"></div><button id="qr-go" class="first" hidden>Take the picture</button><button id="qr-f">Use a photo you already have</button><button id="qr-x">Close</button><input id="qr-i" type="file" accept="image/*" hidden></div></dialog>
+<dialog id="qr" aria-labelledby="qr-h"><div class="in"><h3 id="qr-h">Bag Reader</h3><video id="qr-v" playsinline autoplay muted></video><p id="qr-m" role="status"></p><div id="qr-l"></div><button id="qr-go" class="first" hidden>Take the picture</button><button id="qr-f">Use a photo you already have</button><button id="qr-x">Close</button><input id="qr-i" type="file" accept="image/*" hidden></div></dialog>
 <dialog id="cam" aria-label="Camera"><video id="cam-v" playsinline autoplay muted style="width:100%;border-radius:10px;background:#000;max-height:60vh;object-fit:cover"></video><p id="cam-msg" role="status" style="margin:.5em 0"></p><div class="row"><button id="cam-x">Close</button><button id="cam-go" style="flex:2">Take the picture</button></div></dialog>
 <dialog id="pvd" aria-label="Photo"><div id="pv-z"><img id="pv-i" alt="Photo. Tap to enlarge" role="button" tabindex="0"></div><p id="pv-t"></p><small id="pv-h"></small><div class="row"><button id="pv-x">Close</button><button id="pv-s">See the shot</button><button id="pv-a" hidden></button><button id="pv-n">Next</button><button id="pv-d">Delete photo</button></div></dialog>
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='31.3';
+const VER='31.4';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
