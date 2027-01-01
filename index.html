@@ -646,6 +646,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <path d="M182 282q-9 -6 -8 -14M218 282q9 -6 8 -14" fill="none" stroke="#2c2016" stroke-width="6" stroke-linecap="round"/><path d="M168 324Q184 306 200 316T232 324Q216 338 200 336T168 324Z" fill="#4a1c12" stroke="#2c2016" stroke-width="4"/><path d="M196 326Q190 372 208 380Q228 376 220 326Z" fill="#c96a72" stroke="#2c2016" stroke-width="4"/><path d="M208 332V364" stroke="#8d3f47" stroke-width="3"/></g></defs></svg>
 <dialog id="god" aria-labelledby="god-t"><div id="god-s"></div><h2 id="god-h"></h2><p id="god-t"></p><small>Tap to skip</small></dialog>
 <dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog" class="in"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="0" max="500"><div class="row"><button value="ok">Save the shot</button><button value="no">Throw it away</button></div></form></dialog>
+<dialog id="cs" aria-labelledby="cs-l"><form method="dialog" class="in"><h2 id="cs-l">Shot cut short</h2><p id="cs-p"></p><div class="row"><button value="ok">Keep it</button><button value="no">Throw it away</button></div></form></dialog>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <div id="sheet" hidden></div>
 <dialog id="rsd" aria-labelledby="rsd-l"><form method="dialog" class="in"><h2 id="rsd-l">Restore from a backup</h2>
@@ -670,7 +671,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.5';
+const VER='30.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -924,7 +925,7 @@ $('rsc').addEventListener('close',()=>{
   const v=+$('rsc-v').value,p=M.trace.at(-1);
   if(!(v>0)||!p)return go('glass');
   note('dropout rescued, typed '+v+' g');
-  M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish()});
+  M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish(false,true)});
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
 const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* a page cannot switch Bluetooth on, only see that it is off and say so. Asked ahead of the tap, so that
@@ -1460,16 +1461,21 @@ function sample(raw){
     if(M.clear&&settled(8)&&M.cup>10&&Math.abs(raw-M.cup)<5)restart()}
 }
 /* a lift drags the last readings down, so they are dropped */
-function finish(lift){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip.t:Infinity);M.trace=M.trace.filter(p=>p.t<t)}
+function finish(lift,typed){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip.t:Infinity);M.trace=M.trace.filter(p=>p.t<t)}
   const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
+  /* the glass gone before half way, or coffee lost from it. Lifting it a little early is only stopping when happy */
+  const aim=M.ground*RT(),cut=!demo&&!typed&&(lift&&p.w<aim*.5||p.w<aim*.9&&Math.max(...M.trace.map(q=>q.w))-p.w>3);
   const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
   chosen=false;
   const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
-  M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done')}
+  M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done');
+  if(cut){note('cut short at '+p.w.toFixed(1)+' of '+aim.toFixed(1));csX=x;$('cs').returnValue='';$('cs-p').textContent=`${p.w.toFixed(1)} g out, and the aim was ${aim.toFixed(0)} g. Keep it in the shot file?`;$('cs').showModal()}}
+let csX=null;
+$('cs').onclose=()=>{const x=csX;csX=null;if(x&&$('cs').returnValue==='no'&&shots.includes(x)){note('cut short: thrown away');bin(x)}};
 /* led: the red has already been shown. If not, as in the simulator or when Start is pressed, the countdown opens with it */
 function start(led){if(M.s!=='ready')return;M.led=led===true;if(Math.abs(net())<15)M.tare=M.raw;tick0=0;go('count')}
-function restart(){if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=M.mix=M.noMix=false;M.arm=true;go('cup');status()}
+function restart(){if($('cs').open)$('cs').close();if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=M.mix=M.noMix=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
 let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
