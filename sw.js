@@ -1,7 +1,7 @@
 /* CremaTrace offline cache.
    Network first, so a new build is picked up the moment there is a connection;
    the cache is used when the network cannot answer, or is slow to. */
-const C='crematrace-v251',FILES=['./','./index.html','./manifest.json','./icon.png',
+const C='crematrace-v253',FILES=['./','./index.html','./manifest.json','./icon.png',
   './snd/grinder.m4a','./snd/pour.m4a','./snd/beans.m4a'];
 /* the label reader is several megabytes and does not change with a release, so it is kept apart and fetched once */
 const OCR='crematrace-ocr-1';
@@ -33,6 +33,8 @@ self.addEventListener('fetch',e=>{const r=e.request;
       if(res&&res.status===200&&res.type==='basic'){
         const c=await caches.open(C);
         try{await c.put(key(r.url),res.clone())}catch{}}
+      /* an error page from the site is no use if there is a good copy here */
+      if(shell&&res&&res.status>=400){const h=await(await caches.open(C)).match(key(r.url));if(h)return h}
       return res})();
     /* a slow connection must not leave the app sitting on its opening screen. After two and a half seconds
        the saved copy opens instead, and the new one is saved for next time. Loading an update waits longer,

@@ -61,7 +61,7 @@ A shot needs at least 12 g of beans. If the grounds are over 2 g short of the be
 
 ## A ruined shot
 
-If the glass goes or coffee is lost part way, the app asks whether to keep the shot.
+If the glass goes, coffee is lost or the shot ends under half way, the app asks whether to keep it. Its beans stay used either way.
 
 ## Wiping the scale
 
@@ -102,7 +102,8 @@ also in the menu, and behind the coffee's name on a weighing screen.
 **Scan a bag** takes one photograph of the whole label and fills in what it can clearly read: name, roaster, country and roast date. Anything
 unclear is left blank. If anything is missing, **Photograph the other side** adds what that side says. **Try again** photographs the
 same side once more: anything read this time is used, and anything it misses is kept from before. A photo already on
-the phone can be used instead. It shows what it read and asks **Add to the pantry?**
+the phone can be used instead. A label for something else is refused, and one that never mentions coffee is
+queried. It shows what it read and asks **Add to the pantry?**
 **Yes** makes the jar and opens it for checking. If the coffee already has a jar, it offers to put the new roast date on that one instead.
 
 The reading is done on the phone. The reader, in `ocr/`, is about 7 MB and is fetched the first time it is used, then kept, so it works offline after that.

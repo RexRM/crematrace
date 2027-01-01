@@ -354,8 +354,8 @@ h2{font-size:28px;line-height:1.1;margin:0 0 4px}
 #undo{position:fixed;inset:auto 16px 16px;max-width:600px;margin:auto;background:#12201f;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 dialog{--flow:#a63c00;border:0;padding:0;margin:0 auto;width:100%;max-width:676px;max-height:none;height:100%;background:#f3f5f4;color:#12201f;overflow-x:hidden}
 #ask .row button{min-height:84px;font-size:28px;font-weight:700}#ask-t{font-size:22px;font-weight:600;overflow-wrap:anywhere}#ask.bq #ask-n{font-size:21px}#ask.sh .row button{font-size:22px;background:none;border-color:currentColor;color:inherit}#ask-y[hidden]{display:none}#ask-y{background:#ffc93c;border-color:#ffc93c;color:#1c1503}#ask.odd #ask-n{order:-1;background:#ffc93c;border-color:#ffc93c;color:#1c1503}#ask.odd #ask-y{background:none;border-color:currentColor;color:inherit;font-size:21px}
-#dq,#rsd,#wp,#va,#vp{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
-#dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop,#vp::backdrop{background:rgba(0,0,0,.45)}
+#dq,#rsd,#wp,#va,#vp,#mv{height:fit-content;max-height:92vh;margin:auto;width:calc(100% - 32px);max-width:420px;border-radius:16px;padding:0 18px}
+#dq::backdrop,#rsd::backdrop,#wp::backdrop,#va::backdrop,#vp::backdrop,#mv::backdrop{background:rgba(0,0,0,.45)}
 #sheet{position:fixed;left:-10000px;top:0;width:900px}
 @media print{body>*{display:none!important}#sheet{display:block!important;position:static;width:auto;left:0}
   #sheet svg{width:100%;height:auto}@page{margin:12mm}}
@@ -645,7 +645,8 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <path d="M148 160L184 174M252 160L216 174" stroke="#2c2016" stroke-width="7" stroke-linecap="round"/><ellipse cx="166" cy="192" rx="17" ry="13" fill="#f4cf4a" stroke="#2c2016" stroke-width="4"/><rect x="156" y="188.500" width="20" height="7" rx="3" fill="#2c2016"/><path d="M218 198Q234 184 250 196M220 201Q234 206 249 199" fill="none" stroke="#2c2016" stroke-width="5" stroke-linecap="round"/>
 <path d="M182 282q-9 -6 -8 -14M218 282q9 -6 8 -14" fill="none" stroke="#2c2016" stroke-width="6" stroke-linecap="round"/><path d="M168 324Q184 306 200 316T232 324Q216 338 200 336T168 324Z" fill="#4a1c12" stroke="#2c2016" stroke-width="4"/><path d="M196 326Q190 372 208 380Q228 376 220 326Z" fill="#c96a72" stroke="#2c2016" stroke-width="4"/><path d="M208 332V364" stroke="#8d3f47" stroke-width="3"/></g></defs></svg>
 <dialog id="god" aria-labelledby="god-t"><div id="god-s"></div><h2 id="god-h"></h2><p id="god-t"></p><small>Tap to skip</small></dialog>
-<dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog" class="in"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="0" max="500"><div class="row"><button value="ok">Save the shot</button><button value="no">Throw it away</button></div></form></dialog>
+<dialog id="rsc" aria-labelledby="rsc-l"><form method="dialog" class="in"><h2 id="rsc-l">The scale dropped out</h2><p>The shot is still here, with everything up to the moment it went. Type what ended up in the glass and it will be saved.</p><label for="rsc-v">In the glass, g</label><input id="rsc-v" type="number" inputmode="decimal" step="0.1" min="2" max="500" required><div class="row"><button value="ok">Save the shot</button><button value="no" formnovalidate>Throw it away</button></div></form></dialog>
+<dialog id="mv" aria-labelledby="mv-p"><form method="dialog" class="in"><p id="mv-p" style="font-size:22px;font-weight:600"></p><div class="row"><button value="one">Just this shot</button><button value="all" id="mv-a">All</button></div><button value="">Cancel</button></form></dialog>
 <dialog id="cs" aria-labelledby="cs-l"><form method="dialog" class="in"><h2 id="cs-l">Shot cut short</h2><p id="cs-p"></p><div class="row"><button value="ok">Keep it</button><button value="no">Throw it away</button></div></form></dialog>
 <dialog id="md" aria-labelledby="md-l"><form method="dialog"><label id="md-l" for="md-v">Beans in, g</label><input id="md-v" type="number" inputmode="decimal" step="0.1" min="0.1" max="500"><div class="row"><button value="ok">Save</button><button value="no">Cancel</button></div></form></dialog>
 <div id="sheet" hidden></div>
@@ -671,7 +672,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='30.6';
+const VER='30.8';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -687,6 +688,9 @@ const beanIn=(()=>{try{const raw=localStorage.getItem('bean:shot-log');if(raw===
   if(!save('shot-log',mine))return false;
   save('shot-cfg',{...a,...b,tot:Math.max(a.tot|0,b.tot|0,mine.length)});save('shot-bean-in',1);return true}catch{return false}})();
 const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false,gflow:1,guide:true,tone:false,loop:false},load('shot-cfg',{}));
+{const C={pre:8,ratio:2,count:5,stop:3,gflow:1};for(const k in C)if(cfg[k]===null||cfg[k]===''||!isFinite(cfg[k]))cfg[k]=C[k];else cfg[k]=+cfg[k];
+ for(const k of['name','date','grind','country','roaster','grinder'])if(k in cfg)cfg[k]=String(cfg[k]??'');
+ for(const k of['cups','glasses'])if(k in cfg)cfg[k]=Array.isArray(cfg[k])?cfg[k].map(Number).filter(v=>v>0):[];if('cup'in cfg)cfg.cup=+cfg.cup||0}
 
 /* the demo's pretend scale */
 const CUP=62.4,GLASS=118.2;
@@ -777,7 +781,8 @@ function reading(e){const p=decode(e.target.value);if(!p)return;const t=now();SC
         note('scale zeroed itself at '+SC.zc.v.toFixed(1)+', held for 5 readings | '+tareState());
         SC.zc=null}}
     else{note('jump to nought at '+SC.zc.v.toFixed(1)+' was a hand, not a tare');SC.zc=null}}
-  else if(!appZero&&!SC.pend&&SC.n>5&&Math.abs(p.g)<.3&&Math.abs(SC.v)>5&&Math.abs(SC.v-(SC.v2??SC.v))<1)
+  /* not during a shot: nobody zeroes the scale then, and a hand taken off it looks the same */
+  else if(!['pre','shot'].includes(M.s)&&!appZero&&!SC.pend&&SC.n>5&&Math.abs(p.g)<.3&&Math.abs(SC.v)>5&&Math.abs(SC.v-(SC.v2??SC.v))<1)
     SC.zc={v:SC.v,n:0};
   SC.v2=SC.v;SC.v=p.g;SC.log.push([t.toFixed(2),p.g]);if(SC.log.length>9000)SC.log.splice(0,1500)}
 const note=x=>SC.log.push([now().toFixed(2),'# '+x]);
@@ -785,7 +790,7 @@ const note=x=>SC.log.push([now().toFixed(2),'# '+x]);
 const EXITED=(()=>{try{const v=JSON.parse(sessionStorage.getItem('shot-exit'));sessionStorage.removeItem('shot-exit');return Array.isArray(v)?v:null}catch{return null}})();
 /* The log used to die with the page, so a fault followed by an update or a close left nothing to look at. The last
    few sessions are kept on the phone and go into the report */
-const SID=Date.now(),OLDLOG=load('shot-logs',[]);
+const SID=Date.now(),OLDLOG=(l=>Array.isArray(l)?l.filter(x=>x&&x.id>0&&Array.isArray(x.log)):[])(load('shot-logs',[]));
 /* a weight that sits still is written once, with how long it sat */
 const brief=log=>{const o=[];let v=null,n=0,t0,t1;const end=()=>{if(n)o.push(t0+' '+v+(n>1?` \u00d7${n} to ${t1}`:''));n=0};
   for(const[t,x]of log){if(typeof x==='number'&&n&&x===v){n++;t1=t}else{end();if(typeof x==='number'){v=x;n=1;t0=t1=t}else o.push(t+' '+x)}}end();return o};
@@ -915,17 +920,19 @@ async function dropped(){if(!SC.on)return;SC.on=false;SC.cmd=null;clearInterval(
 /* A dropout used to lose the whole shot: finish() builds its record from the trace, so
    with no final reading there was nothing to save after you had already pulled and
    watched it. The trace up to the dropout is good; only the yield is missing. */
+/* seconds a connected Bookoo has sent nothing during a shot. It sends all the time, so this is not the flow stopping */
+const mute=()=>!demo&&SC.on&&SC.drv===DRV.bookoo&&(M.s==='pre'||M.s==='shot')?now()-SC.seen:0;
 function rescue(){if(!(M.s==='pre'||M.s==='shot')||$('rsc').open)return;
-  const p=M.trace.at(-1);if(!p||p.w<2)return;
+  const p=M.trace.at(-1);if(!p)return;
   note('offering the dropout rescue at '+p.w.toFixed(1)+' g');
-  $('rsc-v').value=p.w.toFixed(1);$('rsc').showModal();$('rsc-v').focus();$('rsc-v').select()}
+  $('rsc-v').value=p.w<2?'':p.w.toFixed(1);$('rsc').showModal();$('rsc-v').focus();$('rsc-v').select()}
 $('rsc').addEventListener('close',()=>{
   if(!(M.s==='pre'||M.s==='shot'))return;
-  if($('rsc').returnValue!=='ok'){note('dropout shot thrown away');return go('glass')}
+  if($('rsc').returnValue!=='ok'){note('dropout shot thrown away');charge(cfg.name,M.dose);return restart()}
   const v=+$('rsc-v').value,p=M.trace.at(-1);
   if(!(v>0)||!p)return go('glass');
   note('dropout rescued, typed '+v+' g');
-  M.trace.push({t:p.t+.1,w:v,f:0});M.typedG=M.typedG;finish(false,true)});
+  M.trace.push({t:p.t+.1,w:v,f:0});finish(false,true)});
 function use(d){if(SC.dev!==d){SC.dev=d;d.addEventListener('gattserverdisconnected',dropped)}}
 const iOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* a page cannot switch Bluetooth on, only see that it is off and say so. Asked ahead of the tap, so that
@@ -1112,7 +1119,8 @@ function teach(s){if(demo)return;
    beans poured meanwhile are weighed as usual, and the question stays up. Not asked if a coffee has just been chosen */
 let chosen=false;
 const sure=()=>{chosen=true;M.brewQ=false};
-const go=s=>{M.brewQ=!demo&&!chosen&&!!cfg.name&&SC.on&&(s==='beans'&&M.s==='cup'||!!M.brewQ&&['beans','grind','grounds','glass'].includes(s));teach(s);if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;M.few=false;M.bare=0;
+const liveS=s=>{try{if(s==='pre')sessionStorage.setItem('shot-live',JSON.stringify([cfg.name,M.dose]));else if(['cup','glass','done'].includes(s))sessionStorage.removeItem('shot-live')}catch{}};
+const go=s=>{if(!demo)liveS(s);M.brewQ=!demo&&!chosen&&!!cfg.name&&SC.on&&(s==='beans'&&M.s==='cup'||!!M.brewQ&&['beans','grind','grounds','glass'].includes(s));teach(s);if(s!=='pre')rainStop();note('step '+s+' | '+tareState());M.low=0;M.zeroing=false;if(s==='glass')M.hold=false;M.s=s;M.since=now();M.last=null;M.cand=null;M.res=null;M.dip=null;M.buf=[];M.ask=null;M.say='';M.okG=0;M.few=false;M.bare=0;
   if(demo&&s==='glass')dialTo();
   /* leave the finished shot up long enough to read, then pull another */
   clearTimeout(loopT);
@@ -1313,7 +1321,7 @@ function sample(raw){
   M.raw=raw;M.buf.push(raw);if(M.buf.length>30)M.buf.shift();
   /* time with no readings, as when the scale drops out, must not look like a still shot */
   const gap=M.prev?now()-M.prev:0;M.prev=now();
-  if(gap>.5){M.quiet+=gap;if(M.lift)M.lift+=gap}
+  if(gap>.5){M.m3=[];M.quiet+=gap;if(M.lift)M.lift+=gap}
   const el=now()-M.since,s=M.s;
   spill(raw);
   /* what the empty scale reads just before a cup goes on */
@@ -1433,14 +1441,14 @@ function sample(raw){
     else if(cfg.auto&&!M.hold&&Math.abs(w)<2&&now()-M.since>LEAD&&!SC.pend){note('auto start on zero');start(true)}}
   else if(s==='count'){if(w<-15){if(++M.low>2)go('glass');return}M.low=0;
     const n=Math.ceil(cfg.count-el);if(n!==tick0&&n>0){tick0=n;beep(520,.07)}
-    if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.drip=null;M.r1=0;M.eased=false;M.m3=[];M.wet=0;M.top=0;M.lift=0;M.quiet=0;M.prev=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
+    if(el>=cfg.count){if(Math.abs(w)<5)M.tare=raw;M.t0=now();M.trace=[];M.begun=false;M.drip=null;M.r1=0;M.eased=false;M.m3=[];M.wet=0;M.top=0;M.lift=0;M.quiet=0;M.prev=0;sim.ease=0;sim.to=sim.raw;beep(1050,.35);go(cfg.pre>0?'pre':'shot')}}
   else if(s==='pre'||s==='shot'){
     const t=now()-M.t0;
     if(w<-15){M.lift||=t;if(t-M.lift>.4)finish(true);return}M.lift=0;
     M.m3.push(w);if(M.m3.length>3)M.m3.shift();const ms=[...M.m3].sort((a,b)=>a-b),g=ms.length===2?(ms[0]+ms[1])/2:ms[ms.length>>1];
     const a=M.trace.find(p=>p.t>t-1.1),rw=a&&t>a.t?Math.max(0,(g-a.w)/(t-a.t)):0,prev=M.trace.at(-1)?.f??0,f=g<.4?0:Math.min(12,prev+(rw-prev)*.35);
     M.trace.push({t,w:Math.max(0,g),f});
-    if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;beep(700,.06)}}
+    if(M.drip===null){M.wet=g>.5?M.wet+1:0;if(M.wet>2){M.drip=t-.2;M.begun=true;beep(700,.06)}}
     /* the very first liquid, long before the 0.5 g that counts as first drips:
        in the simulator those drops leave the drawing and fall down the screen */
     if(demo&&s==='pre'&&t>=cfg.pre-3.2){rainF=Math.max(f,.5);rainStart()}
@@ -1454,21 +1462,27 @@ function sample(raw){
        its first grams below a false peak and the shot is ended as if the flow had stopped */
     else if(g<M.top-1){M.top=g;M.quiet=t}
     if(M.drip!==null&&g<.3){M.drip=null;M.wet=0}
-    if(cfg.stop&&M.s==='shot'&&g>5&&t-M.quiet>cfg.stop&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
+    /* well short of the target a pause is more likely than the end, so it is given longer */
+    const rest=g<=5?20:g<M.ground*RT()*.6?Math.max(10,cfg.stop):cfg.stop;
+    if(cfg.stop&&M.s==='shot'&&M.begun&&t-M.quiet>rest&&t>Math.max(M.drip??0,cfg.pre)+4)finish()}
   else if(s==='done'&&!demo){if(raw<5&&settled(8))M.clear=true;
     /* drips and a wet tray shift the empty reading by a few grams, enough to hide the dosing cup */
     if(M.clear&&settled(20)&&Math.abs(raw)>.5&&Math.abs(raw)<8){rebase(raw);note('empty again, rebased '+raw.toFixed(1));M.raw=0;M.buf=[];return}
-    if(M.clear&&settled(8)&&M.cup>10&&Math.abs(raw-M.cup)<5)restart()}
+    if(M.clear&&settled(8)&&M.cup>10&&(Math.abs(raw-M.cup)<5||raw-M.cup>=5&&raw-M.cup<=MAXB+2&&!glasses().some(v=>raw>v-SAME&&raw<v+60)))restart()}
 }
+/* coffee cannot leave the glass, so anything above what came later was a hand on the scale */
+function level(T){let m=Infinity;const X=[];for(let i=T.length;i--;){if(T[i].w>m+.3){if(T[i].w>m+3)X.push(T[i].t);T[i].w=m}else m=Math.min(m,T[i].w)}
+  if(!X.length)return;const a=X.at(-1)-1,b=X[0]+4,at=t=>(T.find(q=>q.t>=t)||T.at(-1));
+  for(const q of T)if(q.t>=a&&q.t<=b){const u=at(Math.max(0,q.t-1)),v=at(q.t+1);q.f=v.t>u.t?Math.min(12,Math.max(0,(v.w-u.w)/(v.t-u.t))):0}}
 /* a lift drags the last readings down, so they are dropped */
 function finish(lift,typed){if(lift){const t=Math.min(M.trace.at(-1)?.t-.6,M.dip?M.dip.t:Infinity);M.trace=M.trace.filter(p=>p.t<t)}
-  const p=M.trace.at(-1);if(!p||p.w<2)return go('glass');
+  const p=M.trace.at(-1);if(!p||p.w<2){if(!lift&&!demo&&M.begun){charge(cfg.name,M.dose);restart();M.arm=M.raw<5;return tell('The coffee was lost, so nothing was saved.')}return go('glass')}
+  const aim=M.ground*RT(),cut=!demo&&!typed&&(p.w<aim*.5||p.w<aim*.9&&Math.max(...M.trace.map(q=>q.w))-p.w>3);
+  if(!demo&&!cut&&!typed)level(M.trace);
   const tr=M.trace.filter((_,i)=>i%3===0).map(p=>[+p.t.toFixed(1),+p.w.toFixed(1),+p.f.toFixed(2)]);
-  /* the glass gone before half way, or coffee lost from it. Lifting it a little early is only stopping when happy */
-  const aim=M.ground*RT(),cut=!demo&&!typed&&(lift&&p.w<aim*.5||p.w<aim*.9&&Math.max(...M.trace.map(q=>q.w))-p.w>3);
-  const end=tr.find(q=>q[1]>=p.w-.3)?.[0]??p.t;
+  const end=typed?0:tr[tr.findLastIndex(q=>q[1]<p.w-.3)+1]?.[0]??p.t;
   chosen=false;
-  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
+  const x=M.rec={id:String(Date.now()),name:cfg.name||'Unnamed coffee',roaster:cfg.roaster||'',country:cfg.country||'',roast:cfg.date,ratio:RT(),grind:cfg.grind,grinder:String(cfg.grinder||'').trim(),dose:M.dose,ground:M.ground,out:p.w,time:end,pre:cfg.pre,gflow:cfg.gflow,typed:[M.typedD&&'dose',M.typedG&&'ground',typed&&'yield'].filter(Boolean).join(' and '),drip:M.drip,rate:0,note:'',fav:false,tr};
   M.clear=false;if(demo)x.sample=true;else{if(M.cup>10){cfg.cup=+M.cup.toFixed(1);learn('cups',M.cup)}if(M.vessel)learn('glasses',M.vessel);save('shot-cfg',cfg);vesselN();openF.add(x.name);shots.unshift(x);put(x);bump()}beep(880,.15,2);go('done');
   if(cut){note('cut short at '+p.w.toFixed(1)+' of '+aim.toFixed(1));csX=x;$('cs').returnValue='';$('cs-p').textContent=`${p.w.toFixed(1)} g out, and the aim was ${aim.toFixed(0)} g. Keep it in the shot file?`;$('cs').showModal()}}
 let csX=null;
@@ -1478,12 +1492,13 @@ function start(led){if(M.s!=='ready')return;M.led=led===true;if(Math.abs(net())<
 function restart(){if($('cs').open)$('cs').close();if($('god').open)$('god').close();M.tare=0;M.spilt=0;M.typedD=M.typedG=M.skip=M.mix=M.noMix=false;M.arm=true;go('cup');status()}
 
 /* the shot file, kept in this browser */
-let openF=new Set(),shutF=new Set(),shots=load('shot-log',[]).map(tidy).filter(Boolean);
+let openF=new Set(),shutF=new Set(),shots=(l=>Array.isArray(l)?l:[])(load('shot-log',[])).map(tidy).filter(Boolean);
 /* the coffees on the go. Each remembers its own setting, so changing coffee changes everything at once. A coffee is on
    the list if it was used in the last month and its bag is not finished. switchTo() takes only a name, so that a
    tag on a jar can call it later */
 const BAGK=['roaster','country','date','grind','grinder','pre','ratio','gflow'],MONTH=30*864e5;
-const BAGS=(b=>b&&typeof b==='object'&&!Array.isArray(b)?b:{})(load('shot-bags',{}));
+const bagsIn=b=>b&&typeof b==='object'&&!Array.isArray(b)?Object.fromEntries(Object.entries(b).filter(([,v])=>v&&typeof v==='object')):{};
+const BAGS=bagsIn(load('shot-bags',{}));
 const ofBag=n=>shots.filter(x=>!x.sample&&x.name===n),newest=l=>l.reduce((a,x)=>!a||+x.id>+a.id?x:a,null);
 const bagOf=x=>({roaster:x.roaster||'',country:x.country||'',date:x.roast||'',grind:x.grind||'',grinder:x.grinder||cfg.grinder||'',pre:+x.pre,ratio:x.ratio||2,gflow:x.gflow||1});
 const setup=n=>{if(n===cfg.name)return cfg;const b=BAGS[n];if(b?.t)return b;const x=newest(ofBag(n));return x?bagOf(x):null};
@@ -1495,11 +1510,22 @@ function brewNew(){if(midShot()||demo)return;sure();if(!emptyJar(cfg.name)){keep
   ghost=null;note('none of these');applied();try{navigator.vibrate?.([40,60,40])}catch{}BN.shut();BN.enter();BN.say('Away you go. Name it later if you like.');if(M.s==='done')again_(true)}
 /* every shot follows the new name. If that coffee has a jar already they go into it, and take its details where they had none */
 function renameTo(old,nm){nm=nm.trim();if(!nm||nm===old)return 0;if(BAGS[nm]?.gone&&!BAGS[old]?.gone)delete BAGS[nm];const l=ofBag(old),b=ofBag(nm).length||BAGS[nm]?.t?{...setup(nm)}:null;
+  /* two jars become one: what is left in both, with every shot so far already taken off */
+  const gl=left(old),gn=BAGS[nm]?left(nm):null,two=BAGS[nm]&&gl!==null;
   l.forEach(x=>{x.name=nm;if(b){x.roaster=x.roaster||b.roaster||'';x.country=x.country||b.country||'';x.roast=x.roast||b.date||''}});
+  if(two){BAGS[nm].left={g:gl+(gn||0),at:Date.now()};if(gl+(gn||0)>=1)delete BAGS[nm].off}
   if(BAGS[old]){BAGS[nm]??=BAGS[old];delete BAGS[old];save('shot-bags',BAGS)}
   if(!jarPic(nm))for(const p of [...pics(jarId(old))]){PX.delete(jarId(old));p.shot=jarId(nm);hold(p);keep(p).catch(()=>{})}
   if((cfg.name||'')===old){cfg.name=nm;if(b)for(const k of['roaster','country','date'])cfg[k]=cfg[k]||b[k]||'';save('shot-cfg',cfg)}
   openF.delete(old);openF.add(nm);cache();fill();paint();list();return l.length}
+/* one shot logged against the wrong coffee goes to the right one by itself, and takes its beans with it */
+function moveOne(x,nm){if(BAGS[nm]?.gone)delete BAGS[nm];const b=setup(nm),o=x.name;x.name=nm;if(b){x.roaster=b.roaster||'';x.country=b.country||'';x.roast=b.date||x.roast}
+  save('shot-bags',BAGS);openF.add(nm);cache();fill();paint();list();note('one shot moved')}
+/* everything a rename touches, to put back */
+function snapNames(){const a=shots.map(x=>[x,x.name,x.roaster,x.country,x.roast]),b=JSON.stringify(BAGS),c={name:cfg.name};BAGK.forEach(k=>c[k]=cfg[k]);const q=[...PX].filter(([k])=>k.startsWith('jar:')).map(([k,v])=>[k,[...v]]);
+  return()=>{a.forEach(([x,n,o,t,d])=>Object.assign(x,{name:n,roaster:o,country:t,roast:d}));for(const k in BAGS)delete BAGS[k];Object.assign(BAGS,JSON.parse(b));Object.assign(cfg,c);
+    for(const k of[...PX.keys()])if(k.startsWith('jar:'))PX.delete(k);for(const[k,v]of q)for(const p of v){p.shot=k;hold(p);keep(p).catch(()=>{})}
+    save('shot-bags',BAGS);save('shot-cfg',cfg);cache();fill();paint();list();otg()}}
 function keepBag(){const n=cfg.name;if(!n||emptyJar(n))return;const g=shots.find(x=>x.id===ghost);
   BAGS[n]={...BAGS[n],t:Date.now(),ghost:g&&g.name===n?ghost:null};BAGK.forEach(k=>BAGS[n][k]=cfg[k]??'');save('shot-bags',BAGS)}
 /* a coffee the app named by itself has no jar, shots or not. Giving it a name is what gives it one */
@@ -1552,7 +1578,10 @@ const used=x=>+x.dose||+x.ground||0;
 const left=n=>{const l=BAGS[n]?.left;if(!(l?.g>=0))return null;return Math.max(0,l.g-ofBag(n).reduce((a,x)=>a+(+x.id>l.at?used(x):0),0))};
 const perShot=n=>{const a=ofBag(n).filter(x=>used(x)>0).sort((p,q)=>q.id-p.id).slice(0,5);return a.length?a.reduce((s,x)=>s+used(x),0)/a.length:18};
 /* a shot thrown away still used its beans */
+/* beans weighed for a shot that was never saved */
+const charge=(n,g)=>{const l=BAGS[n]?.left;if(l&&g>0){l.g=Math.max(0,l.g-g);save('shot-bags',BAGS)}};
 function spent(x,k){const l=BAGS[x.name]?.left;if(l&&+x.id>l.at){l.g+=k*used(x);save('shot-bags',BAGS)}}
+try{const v=JSON.parse(sessionStorage.getItem('shot-live'));sessionStorage.removeItem('shot-live');if(Array.isArray(v)){note('a shot was cut off by a reload');charge(v[0],+v[1])}}catch{}
 const age=d=>{const n=d?Math.round((new Date(iso(new Date()))-new Date(d))/864e5):NaN;return n>=0?n:null};
 const days=n=>n===0?'today':n===1?'yesterday':n+' days ago';
 const jarFace=(n,on)=>{const p=jarPic(n),b=setup(n)||{},g=left(n);return`<span class="jw">${JAR(on,noBeans(n)?0:g===null?1:g/Math.max(250,BAGS[n].left.g))}<span class="jl${p?' ph':''}">${p?`<img src="${url(p)}" alt="">`:`<b>${esc(n)}</b>${b.roaster?`<i>${esc(b.roaster)}</i>`:''}`}</span></span>`};
@@ -1579,7 +1608,7 @@ function otg(){emptied();const l=onTheGo(),c=cfg.name,at=jarSel(),z=empties();
   $('jar-h').textContent=c?c+': recipe':'New jar'}
 /* a jar opened: when it was roasted, what is left, and the shots from this bag that are worth looking at */
 /* J is the open jar. Its writing is locked until Edit is pressed, so that a stray touch cannot change it */
-let J=null,JE=false;
+let J=null,JE=false,JT=0;
 function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();const on=n===cfg.name,d=age(b.date),g=left(n);
   $('jd-h').textContent=n;$('jd-j').innerHTML=jarFace(n,on);
   const dry=noBeans(n);$('jar-f').textContent=dry?'Back on the shelf, beans not counted':'Remove, store label';$('jar-d').textContent='Delete';
@@ -1592,7 +1621,7 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
   $('jd-sh').textContent=!all.length?'No shots from this jar yet':bag.length?(top?'Best from this bag, then the latest':'Latest from this bag'):'From earlier bags';
   $('jd-l').innerHTML=show3.map(x=>card(x)).join('');$('jd-s').hidden=all.length<=show3.length;$('jd-s').textContent=`All ${all.length} shots`;
   if(document.activeElement!==$('jd-g')&&document.activeElement!==$('jd-gk')){const kg=!dry&&g>=1000;$('jd-gk').value=kg?'1000':'1';$('jd-g').value=dry||g===null?'':kg?+(g/1000).toFixed(2):g.toFixed(0)}$('jar-x').hidden=!jarPic(n);
-  $('jd').classList.toggle('ed',JE);$('jd').querySelectorAll('input,select').forEach(i=>{i.disabled=!JE;i.classList.toggle('mt',!i.value);if(i.placeholder){i.dataset.ph??=i.placeholder;i.placeholder=JE?i.dataset.ph:i.id==='jd-g'?'Not counted':'Not set'}})}
+  if(JE&&!JT)JT=Date.now();$('jd').classList.toggle('ed',JE);$('jd').querySelectorAll('input,select').forEach(i=>{i.disabled=!JE;i.classList.toggle('mt',!i.value);if(i.placeholder){i.dataset.ph??=i.placeholder;i.placeholder=JE?i.dataset.ph:i.id==='jd-g'?'Not counted':'Not set'}})}
 /* a tap picks a jar out, and a second tap or a hold opens it. None of them brews. a hold on the name under it
    opens it ready to edit. Moving the finger is scrolling, and does neither */
 {let t=0,at=null,held=false;const L=$('otg-l'),off=()=>{clearTimeout(t);at=null;L.querySelector('.hold')?.classList.remove('hold')};
@@ -1609,8 +1638,9 @@ function jar(){if(!J)return;const n=J,b=setup(n);if(!b)return $('jd').close();co
 $('jd-r').onclick=()=>{JE=!JE;jar();if(JE&&noName(J))$('jd-ne').focus()};
 $('jd-ne').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('jd-ne').onchange=()=>{const old=J,nm=$('jd-ne').value.trim();if(!old)return;if(!nm||nm===old){$('jd-ne').value=noName(old)?'':old;return}
-  const met=ofBag(nm).length>0;renameTo(old,nm);J=nm;if(newBag)newBag.n=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:''};
-$('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{J=null;JE=false;askBag(null);otg()};
+  const met=ofBag(nm).length>0,back=snapNames();renameTo(old,nm);J=nm;if(newBag)newBag.n=nm;jar();$('jd-m').textContent=met?`Put with your other ${nm} shots.`:'';
+  offer('Renamed from '+old,()=>{back();J=old;jar();$('jd-m').textContent=''},$('jd'))};
+$('jd-c').onclick=()=>$('jd').close();$('jd').onclose=()=>{unhost($('jd'));J=null;JE=false;JT=0;askBag(null);otg()};
 $('jd-u').onclick=()=>{const n=J;if(midShot())return;$('jd').close();brew(n)};
 $('jd-l').onclick=e=>{const b=e.target.closest('[data-id]'),x=b&&shots.find(s=>s.id===b.dataset.id);if(x)show(x)};
 $('jd-s').onclick=()=>{const n=J;$('jd').close();$('group').value='name';$('q').value=n;list();BN.page('sfile')};
@@ -1633,7 +1663,8 @@ function jarSet(n,k,v){v=v.trim();const b=setup(n);if(!b)return;
   if(!was||!v){if(v){old.filter(x=>+x.id>Date.now()-MONTH&&+x.id>=d).forEach(x=>x.roast=v);cache()}return}
   if(!old.length)return;
   if(old.every(x=>+x.id>=d))askBag({n,ids:old.map(x=>x.id),v});else freshBag(n)}
-const freshBag=n=>{if(BAGS[n]?.left){if(noBeans(n))BAGS[n].off=Date.now();delete BAGS[n].left;save('shot-bags',BAGS)}$('jd-m').textContent='New bag. Earlier shots keep their own date.'};
+/* beans entered a moment ago, before the date, are the new ones */
+const freshBag=n=>{if(BAGS[n]?.left&&!(JT&&BAGS[n].left.at>=JT)){if(noBeans(n))BAGS[n].off=Date.now();delete BAGS[n].left;save('shot-bags',BAGS)}$('jd-m').textContent='New bag. Earlier shots keep their own date.'};
 $('jd').addEventListener('change',e=>{const k=e.target.dataset.k,n=J;if(!k||!n)return;$('jd-m').textContent='';jarSet(n,k,e.target.value);
   const b=setup(n),p=plan(n).p;e.target.value=(RK.includes(k)?p[k]:b[k])??'';fill();paint();list();jar()});
 $('jd').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.k)e.target.blur()});
@@ -1739,7 +1770,7 @@ async function qrCode(L){if(!qrD)return null;try{const n=document.createElement(
   const g=L.grey(),b=L.dark();for(const pic of[g,b,n]){if(pic===n)x.drawImage(b,0,0);const t=(await qrD.detect(pic)).map(c=>c.rawValue).find(t=>t&&t.length<3000);if(t)return t}}catch(e){note('bag code: '+(e.name||'?'))}return null}
 const qrLib=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='ocr/tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('fetch'))};document.head.append(e)});
 async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(on())$('qr-m').textContent=t};$('qr-f').hidden=true;$('qr-x').hidden=false;$('qr-l').textContent='';say('Reading the label...');
-  let t=null,o={},fail=false;try{let L=qrLooks(src,w,h);const pic0=document.createElement('canvas');pic0.width=w;pic0.height=h;pic0.getContext('2d').drawImage(src,0,0);qrCam();$('qr-f').hidden=true;await wait(30);t=await qrCode(L);if(!on())return;
+  let t=null,o={},fail=false,kind='';try{let L=qrLooks(src,w,h);const pic0=document.createElement('canvas');pic0.width=w;pic0.height=h;pic0.getContext('2d').drawImage(src,0,0);qrCam();$('qr-f').hidden=true;await wait(30);t=await qrCode(L);if(!on())return;
     const at=p=>new URL('ocr/'+p,location.href).href,slow=setTimeout(()=>say('Fetching the label reader. This is only needed the first time...'),1500);
     let W;try{await qrLib();W=await Tesseract.createWorker('eng',1,{workerPath:at('worker.min.js'),corePath:at('tesseract-core-simd-lstm.wasm.js'),langPath:new URL('ocr',location.href).href,gzip:true,workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}})}finally{clearTimeout(slow)}
     if(!on()){W.terminate();return}qrW=W;const P=[];
@@ -1749,14 +1780,21 @@ async function qrRead(src,w,h){const run=++qrRun,on=()=>run===qrRun,say=t=>{if(o
     const sense=p=>p.filter(l=>l.c>=80).reduce((n,l)=>n+(l.t.match(/\p{L}{4,}/gu)||[]).join('').length,0);let top=-1;
     for(const turn of[0,3,1,2]){const K=turn?qrLooks(pic0,w,h,turn):L;say(turn?'Turning the photo the right way up...':'Reading the label...');const p=await look(K.even(),'11',K);if(!on())return;const n=sense(p);if(n>top){top=n;L=K;P[0]=p}if(top>=30)break}
     for(const[f,mode]of[['grey','11'],['dark','3'],['white','11']]){say(`Reading the label, ${P.length+1} of 4...`);const p=await look(L[f](),mode,L);if(!on())return;P.push(p)}
-    W.terminate();qrW=null;window.DBG?.(P);o=readLabel(P)}
+    W.terminate();qrW=null;window.DBG?.(P);o=readLabel(P);kind=kindOf(P,t,o.country)}
   catch(e){fail=true;note('label: '+(e?.name||'?')+' '+(e?.message||e||''))}
-  if(on())qrGot(t,o,fail)}
+  if(on())qrGot(t,o,fail,kind)}
 /* what the bag has given so far, while it is being photographed again: the same side once more, or another one */
 let qrHad=null;
-function qrGot(t,o,fail){qrStop();const both=qrHad;/* another side only fills the gaps. The same side again is asked for because the last look was not good enough, so what is
+/* is it coffee? Some words settle it, some only suggest it, and tasting notes borrow from tea and sugar */
+const COFFEE=/\b(coffees?|cafe|caffe|kaffee|espresso|arabica|robusta|barista|masl|aeropress|v60|cafetiere|caturra|catuai|catimor|typica|gei?sha|castillo|pacamara|pacas|maragogi?ype|sl ?(28|34)|heirloom|ruiru|batian)\b/,
+  MAYBE=/\b(roast(ed|ery|ers?)?|washed|natural|anaerobic|honey|bourbon|varietal|decaf\w*|cupping)\b/,
+  OTHER=/\b(tea ?bags?|teas?|rooibos|sugar|cement|mortar|plaster|grout|paint|emulsion|primer|varnish|sauce|soup|flour|rice|pasta|cereal|biscuits?|baked beans|haricot|kidney beans|detergent|compost|(dog|cat|pet) food|(oat|almond|soya?) (milk|drink)|chocolate bar)\b/,SURE=/\b(tea ?bags?|cement|mortar|plaster|grout|emulsion|varnish|baked beans|detergent|compost)\b/,NOTES=/\b(notes?|tast\w+|flavou?rs?)\b/;
+const kindOf=(P,t,from)=>{const w=P.flat().filter(l=>l.c>=45).map(l=>flat(l.t)).join(' | ')+' | '+flat(t||'');
+  const other=OTHER.test(w)&&!NOTES.test(w);
+  return COFFEE.test(w)?other&&!MAYBE.test(w)?'ask':'yes':SURE.test(w)?'no':other?MAYBE.test(w)||from?'ask':'no':MAYBE.test(w)?'yes':'ask'};
+function qrGot(t,o,fail,kind){qrStop();const both=qrHad;/* another side only fills the gaps. The same side again is asked for because the last look was not good enough, so what is
      read this time comes first, and anything it missed is kept from before. What the sides before it gave still stands */
-  if(both){t=both.old.t||t||both.t;o={...both.o,...o,...both.old.o};qrHad=null}$('qr-f').hidden=true;try{navigator.vibrate?.(30)}catch{}
+  if(both){t=both.old.t||t||both.t;o={...both.o,...o,...both.old.o};qrHad=null}$('qr-f').hidden=true;$('qr-l').textContent='';try{navigator.vibrate?.(30)}catch{}
   /* the print is the better witness for this bag; the code fills in what the print did not give */
   if(t){const c=readBag(t);for(const k in c)o[k]??=c[k]}
   const all=[...onTheGo(),...empties()],code=t?all.filter(n=>codesOf(n).includes(t)):[],mine=o.name&&all.find(n=>flat(n)===flat(o.name)),L=$('qr-l');
@@ -1765,6 +1803,9 @@ function qrGot(t,o,fail){qrStop();const both=qrHad;/* another side only fills th
   const F=['name','roaster','country','date'],got=F.some(k=>o[k]);
   note('bag read: '+(F.filter(k=>o[k]).join(', ')||'nothing')+(t?', code '+(code.length?'known':'new'):', no code')+(mine?', already a jar':''));
   const add=(w,f,first,to=L)=>{const b=document.createElement('button');b.textContent=w;b.classList.toggle('first',!!first);b.onclick=()=>{note('bag: '+w);f()};to.append(b)},done=f=>()=>{$('qr').close();if(!midShot()&&!demo)f?.()};
+  const ok=both?.ok||kind==='yes'||fail||code.length||mine||o.roaster&&all.some(n=>flat(n===cfg.name?cfg.roaster:setup(n)?.roaster)===flat(o.roaster));
+  if(!ok&&(got||kind==='no')){note('bag: not coffee, '+kind);$('qr-m').textContent=kind==='no'?'That does not look like coffee.':'I am not sure that is coffee.';
+    add('Try again',()=>{qrHad=both;qrOpen(both?'Once more. ':'')},true);if(kind!=='no')add('It is coffee',()=>{qrHad=both;qrGot(t,o,false,'yes')});return}
   if(!got){$('qr-m').textContent=fail?'The label reader could not be loaded or did not work on this phone. It needs a connection the first time.':'Nothing on that label was clear enough. Fill the picture with the label, keep it flat and out of glare.';
     add('Try again',()=>qrOpen(),true);return}
   /* only what was read, and one question. The other jars are not listed: that was confusing */
@@ -1774,7 +1815,7 @@ function qrGot(t,o,fail){qrStop();const both=qrHad;/* another side only fills th
   $('qr-m').textContent=both&&F.every(k=>o[k]===both.o[k])?`Nothing more was clear ${both.again?'that time':'on that side'}. Read so far:`:'Read from the bag:';$('qr-x').hidden=true;L.append(T,q,yn);
   add('Yes',done(()=>mine?qrOld(mine,t,o):qrJar(t,o)),true,yn);add('No',done(),false,yn);
   /* always there, because what was read may be wrong as well as missing */
-  const sides=both?.sides||1,more=(again,sides)=>{qrHad={t,o,again,sides,old:again?both?.old||{}:{t,o}};qrOpen(again?'Once more. ':'Now the other side. ')};
+  const sides=both?.sides||1,more=(again,sides)=>{qrHad={t,o,again,sides,ok:true,old:again?both?.old||{}:{t,o}};qrOpen(again?'Once more. ':'Now the other side. ')};
   add('Try again',()=>more(true,sides));
   /* anything missing may be on another side. It is never the main button, so it can stay for as long as it is of use */
   if(F.some(k=>!o[k]))add(sides>1?'Photograph another side':'Photograph the other side first',()=>more(false,sides+1))}
@@ -1822,10 +1863,11 @@ function pend(){const x=shots.find(s=>!s.sample),up=!!x&&!x.rate&&!x.skip;
 const pendShot=()=>shots.find(s=>!s.sample);
 /* a second copy open in the same browser saves the whole file too, so each takes in what the other has
    just written before it can write over it. The objects are kept: the screen is holding on to them */
-addEventListener('storage',e=>{if(e.key!=='shot-log')return;
+addEventListener('storage',e=>{if(e.key==='shot-bags'){const b=bagsIn(load('shot-bags',{}));for(const k in BAGS)delete BAGS[k];Object.assign(BAGS,b);otg();if(J)jar();return}
+  if(e.key!=='shot-log')return;
   const had=new Map(shots.map(x=>[x.id,x]));
   shots=load('shot-log',[]).map(tidy).filter(Boolean).map(x=>had.has(x.id)?Object.assign(had.get(x.id),x):x);list();where()});
-const cache=()=>{where();if(!save('shot-log',shots)){if(BN)BN.page('sfile');$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'}};
+const cache=()=>{where();const ok=save('shot-log',shots);if(!ok){if(BN)BN.page('sfile');$('where').textContent='This shot could not be saved: the browser is out of space or blocking storage. Back up now.'}return ok};
 function put(x){if(x.sample)return;cache();list()}
 /* photos live in the browser's database, shrunk to 1600 px, each stamped with when it was taken */
 const PX=new Map();let pdb=null;const pics=id=>PX.get(id)||[];
@@ -2409,7 +2451,7 @@ function grindStats(){grBtn();
   /* a figure belongs to a grinder, so only shots marked with the one in use are counted, and none until one is named */
   const key=v=>String(v||'').trim().toLowerCase(),me=key(cfg.grinder);
   if(!me){$('gr-n').hidden=true;$('gr-t').textContent='Name your grinder in the Bean pantry to start its log. Shots without a grinder are not counted.';return}
-  const all=shots.filter(x=>key(x.grinder)===me&&!x.sample&&!x.typed&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
+  const all=shots.filter(x=>key(x.grinder)===me&&!x.sample&&!/dose|ground|hand/.test(x.typed)&&x.dose>5&&x.ground>5),e=x=>(x.ground-x.dose)/x.dose*100,
     ok=all.filter(x=>Math.abs(e(x))<=10),odd=all.length-ok.length,n=ok.length,sg=v=>{const t=Math.abs(v).toFixed(1);return(t==='0.0'?'':v<0?'\u2212':'+')+t};
   $('gr-n').hidden=!n;if(!n){$('gr-t').textContent=`Nothing to go on yet for ${cfg.grinder.trim()}. It needs shots where the beans and the grounds were both weighed.`;return}
   const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),avg=a=>sum(a,x=>x.ground-x.dose)/sum(a,x=>x.dose)*100,g=sum(ok,x=>x.ground-x.dose)/n,v=ok.map(e),last=[...ok].sort((a,b)=>b.id-a.id);
@@ -2501,9 +2543,12 @@ $('d-facts').onclick=e=>{const d=e.target.closest('.ed');if(!d||!D)return;
 $('d-name').onclick=()=>{const x=D;if(!x)return;
   askIn($('d-name'),x.name,'Coffee name',nm=>{
     if(!nm||nm===x.name)return;
-    const old=x.name,n=renameTo(old,nm)-1;
-    $('d-pmsg').textContent=n>0?`Renamed this and the other ${n} shot${n>1?'s':''} filed under ${old}.`:`Renamed from ${old}.`;
-    put(x);detail();dplot()})};
+    const old=x.name,n=ofBag(old).length,there=ofBag(nm).length||BAGS[nm]&&!BAGS[nm].gone,go=one=>{const back=snapNames();one?moveOne(x,nm):renameTo(old,nm);put(x);detail();dplot();
+      offer(one||n<2?`Now filed under ${nm}`:`All ${n} now under ${nm}`,()=>{back();if(D){detail();dplot()}},$('dlg'))};
+    if(x.sample||n<2)return go(!!there);
+    mvGo=go;$('mv-p').textContent=`Call this shot ${nm}, or all ${n} shots of ${old}?`;$('mv-a').textContent=`All ${n}`;$('mv').returnValue='';$('mv').showModal()})};
+for(const i of['d-name','d-facts'])$(i).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+let mvGo=null;$('mv').onclose=()=>{const g=mvGo,v=$('mv').returnValue;mvGo=null;if(g&&v)g(v==='one')};
 $('q').oninput=$('sort').onchange=$('group').onchange=()=>list();
 
 let D=null;
@@ -2678,7 +2723,7 @@ $('rp').onclick=e=>{if(e.target===$('rp'))$('rp').close()};
 function dplot(){if(!D)return;const has=(D.tr||[]).length>1;$('dchart').hidden=!has;if(!has){$('d-vs').textContent='';return}const g=file().find(y=>y.id===ghost&&y!==D);plot($('dchart'),D.tr,{tgt:D.ground*(D.ratio||2),pre:+D.pre,g1:D.gflow||1,dr:D.drip,g});$('d-vs').textContent=g?`Dashed line: ${g.name}, ${when(g)}, grind ${g.grind}.`:''}
 function detail(){const x=D;$('d-name').textContent=x.name;
   const age=x.roast?Math.round((new Date(iso(new Date(+x.id)))-new Date(x.roast))/864e5):NaN;
-  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(x.roast?`. Roasted ${new Date(x.roast).toLocaleDateString('en-GB',{day:'numeric',month:'long',...(new Date(x.roast).getFullYear()===new Date(+x.id).getFullYear()?{}:{year:'numeric'})})}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='dose'?'the beans':x.typed==='ground'?'the ground weight':'the beans and the ground weight'}.`:'');
+  $('d-when').textContent=when(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+(x.roast?`. Roasted ${new Date(x.roast).toLocaleDateString('en-GB',{day:'numeric',month:'long',...(new Date(x.roast).getFullYear()===new Date(+x.id).getFullYear()?{}:{year:'numeric'})})}`:'')+'.'+(x.typed?` Entered by hand: ${x.typed==='by hand'?'all of it':x.typed.replace('dose','the beans').replace('ground','the ground weight').replace('yield','the yield')}.`:'');
   $('d-facts').innerHTML=[['Country',x.country||'tap to set',1],['Roaster',x.roaster||'tap to set',1],['Grinder',x.grinder||'tap to set',1],['Ratio',rt(x)],['Time',+x.time>0?(+x.time).toFixed(0)+' s':'not timed'],['Grind',x.grind||'–'],['Ground',(+x.ground).toFixed(1)+' g'],['Out',(+x.out).toFixed(1)+' g'],['Pre-infuse',+x.pre+' s'],['First drips',x.drip==null?'–':(+x.drip).toFixed(0)+' s'],['Avg g/s',+x.time>0?(x.out/Math.max(1,x.time-(x.drip||0))).toFixed(1):'\u2013']].map(([k,v,ed])=>`<div${ed?` class="ed" data-f="${k.toLowerCase()}" tabindex="0" role="button"`:''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('d-an').textContent=analyse(x);
   $('d-rate').innerHTML=grades(x.rate,'dr');won($('d-won'),x);
@@ -2686,7 +2731,7 @@ function detail(){const x=D;$('d-name').textContent=x.name;
   const sg=BAGS[x.name]?.sig?.id===x.id;$('d-sig').setAttribute('aria-pressed',sg);$('d-sig').textContent=sg?'Signature recipe. Tap to remove':'Make it the signature recipe'}
 $('d-close').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
-$('dlg').onclose=()=>{setTimeout(()=>{if(J)jar()});const v=$('d-note').value;if(D&&v!==(D.note||'')){D.note=v;put(D)}D=null;if(M.s==='done')paint()};
+$('dlg').onclose=()=>{unhost($('dlg'));setTimeout(()=>{if(J)jar()});const v=$('d-note').value;if(D&&v!==(D.note||'')){D.note=v;put(D)}D=null;if(M.s==='done')paint()};
 $('d-note').onchange=e=>{if(D&&e.target.value!==(D.note||'')){D.note=e.target.value;put(D)}};
 
 $('d-rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r;if(r){D.rate=D.rate===r?0:r;put(D);detail();verdict(D)}};
@@ -2695,12 +2740,15 @@ $('d-use').onclick=()=>{const same=D.name===cfg.name,b={...bagOf(D),...recipeOf(
   Object.assign(cfg,b,{name:D.name});sure();applied();detail();dplot();$('d-use').textContent='Recipe set for next shot'};
 /* one signature recipe for each coffee. It is copied, so it outlives the shot it came from */
 $('d-sig').onclick=()=>{const n=D.name,s=BAGS[n]?.sig;BAGS[n]={...BAGS[n]};if(s?.id===D.id)delete BAGS[n].sig;else BAGS[n].sig={...recipeOf(D),id:D.id,at:Date.now()};save('shot-bags',BAGS);detail();otg()};
-let last=null,ut;
-function bin(x){last=x;spent(x,-1);shots=shots.filter(y=>y!==x);if(ghost===x.id){ghost=null;save('shot-ghost',null)}cache();save('shot-trash',[...load('shot-trash',[]),x.id]);
-  if(M.s==='done'&&M.rec===x){restart();M.arm=M.raw<5}list();$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undo').hidden=true;dropPics(x.id)},10000)}
+let last=null,ut,undoF=null;
+/* the Undo bar. An open page covers the body, so the bar goes inside it, and is done with when that closes */
+function offer(t,f,host){clearTimeout(ut);undoF=f;$('undo').querySelector('span').textContent=t;(host||document.body).append($('undo'));$('undo').hidden=false;ut=setTimeout(()=>{$('undo').hidden=true;undoF=null},15000)}
+function unhost(d){const u=$('undo');if(u.parentNode!==d)return;document.body.append(u);u.hidden=true;undoF=null}
+function bin(x){last=x;spent(x,-1);shots=shots.filter(y=>y!==x);if(ghost===x.id){ghost=null;save('shot-ghost',null)}cache();save('shot-trash',[...load('shot-trash',[]),x.id]);save('shot-del',[...load('shot-del',[]),x.id].slice(-500));
+  if(M.s==='done'&&M.rec===x){restart();M.arm=M.raw<5}list();undoF=null;$('undo').querySelector('span').textContent='Shot deleted';document.body.append($('undo'));$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>{$('undo').hidden=true;dropPics(x.id)},10000)}
 $('d-del').onclick=()=>{const x=D;x.note=$('d-note').value;D=null;$('dlg').close();bin(x)};
 $('a-bin').onclick=()=>{if(M.rec&&!demo)bin(M.rec)};
-$('undob').onclick=()=>{clearTimeout(ut);save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);spent(last,1);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
+$('undob').onclick=()=>{clearTimeout(ut);if(undoF){const f=undoF;undoF=null;$('undo').hidden=true;return f()}save('shot-del',load('shot-del',[]).filter(i=>i!==last.id));save('shot-trash',load('shot-trash',[]).filter(i=>i!==last.id));shots.push(last);spent(last,1);shots.sort((a,b)=>b.id-a.id);openF.add(last.name);put(last);$('undo').hidden=true};
 $('a-add').onclick=()=>{pinFor=M.rec;if(M.rec)save('shot-pin',M.rec.id);$('pin').click()};/* one button, offering whichever of the two there is room for */
 $('d-add').onclick=()=>{pinFor=D;if(D)save('shot-pin',D.id);$('pin').click()};
 let camS=null,camFor=null;
@@ -2771,7 +2819,7 @@ $('csvt').onclick=()=>{if(!shots.length)return say('No shots to export yet.');
   if(!pts)return say('None of your shots has a curve yet. Shots typed by hand do not have one.');
   dl('crematrace-curves.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
   say(`Exported ${pts} readings from ${n} shot${n===1?'':'s'}. Join it to the other file on the Shot column.`)};
-$('bk').onclick=async()=>{say('Making the backup.');try{await openPics;const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"bags":'+JSON.stringify(BAGS)+',"photos":['];let n=0;
+$('bk').onclick=async()=>{say('Making the backup.');try{await openPics;keepBag();const part=['{"app":"CremaTrace","shots":'+JSON.stringify(shots)+',"bags":'+JSON.stringify(BAGS)+',"vessels":'+JSON.stringify({cup:cfg.cup||0,cups:cupL(),glasses:glasses(),same:!!cfg.same})+',"photos":['];let n=0;
   for(const id of [...shots.map(x=>x.id),...[...PX.keys()].filter(k=>k.startsWith('jar:'))])for(const p of pics(id)){const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(p.blob)});part.push((n++?',':'')+JSON.stringify({id:p.id,shot:p.shot,at:p.at,data}))}
   dl(`crematrace-backup-${iso(new Date())}.json`,new Blob([...part,']}']),'application/json');cfg.backup=Date.now();save('shot-cfg',cfg);where();say(`Backed up ${shots.length} shot${shots.length===1?'':'s'} and ${n} photo${n===1?'':'s'} to your downloads.`)}catch{say('The backup did not work. Please try again.')}};
 /* the phone's file chooser is not ours and explains nothing, so say what it is for before it opens */
@@ -2779,8 +2827,12 @@ $('rs').onclick=()=>{say('');$('rsd').showModal()};
 $('rsd-go').onclick=()=>$('rsf').click();
 $('rsf').addEventListener('cancel',()=>say('Nothing was restored. Your shots are as they were.'));
 $('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text());if(!Array.isArray(j.shots))throw 0}catch{return say('That is not a CremaTrace backup file.')}
-  const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));shots=[...shots,...add].sort((p,q)=>q.id-p.id);cache();await openPics;let n=0,bad=0;
-  if(j.bags&&typeof j.bags==='object'&&!Array.isArray(j.bags))for(const k in j.bags){const b=j.bags[k];if(BAGS[k]||k==='__proto__'||!b||typeof b!=='object')continue;const c={t:+b.t||0,ghost:b.ghost?String(b.ghost):null};if(b.off)c.off=+b.off;if(Array.isArray(b.qr))c.qr=b.qr.map(String).slice(0,5);if(b.gone){BAGS[k]={gone:+b.gone};continue}if(b.left&&isFinite(b.left.g)&&b.left.g>=0)c.left={g:+b.left.g,at:+b.left.at||0};for(const f of BAGK)c[f]=['pre','ratio','gflow'].includes(f)?(isFinite(b[f])&&b[f]!==''?+b[f]:{pre:8,ratio:2,gflow:1}[f]):String(b[f]??'');if(b.sig&&typeof b.sig==='object'){const g=b.sig;c.sig={grind:String(g.grind??''),grinder:String(g.grinder??''),pre:+g.pre||0,ratio:+g.ratio||2,gflow:+g.gflow||1,id:String(g.id||'')}}BAGS[k]=c}
+  const have=new Set(shots.map(x=>x.id)),add=j.shots.map(tidy).filter(x=>x&&!have.has(x.id));was=shots;shots=[...shots,...add].sort((p,q)=>q.id-p.id);if(!cache()){shots=was;list();return say('Nothing was restored: the browser is out of space or blocking storage.')}
+  /* a shot deleted here had its beans taken off for good, and would now count twice */
+  const del=new Set(load('shot-del',[]));add.forEach(x=>{if(del.delete(x.id))spent(x,1)});save('shot-del',[...del]);
+  const V=j.vessels;if(V&&typeof V==='object'){for(const k of['cups','glasses'])if(Array.isArray(V[k]))V[k].map(Number).filter(w=>w>10&&w<=MAXV).reverse().forEach(w=>learn(k,w));if(!(cfg.cup>10)&&+V.cup>10&&+V.cup<=MAXV)cfg.cup=+V.cup;if(V.same===true&&!glasses().length)cfg.same=true;save('shot-cfg',cfg);vesselN()}
+  await openPics;let n=0,bad=0;
+  if(j.bags&&typeof j.bags==='object'&&!Array.isArray(j.bags))for(const k in j.bags){const b=j.bags[k];if(BAGS[k]||k==='__proto__'||!b||typeof b!=='object')continue;const c={t:+b.t||0,ghost:b.ghost?String(b.ghost):null};if(b.off)c.off=+b.off;if(+b.ed)c.ed=+b.ed;if(Array.isArray(b.qr))c.qr=b.qr.map(String).slice(0,5);if(b.gone){BAGS[k]={gone:+b.gone};continue}if(b.left&&isFinite(b.left.g)&&b.left.g>=0)c.left={g:+b.left.g,at:+b.left.at||0};for(const f of BAGK)c[f]=['pre','ratio','gflow'].includes(f)?(isFinite(b[f])&&b[f]!==''?+b[f]:{pre:8,ratio:2,gflow:1}[f]):String(b[f]??'');if(b.sig&&typeof b.sig==='object'){const g=b.sig;c.sig={grind:String(g.grind??''),grinder:String(g.grinder??''),pre:+g.pre||0,ratio:+g.ratio||2,gflow:+g.gflow||1,id:String(g.id||'')}}BAGS[k]=c}
   save('shot-bags',BAGS);
   for(const p of Array.isArray(j.photos)?j.photos:[]){const id=String(p?.id||''),shot=String(p?.shot||'');if(!id||!(shot.startsWith('jar:')?!pics(shot).length:shots.some(x=>x.id===shot))||pics(shot).some(q=>q.id===id))continue;
     try{if(!/^data:image\/jpeg;base64,/.test(p.data))throw 0;const q={id,shot,at:+p.at||+shot||Date.now(),blob:await(await fetch(p.data)).blob()};await keep(q);hold(q);n++}catch{bad++}}
@@ -2977,8 +3029,10 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
     note(`watchdog ended pre-infusion: clock ${(now()-M.t0).toFixed(2)} s, last trace point ${lastT==null?'none':lastT.toFixed(2)+' s'}, ${M.trace.length} points, demo ${demo}`);
     beep(1250,.3,2,true);M.quiet=now()-M.t0;go('shot')}
   if(demo){sample(sim.step(dt));if(M.s!=='done'){const a=action();const dwell=M.s==='glass'?5.4:M.s==='grind'?7:M.s==='beans'?(sim.to<CUP+5?.4:5.6):3;if(a[1]&&t-M.since>dwell&&t-autoT>dwell){autoT=t;a[2]()}}}
+  else if(mute()>.5){if(mute()>12&&!$('rsc').open){rescue();if(!$('rsc').open)finish()}}
   else if(SC.on&&SC.n&&!SC.hold&&!$('rsc').open&&!$('wp').open&&!$('va').open)sample(SC.v+SC.off);
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot')&&!$('rsc').open){rescue();if(!$('rsc').open)finish()}
+  if(!demo&&M.s==='shot')$('fin').hidden=t-M.since<=40;
   live_();
   if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';
     $('k-s').textContent=SC.on?`${SC.drv?.n||''}${SC.drv===DRV.dot?', reading in '+(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'units not yet worked out'):''}.`:'Not connected.';if(SC.on)status(t-SC.seen<=6?'':SC.n?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},100);
