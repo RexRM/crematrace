@@ -706,7 +706,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='32.6';
+const VER='32.7';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2515,11 +2515,11 @@ function brewPage(o=brewDays()){$('br-0').hidden=!!o.length;$('br-a').hidden=!o.
     $('br-d').innerHTML=
       (bell?`<path d="${curve}L${X(top)} ${B}L${X(0)} ${B}Z" fill="var(--tred)" opacity=".14"/>`:'')
       +`<path class="ax" d="M${L} ${B}H${R}"/>`
-      +`<path class="gl" d="M${xm} ${T-2}V${B}" stroke-dasharray="5 4"/>`
+      +`<path class="gl" d="M${xm} 20V${B}" stroke-width="2"/>`
       +(bell?`<path d="${curve}" fill="none" stroke="var(--tred)" stroke-width="2.5" stroke-linejoin="round"/>`:'')
       +P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--tred)" stroke="var(--tpaper)" stroke-width="2"/>${i%ev?'':`<text class="v" x="${x}" y="${y-11}" text-anchor="middle">${f[i]}</text><text x="${x}" y="${B+18}" text-anchor="middle">${i}</text>`}`).join('')
-      +`<text x="182" y="${B+40}" text-anchor="middle">brews in a day</text>`
-      +`<text x="${L}" y="12">number of days</text>`
+      +`<text x="182" y="${B+40}" text-anchor="middle">number of shots</text>`
+      +`<text x="${L}" y="12">frequency</text>`
       +`<text x="${R}" y="12" text-anchor="end">mean ${av.toFixed(1)}${bell?`, spread \u00b1${sd.toFixed(1)}`:''}</text>`;
     $('br-d').setAttribute('aria-label',`Mean ${av.toFixed(1)} brews a day. `+f.map((v,i)=>`${brN(i)} on ${v} day${v===1?'':'s'}`).join(', '))}
   $('br-l').lastElementChild.innerHTML=[...o].reverse().slice(0,366).map(x=>`<div><span>${x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span><b>${x.n}</b></div>`).join('')}
