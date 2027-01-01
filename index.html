@@ -416,7 +416,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd:not(.ed) input::-webkit-calendar-picker-indicator{display:none!important}#jd:not(.ed) .mt[type=date]{-webkit-text-fill-color:transparent}#jd:not(.ed) .mt~#jd-gk{display:none}#jd:not(.ed) #jd-g:not(.mt){flex:none;width:2.8em}
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
-#logm:empty{display:none}
+#logm:empty{display:none}#logb,#sndtest{width:100%}#scales p,#sound p{margin:0 0 12px;font-size:18px}#scales h3{font-size:20px;margin:22px 0 4px}#scales #logm,#sound #panmsg{margin-top:10px}#mtiles{margin:20px 0 22px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px 14px;min-height:0;white-space:normal}.tiles svg{width:min(100%,130px);height:auto}.tiles b{font-size:22px}.tiles span{font-size:15px;font-weight:500;overflow-wrap:anywhere}
 #mt{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px 4px;scrollbar-width:none}#mt[hidden]{display:none}#mt::-webkit-scrollbar{display:none}#mt button{flex:none;padding:0 16px;min-height:48px}#mt button[aria-pressed=true]{background:#12201f;color:#fff}
 #gr-h{margin-top:18px}#gr-h h3{font-size:20px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;border-top:3px solid #12201f;padding-top:12px}#gr-h button{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;background:none;display:grid;grid-template-columns:1fr auto;gap:10px;text-align:left;padding:10px 0;min-height:56px;align-items:center}#gr-h b{font-size:18px}#gr-h span{display:block;font-size:15px;font-weight:500}#gr-h div+div{text-align:right}
@@ -597,16 +597,16 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <p class="pt">See an animation</p>
 <div class="row"><button id="pvrun">Run animations</button></div>
 </details>
-<details id="maint"><summary>Maintenance</summary>
-<p class="pt">Scale check</p>
+<details id="maint"><summary>Maintenance</summary><div class="tiles" id="mtiles"><button id="t-w"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M44 52L48 22H72L76 52Z" fill="#5a2d12" fill-opacity=".3" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><rect x="12" y="54" width="96" height="10" rx="5" fill="currentColor"/><path d="M18 70H102L108 108Q109 114 103 114H17Q11 114 12 108Z" fill="#12201f"/><rect x="28" y="78" width="64" height="27" rx="5" fill="#0f4c4a"/><text id="t-wv" x="60" y="98" text-anchor="middle" fill="#ffd84a" style="font-size:20px;font-weight:700">–</text></svg><b>Measuring scales</b><span id="t-ws"></span></button><button id="t-a"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M18 52H36L62 28V104L36 80H18Z" fill="#12201f" stroke="#12201f" stroke-width="6" stroke-linejoin="round"/><path id="t-aw" d="M76 50Q86 66 76 82M90 38Q108 66 90 94" fill="none" stroke="#0f4c4a" stroke-width="7" stroke-linecap="round"/><path id="t-ax" d="M80 54L102 78M102 54L80 78" stroke="#b3261e" stroke-width="7" stroke-linecap="round"/></svg><b>Sound check</b><span id="t-as"></span></button></div></details>
+<details id="scales"><summary>Measuring scales</summary>
+<p id="k-s">Not connected.</p>
 <div class="f" style="font-size:20px;font-weight:700"><div><span id="k-w">–</span><br><label>scale reads, g</label></div><div><span id="k-r">–</span><br><label>readings a second</label></div></div>
-<p class="hint" id="k-s" style="margin:.4em 0 0">Not connected.</p>
-<p class="pt">If something goes wrong</p><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer. The file is called crematrace-report.txt.</p>
-<button id="logb" style="width:100%;margin-bottom:8px">Save the scale report</button>
-<p id="logm" role="status"></p>
-<button id="sndtest" style="width:100%;margin-bottom:8px">Test the sound</button>
-<p id="panmsg" role="status" style="margin:.5em 0 0"></p>
-</details>
+<h3>If something goes wrong</h3><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer. The file is called crematrace-report.txt.</p>
+<button id="logb">Save the scale report</button>
+<p id="logm" role="status"></p></details>
+<details id="sound"><summary>Sound check</summary><p>Plays the grinder, so you can set the media volume.</p>
+<button id="sndtest">Test the sound</button>
+<p id="panmsg" role="status"></p></details>
 
 <p class="pt" style="margin:22px 0 6px;font-weight:600">Version</p>
 <button id="chk" style="width:100%">Check for updates</button>
@@ -691,7 +691,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='31.2';
+const VER='31.3';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -2904,7 +2904,7 @@ $('pv-x').onclick=()=>$('pvd').close();$('pv-n').onclick=()=>{const a=pics(V.sho
 $('pv-d').onclick=async()=>{const b=$('pv-d');if(b.textContent==='Delete photo'){b.textContent='Tap again';return}try{await tx('readwrite',o=>o.delete(V.id));PX.set(V.shot,pics(V.shot).filter(p=>p!==V));$('pvd').close();redraw()}catch{b.textContent='Could not delete'}};
 const dl=(name,data,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
 const say=t=>$('csvmsg').textContent=t;
-/* the sound test and the scale report live in the control panel, so they answer there */
+/* each answers on its own page */
 const psay=t=>$('panmsg').textContent=t,lsay=t=>$('logm').textContent=t;
 $('csv').onclick=()=>{if(!shots.length)return say('No shots to export yet.');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
   const rows=[['Date','Time','Coffee','Roasted','Grind','Grinder','Beans g','Ground g','Out g','Ratio','Seconds','Pre-infusion s','First drips s','Taste','Entered by hand','Notes','Shot'],...shots.map(x=>[iso(new Date(+x.id)),new Date(+x.id).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),x.name,x.roast,x.grind,x.grinder||'',x.dose.toFixed(1),x.ground.toFixed(1),x.out.toFixed(1),(x=>x===null?'':x.toFixed(2))(ratioOf(x)),x.time.toFixed(0),x.pre,x.drip==null?'':x.drip.toFixed(1),x.rate||'',x.typed,x.note,x.id])];
@@ -2964,14 +2964,16 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
   else if(v==='out'){setDemo(false);BN?.toMenu()}
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
+const mTile=()=>{$('t-wv').textContent=SC.on&&SC.n?SC.v.toFixed(1):'\u2013';$('t-ws').textContent=SC.on?SC.drv?.n||'Connected':'Not connected';$('t-as').textContent=cfg.snd?'Sound is on':'Sound is off';$('t-aw').style.display=cfg.snd?'':'none';$('t-ax').style.display=cfg.snd?'none':''};
 $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return psay('No sound files loaded.');
   a.loop=false;a.volume=SNDV.grinder;const p=a.play();
   if(p&&p.catch)p.catch(e=>psay('The phone refused to play it: '+e.name));
-  psay(cfg.snd?'Playing the grinder\u2026':'Sound is off \u2014 turn it on above.');
+  const off='Sound is off for shots. Turn it on in Shot settings, under Look and sound. ';
+  psay(cfg.snd?'Playing the grinder\u2026':off);
   const st=k=>{const x=AU[k];return k+' '+(!x?'missing':x.error?'error '+x.error.code
     :['not loaded','metadata','part loaded','nearly loaded','loaded'][x.readyState])};
   setTimeout(()=>psay((cfg.snd?'Playing the grinder. Turn the media volume up if you hear nothing. '
-    :'Sound is off \u2014 turn it on above. ')+st('grinder')+', '+st('pour')+', '+st('beans')),1700)};
+    :off)+(k=>k.length?`Not ready: ${k.map(st).join(', ')}.`:'')(['grinder','pour','beans'].filter(k=>!AU[k]||AU[k].error||AU[k].readyState<2))),1700)};
 $('loopb').onclick=()=>{cfg.loop=!cfg.loop;save('shot-cfg',cfg);
   if(cfg.loop&&demo&&M.s==='done'){clearTimeout(loopT);loopT=setTimeout(()=>{if(demo&&cfg.loop)setDemo(true)},7000)}
   else clearTimeout(loopT);paint()};
@@ -3132,7 +3134,7 @@ setInterval(()=>{const t=now(),dt=Math.min(.5,t-lastT);lastT=t;
   else if(!SC.on&&SC.lost&&t-SC.lost>12&&(M.s==='pre'||M.s==='shot')&&!$('rsc').open){rescue();if(!$('rsc').open)finish()}
   if(!demo&&M.s==='shot')$('fin').hidden=t-M.since<=40;
   live_();
-  if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';$('k-r').textContent=SC.on?SC.hz:'–';
+  if(t-hzT>1){SC.hz=SC.n-(SC.n0||0);SC.n0=SC.n;hzT=t;$('k-w').textContent=SC.on?SC.v.toFixed(1):'–';mTile();$('k-r').textContent=SC.on?SC.hz:'–';
     $('k-s').textContent=SC.on?`${SC.drv?.n||''}${SC.drv===DRV.dot?', reading in '+(DOT.div?(DOT.div===1000?'mg':DOT.div===100?'0.01 g':'0.1 g'):'units not yet worked out'):''}.`:'Not connected.';if(SC.on)status(t-SC.seen<=6?'':SC.n?'Connected, but the scale has gone quiet. Wake it or turn it off and on.':'Connected, but the scale is sending nothing. Forget it under Bluetooth in Android settings, turn it off and on, then connect again.')}},100);
 const ro=new ResizeObserver(()=>{if(!$('chart').hasAttribute('hidden'))chart()});ro.observe($('chart'));const rd=new ResizeObserver(dplot);rd.observe($('dchart'));
 fill();list();paint();vesselN();
@@ -3267,7 +3269,7 @@ BN=(()=>{
     const o={draw:draw_};all.push(o);return o}
 
   /* pages: the phone's own back button closes them, the same as the button on the page */
-  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',cons:'Consistency',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance'};
+  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',cons:'Consistency',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance',scales:'Measuring scales',sound:'Sound check'};
   const more=$('more'),cont=more.querySelector('.in');
   {const l=document.createElement('details');l.id='look';l.innerHTML='<summary>Look and sound</summary><p>What you see and hear. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
    const row=l.querySelector('.row');['snd','tn','shw','vw'].forEach(i=>row.append($(i)));
@@ -3276,7 +3278,7 @@ BN=(()=>{
    const v=$('chk').previousElementSibling;$('cred').classList.add('only-m');v.style.marginTop='0';$('maint').querySelector('summary').after(v,$('chk'),$('upm'),$('vmsg'));
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
-  const back={menus:'Back to the menu',logs:'Back to the shot log',panel:'Back to shot settings',set:'Back to the pantry'};
+  const back={menus:'Back to the menu',logs:'Back to the shot log',maint:'Back to maintenance',panel:'Back to shot settings',set:'Back to the pantry'};
   function show_(){const top=layers.at(-1),pg=top&&top!=='menus'?top:'';if(pg!=='set'){jarForm(false);SEL=spot=null}
     /* however the pantry was reached, the dosing cup going on closes it and shows the weighing */
     else if(top==='set'&&M.s==='cup'&&!demo&&$('jar-n').hidden)choosing=true;if(pg==='set')otg();
@@ -3284,9 +3286,9 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg==='maint')$('sndtest').after($('panmsg'));else if(!['sfile','set','logs','grind','brews','cons'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
+      if(pg==='sound')$('sndtest').after($('panmsg'));else if(!['maint','scales','sfile','set','logs','grind','brews','cons'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
-      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='cons'){cnAt=0;cnPage()}if(pg==='logs'){brTile();cnTile()}}
+      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='maint')mTile();if(pg==='cons'){cnAt=0;cnPage()}if(pg==='logs'){brTile();cnTile()}}
     else delete document.body.dataset.page;
     /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
        out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
@@ -3302,7 +3304,7 @@ BN=(()=>{
   const up_=()=>CW?watch.at(-1)?.close():history.back();
   const open_=l=>{if(layers.at(-1)===l)return;layers.push(l);watch_();show_();if(l!=='menus')$('pg-h').focus({preventScroll:true})};
   const page=p=>open_(p),menus=()=>open_('menus');
-  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');$('t-b').onclick=()=>page('brews');$('t-c').onclick=()=>page('cons');
+  $('t-s').onclick=()=>{if(ofBag($('q').value).length){$('q').value='';$('group').value='month'}TABM=null;list();page('sfile');$('mt').scrollLeft=0};$('t-g').onclick=()=>page('grind');$('t-b').onclick=()=>page('brews');$('t-c').onclick=()=>page('cons');$('t-w').onclick=()=>page('scales');$('t-a').onclick=()=>page('sound');
   addEventListener('popstate',()=>{if(!CW)pop_()});
   try{if(history.state?.cb)history.replaceState(null,'')}catch{}
   /* the bean on a page's back button does the same */

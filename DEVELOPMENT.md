@@ -29,7 +29,7 @@ With the portafilter loaded, place the shot glass or cup on the scale to activat
 Until a scale is connected the weighing screen is dull, apart from the bean, and a panel over the drawn scale says what to do. The
 colour comes back when the scale connects. If the scale drops out during weighing, the screen goes dull again.
 
-**Wipe or move scale**, in Maintenance and on the weighing screens, stops the weighing while the scale is
+**Wipe or move scale**, on the weighing screens, stops the weighing while the scale is
 wiped, lifted or moved. Press Done when it is back and empty. If the scale's own zero moves without
 the app seeing it, a cup of grounds that reads exactly one cup heavy is put right rather than refused.
 
@@ -183,7 +183,7 @@ At 20% or less, a reminder to recharge appears once the scale connects. Tap it t
 
 ## Reporting a problem
 
-Maintenance → **Save the scale report**. It writes a text file holding the version, the browser, the
+Maintenance → **Measuring scales** → **Save the scale report**. It writes a text file holding the version, the browser, the
 scale, and a timestamped log of the session, including every weight reading. Send that file
 with a line about what you saw and what you expected. It is far more use than a description
 on its own.
