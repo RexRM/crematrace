@@ -56,7 +56,6 @@ body[data-page=maint] #more .only-m,body[data-page=sfile] #more .only-f{display:
 #pg-b{position:sticky;bottom:0;padding:10px 18px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(rgba(231,236,233,0),#e7ece9 30%)}
 #pg-x{display:flex;align-items:center;gap:12px;background:#0f4c4a;color:#fff;border-color:#0f4c4a;border-radius:40px;min-height:64px;padding:4px 26px 4px 16px;font-size:20px;font-weight:700}
 #pg-x svg{width:38px;height:44px}
-#look-go{width:100%;margin-top:12px}
 /* the pantry has the bean itself at its foot, acting on the jar that is picked out */
 #cb-set{--S:112px;gap:0 6px;margin:0 auto}#cb-set .cb-up,#cb-set .cb-down{min-height:44px}#cb-set .cb-left,#cb-set .cb-right{min-height:64px}#cb-set .cb-say{font-size:16px;margin:0!important}
 body[data-shelf] #pg-b{background:#0f4c4a;color:#fff;padding:4px 14px calc(8px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18)}
@@ -74,7 +73,7 @@ body[data-live] #app{min-height:100svh}
 body[data-cb] #brand,body[data-cb] #tag{display:none}
 body[data-cb] #app .in{gap:8px;padding-block:8px}
 #cb-home .cb-left,#cb-home .cb-right,#cb-menus .cb-left,#cb-menus .cb-right{font-size:18px;padding-inline:2px}
-#look .pt{margin-top:22px;font-weight:600}
+#graphics .pt{margin-top:22px;font-weight:600}
 body[data-step=glass] .cb-s{--S:122px}body[data-step=glass] #art{min-height:84px;max-height:150px}
 body[data-step=glass] #pi button,body[data-step=glass] #ri button{min-height:50px}
 body[data-step=glass]:not([data-off]) .cb-s .cb-up{display:none}
@@ -417,7 +416,7 @@ input.inl{width:100%;font:inherit;color:inherit;padding:2px 6px;border:2px solid
 #jd .pt{margin:0 0 6px;font-weight:600}#jd-s{width:100%;margin-top:8px}#jd-l .s{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;display:grid;grid-template-columns:1.25fr 1.25fr .8fr .8fr;gap:8px;text-align:left;padding:10px 0;align-items:center;min-height:60px}#jd-l .s b{font-size:17px}#jd-l .s span{font-size:14px;font-weight:500;display:block}#jd-m:empty{display:none}#jd-m{margin-top:8px}
 #jar-h{font-size:24px;margin:18px 0 8px;overflow-wrap:anywhere}
 #auto{display:block;width:100%;text-align:left;padding:16px 18px;margin-bottom:18px;white-space:normal}#auto b{display:flex;justify-content:space-between;font-size:24px}#auto i{font-style:normal}#auto span{display:block;margin-top:4px;font-size:16px;font-weight:500;line-height:1.35}#auto[aria-pressed=true]{background:#12201f;color:#fff}#auto[aria-pressed=true] i{color:#ffd84a}
-#logm:empty{display:none}#logb,#sndtest{width:100%}#scales p,#sound p{margin:0 0 12px;font-size:18px}#scales h3{font-size:20px;margin:22px 0 4px}#scales #logm,#sound #panmsg{margin-top:10px}#mtiles{margin:20px 0 22px}
+#logm:empty{display:none}#logb,#sndtest{width:100%}#scales p,#sound p{margin:0 0 12px;font-size:18px}#scales h3,#sound h3{font-size:20px;margin:22px 0 4px}#scales #logm,#sound #panmsg,#graphics #panmsg{margin-top:10px!important}#mtiles{margin:20px 0 22px}#ptiles{margin:14px 0}.tiles .ic{display:contents}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px 14px;min-height:0;white-space:normal}.tiles svg{width:min(100%,130px);height:auto}.tiles b{font-size:22px}.tiles span{font-size:15px;font-weight:500;overflow-wrap:anywhere}
 #mt{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px 4px;scrollbar-width:none}#mt[hidden]{display:none}#mt::-webkit-scrollbar{display:none}#mt button{flex:none;padding:0 16px;min-height:48px}#mt button[aria-pressed=true]{background:#12201f;color:#fff}
 #gr-h{margin-top:18px}#gr-h h3{font-size:20px;margin:18px 0 4px;display:flex;justify-content:space-between;gap:12px;border-top:3px solid #12201f;padding-top:12px}#gr-h button{width:100%;border:0;border-top:1px solid #c5cfce;border-radius:0;background:none;display:grid;grid-template-columns:1fr auto;gap:10px;text-align:left;padding:10px 0;min-height:56px;align-items:center}#gr-h b{font-size:18px}#gr-h span{display:block;font-size:15px;font-weight:500}#gr-h div+div{text-align:right}
@@ -591,8 +590,9 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <details id="panel"><summary>Shot settings</summary>
 <button id="auto" aria-pressed="false"><b>Hands-free brew<i></i></b><span></span></button>
 <p>How a shot runs. Set once and forget.</p>
-<div class="f"><label>Hands on levers, seconds<input id="s-count" type="number" inputmode="numeric" min="2" max="20"></label><label>Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label><label class="w">End the shot when the weight has been still for, seconds. 0 means it runs until you lift the glass<input id="s-stop" type="number" inputmode="numeric" min="0" max="15"></label></div>
+<div class="f"><label class="w">Guide flow, g/s<input id="s-gflow" type="number" inputmode="decimal" step="0.1" min="0.1" max="5"></label></div>
 <div class="row"><button id="tn" aria-pressed="false" hidden>Guide tone off</button><button id="snd" aria-pressed="true">Sound on</button><button id="eas" aria-pressed="false">Ease-off alert off</button><button id="gde" aria-pressed="true">Guide lines on</button><button id="shw" aria-pressed="true">Animations on</button><button id="vw" aria-pressed="false">View: lever</button></div>
+<div class="tiles" id="ptiles"><button id="p-a"><span class="ic"></span><b>Sound</b><span id="p-as"></span></button><button id="p-g"><svg viewBox="0 0 120 130" aria-hidden="true"><rect x="12" y="26" width="96" height="78" rx="9" fill="#12201f"/><path d="M26 90H96" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><path d="M26 84Q44 84 54 66T92 40" fill="none" stroke="#ffd84a" stroke-width="7" stroke-linecap="round"/><path d="M26 76L92 58" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/></svg><b>Graphics</b><span id="p-gs"></span></button></div>
 <button id="vt" aria-expanded="false" aria-controls="vl"><span>Cups and glasses</span><small id="vn"></small></button>
 <div id="vl" hidden><p class="pt">Dosing cups</p><div id="vc"></div><button id="vac">Add a cup</button><p class="pt">Shot glasses</p><div id="vg"></div><button id="vag">Add a glass</button>
 <div id="vsm" hidden><p>One vessel does both jobs.</p><button id="vsx">Use a separate glass</button></div><p id="vm" role="status"></p><button id="vu" hidden>Undo</button></div>
@@ -606,7 +606,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <h3>If something goes wrong</h3><p>If a step gets stuck or moves on too soon, save the report straight afterwards and send it to the app designer. The file is called crematrace-report.txt.</p>
 <button id="logb">Save the scale report</button>
 <p id="logm" role="status"></p></details>
-<details id="sound"><summary>Sound check</summary><p>Plays the grinder, so you can set the media volume.</p>
+<details id="sound"><summary>Sound</summary><div class="row" id="s-row"></div><h3>Sound check</h3><p>Plays the grinder, so you can set the media volume.</p>
 <button id="sndtest">Test the sound</button>
 <p id="panmsg" role="status"></p></details>
 
@@ -693,7 +693,7 @@ button.gs[aria-pressed=true]::after{box-shadow:0 0 0 2px rgba(255,216,74,.9),0 0
 <div id="undo" role="status" hidden><span>Shot deleted</span><button id="undob">Undo</button></div>
 <script>
 {
-const VER='31.5';
+const VER='31.6';
 const $=i=>document.getElementById(i),now=()=>performance.now()/1000;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
@@ -709,7 +709,9 @@ const beanIn=(()=>{try{const raw=localStorage.getItem('bean:shot-log');if(raw===
   if(!save('shot-log',mine))return false;
   save('shot-cfg',{...a,...b,tot:Math.max(a.tot|0,b.tot|0,mine.length)});save('shot-bean-in',1);return true}catch{return false}})();
 const cfg=Object.assign({name:'',date:'',grind:'',pre:8,ratio:2,count:5,stop:3,snd:true,ease:false,gflow:1,guide:true,tone:false,loop:false},load('shot-cfg',{}));
-{const C={pre:8,ratio:2,count:5,stop:3,gflow:1};for(const k in C)if(cfg[k]===null||cfg[k]===''||!isFinite(cfg[k]))cfg[k]=C[k];else cfg[k]=+cfg[k];
+/* five seconds to get hands on the levers, and a shot ends after three still ones. Neither needs a setting */
+cfg.count=5;cfg.stop=3;
+{const C={pre:8,ratio:2,gflow:1};for(const k in C)if(cfg[k]===null||cfg[k]===''||!isFinite(cfg[k]))cfg[k]=C[k];else cfg[k]=+cfg[k];
  for(const k of['name','date','grind','country','roaster','grinder'])if(k in cfg)cfg[k]=String(cfg[k]??'');
  for(const k of['cups','glasses'])if(k in cfg)cfg[k]=Array.isArray(cfg[k])?cfg[k].map(Number).filter(v=>v>0):[];if('cup'in cfg)cfg.cup=+cfg.cup||0}
 
@@ -2966,11 +2968,11 @@ $('dq').addEventListener('close',()=>{const v=$('dq').returnValue;paused=false;p
   if(v==='again'){const k=cfg.loop;setDemo(false);setDemo(true);if(k){cfg.loop=true;save('shot-cfg',cfg);paint()}}
   else if(v==='out'){setDemo(false);BN?.toMenu()}
   else if(v==='loop'){cfg.loop=false;save('shot-cfg',cfg);paint()}});
-const mTile=()=>{$('t-wv').textContent=SC.on&&SC.n?SC.v.toFixed(1):'\u2013';$('t-ws').textContent=SC.on?SC.drv?.n||'Connected':'Not connected';$('t-as').textContent=cfg.snd?'Sound is on':'Sound is off';$('t-aw').style.display=cfg.snd?'':'none';$('t-ax').style.display=cfg.snd?'none':''};
+const mTile=()=>{$('t-wv').textContent=SC.on&&SC.n?SC.v.toFixed(1):'\u2013';$('t-ws').textContent=SC.on?SC.drv?.n||'Connected':'Not connected';$('t-as').textContent=cfg.snd?'Sound is on':'Sound is off';$('t-aw').style.display=cfg.snd?'':'none';$('t-ax').style.display=cfg.snd?'none':'';$('p-a').querySelector('.ic').innerHTML=$('t-a').querySelector('svg').outerHTML.replace(/ id="[^"]*"/g,'');$('p-as').textContent=(cfg.snd?'On':'Off')+(cfg.ease?', ease-off alert on':'');$('p-gs').textContent=cfg.show===false?'Animations off':'Animations on'};
 $('sndtest').onclick=()=>{unlockSnd();const a=AU.grinder;if(!a)return psay('No sound files loaded.');
   a.loop=false;a.volume=SNDV.grinder;const p=a.play();
   if(p&&p.catch)p.catch(e=>psay('The phone refused to play it: '+e.name));
-  const off='Sound is off for shots. Turn it on in Shot settings, under Look and sound. ';
+  const off='Sound is off for shots. Turn it on above. ';
   psay(cfg.snd?'Playing the grinder\u2026':off);
   const st=k=>{const x=AU[k];return k+' '+(!x?'missing':x.error?'error '+x.error.code
     :['not loaded','metadata','part loaded','nearly loaded','loaded'][x.readyState])};
@@ -3066,7 +3068,7 @@ $('aexit').onclick=()=>{wake();if(M.s!=='done'||demo)return;
 $('rate').onclick=e=>{const r=+e.target.closest('[data-r]')?.dataset.r,x=M.rec;if(!r||!x)return;x.rate=r;put(x);if(demo)clearTimeout(loopT);paint();verdict(x);if(demo&&!$('god').open)again()};
 /* a coffee with no jar yet is named in the form, so tapping its name opens it */
 $('bean').onclick=()=>{BN.page('set');if(!cfg.name||noName(cfg.name)){BN.browse();jarForm(true);$('jar-n').scrollIntoView({block:'center'})}};
-const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['grinder','s-grinder'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['count','s-count',2,20],['stop','s-stop',0,15],['gflow','s-gflow',.1,5]];
+const FL=[['name','s-name'],['roaster','s-roaster'],['country','s-country'],['date','s-date'],['grind','s-grind'],['grinder','s-grinder'],['pre','s-pre',0,60],['ratio','s-ratio',1,5],['gflow','s-gflow',.1,5]];
 const fill=()=>{FL.forEach(([k,i])=>$(i).value=cfg[k]??'');$('snd').textContent=cfg.snd?'Sound on':'Sound off';if(!cfg.snd)stopAllSnd();$('snd').setAttribute('aria-pressed',cfg.snd);
   $('eas').textContent=cfg.ease?'Ease-off alert on':'Ease-off alert off';$('eas').setAttribute('aria-pressed',cfg.ease);
   $('gde').textContent=cfg.guide?'Guide lines on':'Guide lines off';$('gde').setAttribute('aria-pressed',cfg.guide);
@@ -3270,12 +3272,12 @@ BN=(()=>{
     const o={draw:draw_};all.push(o);return o}
 
   /* pages: the phone's own back button closes them, the same as the button on the page */
-  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',cons:'Consistency',set:'Bean pantry',panel:'Shot settings',look:'Look and sound',maint:'Maintenance',scales:'Measuring scales',sound:'Sound check'};
+  const NAMES={logs:'Shot log',sfile:'Shots',grind:'Grinder',brews:'Brews per day',cons:'Consistency',set:'Bean pantry',panel:'Shot settings',graphics:'Graphics',maint:'Maintenance',scales:'Measuring scales',sound:'Sound'};
   const more=$('more'),cont=more.querySelector('.in');
-  {const l=document.createElement('details');l.id='look';l.innerHTML='<summary>Look and sound</summary><p>What you see and hear. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
-   const row=l.querySelector('.row');['snd','tn','shw','vw'].forEach(i=>row.append($(i)));
+  {const l=document.createElement('details');l.id='graphics';l.innerHTML='<summary>Graphics</summary><p>What you see. None of it changes how a shot runs.</p><div class="row"></div>';$('panel').after(l);
+   const row=l.querySelector('.row');['gde','shw','vw'].forEach(i=>row.append($(i)));['snd','eas','tn'].forEach(i=>$('s-row').append($(i)));
    const run=$('pvrun').parentNode,pt=run.previousElementSibling;l.append(pt,run);
-   const b=document.createElement('button');b.id='look-go';b.textContent='Look and sound';b.onclick=()=>page('look');$('panel').append(b);
+   $('p-a').onclick=()=>page('sound');$('p-g').onclick=()=>page('graphics');
    const v=$('chk').previousElementSibling;$('cred').classList.add('only-m');v.style.marginTop='0';$('maint').querySelector('summary').after(v,$('chk'),$('upm'),$('vmsg'));
    $('pend').classList.add('only-f');$('quit').parentNode.hidden=true;$('qmsg').hidden=true;
    for(const k in NAMES)$(k).classList.add('pg')}
@@ -3287,9 +3289,9 @@ BN=(()=>{
     if(pg){document.body.dataset.page=pg;$('pg-h').textContent=NAMES[pg];
       for(const k in NAMES){$(k).open=k===pg;$(k).classList.toggle('cur',k===pg)}
       /* messages belong on the page they are about */
-      if(pg==='sound')$('sndtest').after($('panmsg'));else if(!['maint','scales','sfile','set','logs','grind','brews','cons'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
+      if(pg==='sound')$('sndtest').after($('panmsg'));else if(pg==='graphics')$('graphics').querySelector('.row').after($('panmsg'));else if(!['maint','scales','sfile','set','logs','grind','brews','cons'].includes(pg))$(pg).append($('panmsg'));$('panmsg').textContent=$('logm').textContent='';
       const under=layers.at(-2);$('pg-x').querySelector('span').textContent=back[under]||(atHome()?'Back to the front page':M.s==='done'?'Back to the shot':'Back to weighing');
-      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='maint')mTile();if(pg==='cons'){cnAt=0;cnPage()}if(pg==='logs'){brTile();cnTile()}}
+      more.scrollTop=0;if(pg==='grind')grindStats();if(pg==='brews')brewPage();if(pg==='maint'||pg==='panel')mTile();if(pg==='cons'){cnAt=0;cnPage()}if(pg==='logs'){brTile();cnTile()}}
     else delete document.body.dataset.page;
     /* Brew leaves the start page for the weighing before it opens the jars. So does connecting. Backing
        out with nothing begun undoes that, so the way back is the start page and not a scale nobody asked for */
